@@ -1,0 +1,17 @@
+# ── macOS ──────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ── Editor / IDE ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Environment / secrets ────────────────────────────────────────────────────
+# Never commit real credentials — use .env.example as the template
+.env
+.env.local
+.env.*.local
