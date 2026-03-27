@@ -48,28 +48,3 @@ async def data_status(session_id: str | None = Cookie(default=None)):
     }
 
 
-@router.get("/debug/artists")
-async def debug_artists(session_id: str | None = Cookie(default=None)):
-    """
-    Temporary debug endpoint — shows raw top artists response so we can
-    verify genre data is coming through before wiring into the ML pipeline.
-    """
-    from app.services.spotify import get_top_artists
-    access_token = await get_valid_token(session_id)
-
-    try:
-        artists = await get_top_artists(access_token, "medium_term", limit=5)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
-
-    return {
-        "count": len(artists),
-        "sample": [
-            {
-                "id":     a.get("id"),
-                "name":   a.get("name"),
-                "genres": a.get("genres", []),
-            }
-            for a in artists[:5]
-        ],
-    }
