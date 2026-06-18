@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { useAnalysis } from '../hooks/useAnalysis'
 import UMAPScatterPlot from '../components/UMAPScatterPlot'
 import ArchetypeCard from '../components/ArchetypeCard'
+import TrackDetailPanel from '../components/TrackDetailPanel'
 
 // Up to 12 visually distinct colours for clusters (dark-theme friendly)
 const CLUSTER_COLORS = [
@@ -75,9 +76,15 @@ export default function DashboardPage({ user, onLogout }) {
 
   const [activeCluster, setActiveCluster] = useState(null)
   const [hoveredTrack, setHoveredTrack] = useState(null)
+  const [selectedTrack, setSelectedTrack] = useState(null)
 
   const handleCardClick = clusterId => {
     setActiveCluster(prev => (prev === clusterId ? null : clusterId))
+    setSelectedTrack(null)
+  }
+
+  const handleClickTrack = point => {
+    setSelectedTrack(prev => prev?.track_id === point.track_id ? null : point)
   }
 
   return (
@@ -174,7 +181,22 @@ export default function DashboardPage({ user, onLogout }) {
                 clusterColors={CLUSTER_COLORS}
                 activeCluster={activeCluster}
                 onHoverTrack={setHoveredTrack}
+                onClickTrack={handleClickTrack}
               />
+
+              {/* Track detail panel — appears when a dot is clicked */}
+              {selectedTrack && (() => {
+                const cluster = data.clusters.find(c => c.cluster_id === selectedTrack.cluster)
+                const color = CLUSTER_COLORS[selectedTrack.cluster % CLUSTER_COLORS.length]
+                return (
+                  <TrackDetailPanel
+                    track={selectedTrack}
+                    clusterLabel={cluster?.label ?? `Archetype ${selectedTrack.cluster}`}
+                    color={color}
+                    onClose={() => setSelectedTrack(null)}
+                  />
+                )
+              })()}
 
               {/* Bottom-left stats */}
               <div className="absolute bottom-5 left-5 flex items-center gap-3 text-[11px] text-slate-600">

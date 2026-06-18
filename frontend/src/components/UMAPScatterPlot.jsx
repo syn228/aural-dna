@@ -10,6 +10,7 @@ import * as d3 from 'd3'
  *   clusterColors — array of hex strings indexed by cluster_id
  *   activeCluster — number | null  (highlights one cluster, dims others)
  *   onHoverTrack  — called with hovered point (or null on leave)
+ *   onClickTrack  — called with clicked point (distinguished from drag via movement threshold)
  */
 export default function UMAPScatterPlot({
   points,
@@ -17,11 +18,13 @@ export default function UMAPScatterPlot({
   clusterColors,
   activeCluster,
   onHoverTrack,
+  onClickTrack,
 }) {
   const containerRef = useRef(null)
   const svgRef = useRef(null)
   const zoomRef = useRef(null)        // D3 zoom behaviour
   const zoomStateRef = useRef(null)   // current D3 zoom transform
+  const pointerDownRef = useRef(null) // tracks mousedown position for click-vs-drag
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
   const [tooltip, setTooltip] = useState(null)
   const [isZoomed, setIsZoomed] = useState(false)
@@ -259,10 +262,26 @@ export default function UMAPScatterPlot({
     svg.call(zoom)
     // prevent double-click zoom (we use it for nothing)
     svg.on('dblclick.zoom', null)
-  }, [dimensions, points, activeCluster, clusterColors, labelMap, onHoverTrack])
+  }, [dimensions, points, activeCluster, clusterColors, labelMap, onHoverTrack, onClickTrack])
 
   return (
-    <div ref={containerRef} className="relative w-full h-full" onMouseLeave={handleMouseLeave}>
+    <div
+      ref={containerRef}
+      className="relative w-full h-full"
+      onMouseLeave={handleMouseLeave}
+      onMouseDown={e => { pointerDownRef.current = { x: e.clientX, y: e.clientY } }}
+      onMouseUp={e => {
+        const down = pointerDownRef.current
+        pointerDownRef.current = null
+        if (!down) return
+        const dx = e.clientX - down.x
+        const dy = e.clientY - down.y
+        if (dx * dx + dy * dy >= 25) return   // was a drag, not a click
+        // Read the D3-bound datum from whichever element the mouse landed on
+        const datum = d3.select(e.target).datum()
+        if (datum?.track_id) onClickTrack?.(datum)
+      }}
+    >
       <svg ref={svgRef} className="w-full h-full" />
 
       {/* Zoom controls */}

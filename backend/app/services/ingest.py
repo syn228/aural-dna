@@ -75,15 +75,24 @@ async def ingest(access_token: str) -> dict:
         artist_name = artist.get("name", "Unknown")
         genres = artist_genre_map.get(artist_name, [])
 
+        # Pick the medium-size album image (~300px) if available, fall back to any size
+        images = track.get("album", {}).get("images", [])
+        album_art_url = None
+        if images:
+            # Spotify images are ordered largest→smallest; index 1 is ~300px (medium)
+            album_art_url = images[1]["url"] if len(images) > 1 else images[0]["url"]
+
         rows.append({
-            "track_id":    track["id"],
-            "track_name":  track["name"],
-            "artist_name": artist_name,
-            "artist_id":   artist.get("id", ""),
-            "album_name":  track.get("album", {}).get("name", "Unknown"),
-            "popularity":  track.get("popularity", 0),
-            "time_ranges": range_tags[track["id"]],
-            "genres":      genres,
+            "track_id":      track["id"],
+            "track_name":    track["name"],
+            "artist_name":   artist_name,
+            "artist_id":     artist.get("id", ""),
+            "album_name":    track.get("album", {}).get("name", "Unknown"),
+            "album_art_url": album_art_url,
+            "spotify_url":   track.get("external_urls", {}).get("spotify"),
+            "popularity":    track.get("popularity", 0),
+            "time_ranges":   range_tags[track["id"]],
+            "genres":        genres,
         })
 
     rows_with_genres = [r for r in rows if r["genres"]]

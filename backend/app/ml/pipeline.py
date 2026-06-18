@@ -119,11 +119,13 @@ def run_pipeline(
             "range_counts": range_counts,
             "tracks": [
                 {
-                    "track_id":    t["track_id"],
-                    "track_name":  t["track_name"],
-                    "artist_name": t["artist_name"],
-                    "genres":      t["genres"],
-                    "time_ranges": t["time_ranges"],
+                    "track_id":      t["track_id"],
+                    "track_name":    t["track_name"],
+                    "artist_name":   t["artist_name"],
+                    "album_art_url": t.get("album_art_url"),
+                    "spotify_url":   t.get("spotify_url"),
+                    "genres":        t["genres"],
+                    "time_ranges":   t["time_ranges"],
                 }
                 for t in cluster_tracks
             ],
@@ -132,14 +134,16 @@ def run_pipeline(
     # --- 5. Build scatter-plot points ---
     points = [
         {
-            "track_id":    tracks[i]["track_id"],
-            "track_name":  tracks[i]["track_name"],
-            "artist_name": tracks[i]["artist_name"],
-            "genres":      tracks[i]["genres"],
-            "time_ranges": tracks[i]["time_ranges"],
-            "cluster":     int(labels[i]),
-            "x":           round(float(X_2d[i, 0]), 4),
-            "y":           round(float(X_2d[i, 1]), 4),
+            "track_id":      tracks[i]["track_id"],
+            "track_name":    tracks[i]["track_name"],
+            "artist_name":   tracks[i]["artist_name"],
+            "album_art_url": tracks[i].get("album_art_url"),
+            "spotify_url":   tracks[i].get("spotify_url"),
+            "genres":        tracks[i]["genres"],
+            "time_ranges":   tracks[i]["time_ranges"],
+            "cluster":       int(labels[i]),
+            "x":             round(float(X_2d[i, 0]), 4),
+            "y":             round(float(X_2d[i, 1]), 4),
         }
         for i in range(n_samples)
     ]
