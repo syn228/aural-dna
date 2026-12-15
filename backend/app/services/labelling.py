@@ -6,9 +6,12 @@ two-sentence description that captures its musical personality.
 
 Caching
 -------
-Labels are cached in memory keyed by a frozenset of the cluster's top genres
-(joined as a string).  Genre sets rarely change between analysis runs for the
-same user, so the LLM is typically called once per unique genre fingerprint.
+Labels are cached in a bounded in-memory LRU keyed by the cluster's genre
+fingerprint *and* a hash of its track ids.  Descriptions are written from the
+cluster's sample track names, i.e. from one user's library, so a cached label
+is only reused for the same set of tracks (in practice the same library, e.g.
+after the per-session analysis cache expires) and never shown to another user
+whose cluster merely shares its top genres.
 
 Cost estimate (gpt-4o-mini)
 ---------------------------
@@ -16,16 +19,20 @@ Cost estimate (gpt-4o-mini)
 labelling call — essentially free.
 """
 
+import hashlib
 import json
 import logging
 
 from app.core.config import settings
+from app.core.lru_cache import LRUCache
 from app.services import openai_client
 
 logger = logging.getLogger(__name__)
 
-# In-memory cache: genre_fingerprint → {"label": str, "description": str}
-_label_cache: dict[str, dict] = {}
+MAX_CACHED_LABELS = 2000
+
+# In-memory cache: _cache_key(cluster) → {"label": str, "description": str}
+_label_cache = LRUCache(max_items=MAX_CACHED_LABELS)
 
 _SYSTEM_PROMPT = """\
 You are a music critic and cultural analyst with a gift for evocative language.
@@ -46,8 +53,15 @@ Return ONLY the JSON object — no markdown, no extra keys.\
 
 
 def _fingerprint(genres: list[str]) -> str:
-    """Stable cache key from a list of genre strings."""
+    """Stable key from a list of genre strings."""
     return "|".join(sorted(g.lower() for g in genres))
+
+
+def _cache_key(cluster: dict) -> str:
+    """Genre fingerprint + hash of the cluster's track ids (order-independent)."""
+    track_ids = sorted(str(t.get("track_id")) for t in cluster.get("tracks", []))
+    digest = hashlib.sha256("\n".join(track_ids).encode()).hexdigest()[:32]
+    return f"{_fingerprint(cluster.get('top_genres', []))}#{digest}"
 
 
 async def label_clusters(clusters: list[dict]) -> dict[int, dict]:
@@ -69,9 +83,9 @@ async def label_clusters(clusters: list[dict]) -> dict[int, dict]:
     uncached_clusters: list[dict] = []
 
     for cluster in clusters:
-        fp = _fingerprint(cluster.get("top_genres", []))
-        if fp in _label_cache:
-            result[cluster["cluster_id"]] = _label_cache[fp]
+        cached = _label_cache.get(_cache_key(cluster))
+        if cached is not None:
+            result[cluster["cluster_id"]] = cached
             logger.debug("Cluster %d label served from cache", cluster["cluster_id"])
         else:
             uncached_clusters.append(cluster)
@@ -147,6 +161,6 @@ async def label_clusters(clusters: list[dict]) -> dict[int, dict]:
 
         entry = {"label": label.strip(), "description": description.strip()}
         result[cid] = entry
-        _label_cache[_fingerprint(c.get("top_genres", []))] = entry
+        _label_cache.set(_cache_key(c), entry)
 
     return result

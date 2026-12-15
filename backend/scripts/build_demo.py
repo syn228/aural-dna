@@ -320,7 +320,8 @@ def synthetic_labeller(tracks: list[dict]):
 
 
 def _fingerprint(genres: list[str]) -> str:
-    # Same cache key as app.services.labelling._fingerprint
+    # Genre fingerprint as in app.services.labelling._fingerprint.  All dumps
+    # come from one library, so matching labels on genres alone is fine here.
     return "|".join(sorted(g.lower() for g in genres))
 
 

@@ -6,9 +6,10 @@ genre data from artist objects for new apps.
 
 Caching
 -------
-Results are cached in memory (artist_name → genres) for the lifetime of the
-server process. Since a user's top artists barely change week to week, the
-LLM is typically called once per unique artist and never again.
+Results are cached in memory (artist_name → genres) in a bounded LRU shared by
+all users — an artist's genres are not personal data. Since a user's top
+artists barely change week to week, the LLM is typically called once per
+unique artist.
 
 Cost estimate (gpt-4o-mini)
 ----------------------------
@@ -19,12 +20,15 @@ import json
 import logging
 
 from app.core.config import settings
+from app.core.lru_cache import LRUCache
 from app.services import openai_client
 
 logger = logging.getLogger(__name__)
 
+MAX_CACHED_ARTISTS = 5000
+
 # In-memory cache: artist_name (lowercased) → [genre strings]
-_genre_cache: dict[str, list[str]] = {}
+_genre_cache = LRUCache(max_items=MAX_CACHED_ARTISTS)
 
 _SYSTEM_PROMPT = """\
 You are a music genre expert. Given a list of music artist names, return a \
@@ -50,9 +54,9 @@ async def enrich_artists(artist_names: list[str]) -> dict[str, list[str]]:
     uncached: list[str] = []
 
     for name in artist_names:
-        key = name.lower()
-        if key in _genre_cache:
-            result[name] = _genre_cache[key]
+        cached = _genre_cache.get(name.lower())
+        if cached is not None:
+            result[name] = cached
         else:
             uncached.append(name)
 
@@ -96,7 +100,7 @@ async def enrich_artists(artist_names: list[str]) -> dict[str, list[str]]:
         # Normalise to lowercase strings
         genres = [str(g).lower().strip() for g in genres if g]
         result[name] = genres
-        _genre_cache[name.lower()] = genres
+        _genre_cache.set(name.lower(), genres)
 
     logger.info(
         "OpenAI enrichment complete — usage: %s",

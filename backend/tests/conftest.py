@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.api.routes import analysis, auth  # noqa: E402
 from app.main import app  # noqa: E402
+from app.services import enrichment, labelling  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -19,6 +20,8 @@ def _reset_state():
     auth._sessions.clear()
     analysis._cache.clear()
     analysis._compute_log.clear()
+    labelling._label_cache.clear()
+    enrichment._genre_cache.clear()
     # asyncio primitives bind to the first event loop that waits on them;
     # each TestClient request may run on a fresh loop.
     analysis._pipeline_slot = asyncio.Semaphore(1)

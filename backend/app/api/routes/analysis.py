@@ -14,7 +14,7 @@ with genres and runs PCA + UMAP once plus KMeans for every archetype count in
 ``ANALYSIS_TTL``; later requests — including archetype-count changes — are
 served from memory without touching Spotify or re-running UMAP.  LLM labels are
 fetched lazily for the requested k only, outside the per-session lock (and are
-also cached in ``labelling``).
+also cached per set of tracks in ``labelling``).
 """
 
 import asyncio
