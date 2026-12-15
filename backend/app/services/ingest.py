@@ -102,34 +102,8 @@ async def ingest(access_token: str) -> dict:
     if dropped:
         logger.warning("Dropped %d tracks with no genre data", dropped)
 
-    if not rows_with_genres:
-        return {
-            "tracks": [],
-            "features": [],
-            "feature_cols": [],
-            "total_fetched": total_fetched,
-            "total_after_dedup": total_after_dedup,
-            "total_after_drop": 0,
-        }
-
-    # 5. Build genre vocabulary (sorted for stable column ordering)
-    all_genres: set[str] = set()
-    for row in rows_with_genres:
-        all_genres.update(row["genres"])
-    genre_vocab = sorted(all_genres)
-    genre_index = {g: i for i, g in enumerate(genre_vocab)}
-    logger.info("Genre vocabulary: %d unique genres", len(genre_vocab))
-
-    # 6. Build binary multi-hot feature matrix
-    feature_matrix: list[list[float]] = []
-    for row in rows_with_genres:
-        vec = [0.0] * len(genre_vocab)
-        for g in row["genres"]:
-            if g in genre_index:
-                vec[genre_index[g]] = 1.0
-        feature_matrix.append(vec)
-
-    feature_cols = [f"genre:{g}" for g in genre_vocab]
+    # 5-6. Genre vocabulary + multi-hot feature matrix
+    feature_matrix, feature_cols = build_features(rows_with_genres)
 
     return {
         "tracks": rows_with_genres,
@@ -139,3 +113,33 @@ async def ingest(access_token: str) -> dict:
         "total_after_dedup": total_after_dedup,
         "total_after_drop": total_after_drop,
     }
+
+
+def build_features(rows: list[dict]) -> tuple[list[list[float]], list[str]]:
+    """
+    Multi-hot encode each row's ``genres`` against a sorted genre vocabulary.
+
+    Returns ``(feature_matrix, feature_cols)`` where ``feature_cols`` are
+    ``"genre:<name>"`` labels in stable (sorted) column order.
+    """
+    if not rows:
+        return [], []
+
+    # Build genre vocabulary (sorted for stable column ordering)
+    all_genres: set[str] = set()
+    for row in rows:
+        all_genres.update(row["genres"])
+    genre_vocab = sorted(all_genres)
+    genre_index = {g: i for i, g in enumerate(genre_vocab)}
+    logger.info("Genre vocabulary: %d unique genres", len(genre_vocab))
+
+    # Binary multi-hot feature matrix
+    feature_matrix: list[list[float]] = []
+    for row in rows:
+        vec = [0.0] * len(genre_vocab)
+        for g in row["genres"]:
+            if g in genre_index:
+                vec[genre_index[g]] = 1.0
+        feature_matrix.append(vec)
+
+    return feature_matrix, [f"genre:{g}" for g in genre_vocab]

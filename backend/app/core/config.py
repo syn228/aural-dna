@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     # --- App ---
     app_name: str = "Aural DNA"
     debug: bool = False
+    # Import umap/sklearn and JIT-compile UMAP in a background thread at startup
+    warm_ml_on_startup: bool = True
 
     # --- Spotify OAuth ---
     spotify_client_id: str = ""

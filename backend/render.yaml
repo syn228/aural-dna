@@ -20,3 +20,5 @@ services:
         sync: false          # set to: https://<your-vercel-app>.vercel.app
       - key: DEBUG
         value: "false"
+      - key: NUMBA_CACHE_DIR
+        value: /tmp/numba_cache   # writable cache for numba-compiled UMAP kernels
