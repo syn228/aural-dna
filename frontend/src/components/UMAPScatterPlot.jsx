@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import * as d3 from 'd3'
 
 /**
@@ -23,15 +23,22 @@ export default function UMAPScatterPlot({
   const containerRef = useRef(null)
   const svgRef = useRef(null)
   const zoomRef = useRef(null)        // D3 zoom behaviour
-  const zoomStateRef = useRef(null)   // current D3 zoom transform
-  const pointerDownRef = useRef(null) // tracks mousedown position for click-vs-drag
+  const onClickTrackRef = useRef(onClickTrack) // latest callback, without redrawing
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
   const [tooltip, setTooltip] = useState(null)
   const [isZoomed, setIsZoomed] = useState(false)
 
-  const labelMap = Object.fromEntries(
-    (clusters || []).map(c => [c.cluster_id, c.label || `Aural Archetype ${c.cluster_id}`])
+  // Memoised so hover/tooltip re-renders don't trigger a full D3 redraw
+  const labelMap = useMemo(
+    () => Object.fromEntries(
+      (clusters || []).map(c => [c.cluster_id, c.label || `Aural Archetype ${c.cluster_id}`])
+    ),
+    [clusters]
   )
+
+  useEffect(() => {
+    onClickTrackRef.current = onClickTrack
+  })
 
   // Watch container size
   useEffect(() => {
@@ -233,12 +240,16 @@ export default function UMAPScatterPlot({
           setTooltip(null)
           onHoverTrack?.(null)
         })
+        // d3-zoom swallows mousedown/mouseup, so listen for the click itself;
+        // clickDistance below suppresses clicks that were really drags.
+        .on('click', (_, d) => onClickTrackRef.current?.(d))
     }
 
     renderPoints(xScale, yScale)
 
     // ── D3 Zoom ──────────────────────────────────────────────────────────────
     const zoom = d3.zoom()
+      .clickDistance(5)
       .scaleExtent([0.5, 20])
       .translateExtent([
         [-innerW * 0.5, -innerH * 0.5],
@@ -246,7 +257,6 @@ export default function UMAPScatterPlot({
       ])
       .on('zoom', event => {
         const t = event.transform
-        zoomStateRef.current = t
         setIsZoomed(t.k !== 1 || t.x !== 0 || t.y !== 0)
 
         const xScaled = t.rescaleX(xScale)
@@ -262,25 +272,13 @@ export default function UMAPScatterPlot({
     svg.call(zoom)
     // prevent double-click zoom (we use it for nothing)
     svg.on('dblclick.zoom', null)
-  }, [dimensions, points, activeCluster, clusterColors, labelMap, onHoverTrack, onClickTrack])
+  }, [dimensions, points, activeCluster, clusterColors, labelMap, onHoverTrack])
 
   return (
     <div
       ref={containerRef}
       className="relative w-full h-full"
       onMouseLeave={handleMouseLeave}
-      onMouseDown={e => { pointerDownRef.current = { x: e.clientX, y: e.clientY } }}
-      onMouseUp={e => {
-        const down = pointerDownRef.current
-        pointerDownRef.current = null
-        if (!down) return
-        const dx = e.clientX - down.x
-        const dy = e.clientY - down.y
-        if (dx * dx + dy * dy >= 25) return   // was a drag, not a click
-        // Read the D3-bound datum from whichever element the mouse landed on
-        const datum = d3.select(e.target).datum()
-        if (datum?.track_id) onClickTrack?.(datum)
-      }}
     >
       <svg ref={svgRef} className="w-full h-full" />
 
