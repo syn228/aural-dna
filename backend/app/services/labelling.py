@@ -19,9 +19,8 @@ labelling call — essentially free.
 import json
 import logging
 
-from openai import AsyncOpenAI
-
 from app.core.config import settings
+from app.services import openai_client
 
 logger = logging.getLogger(__name__)
 
@@ -106,9 +105,7 @@ async def label_clusters(clusters: list[dict]) -> dict[int, dict]:
         + json.dumps(cluster_summaries, indent=2)
     )
 
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
-
-    response = await client.chat.completions.create(
+    response = await openai_client.get_client().chat.completions.create(
         model=settings.openai_model,
         response_format={"type": "json_object"},
         messages=[

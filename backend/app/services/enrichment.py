@@ -18,9 +18,8 @@ Cost estimate (gpt-4o-mini)
 import json
 import logging
 
-from openai import AsyncOpenAI
-
 from app.core.config import settings
+from app.services import openai_client
 
 logger = logging.getLogger(__name__)
 
@@ -66,14 +65,12 @@ async def enrich_artists(artist_names: list[str]) -> dict[str, list[str]]:
         len(uncached), len(result),
     )
 
-    client = AsyncOpenAI(api_key=settings.openai_api_key)
-
     user_message = (
         "Return genres for these artists as a JSON object:\n"
         + json.dumps(uncached)
     )
 
-    response = await client.chat.completions.create(
+    response = await openai_client.get_client().chat.completions.create(
         model=settings.openai_model,
         response_format={"type": "json_object"},
         messages=[

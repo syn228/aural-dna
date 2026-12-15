@@ -239,3 +239,41 @@ def test_unexpected_errors_are_generic(client, calls, monkeypatch):
 
 async def _async(value):
     return value
+
+
+def test_labelling_does_not_hold_the_session_lock(calls, monkeypatch):
+    """A slow OpenAI labelling call must not block other requests of the session."""
+    from fastapi.testclient import TestClient
+
+    login(TestClient(app), "sess-1")
+
+    async def run():
+        labelling_started = asyncio.Event()
+        release_labels = asyncio.Event()
+
+        async def slow_labels(clusters):
+            labelling_started.set()
+            await release_labels.wait()
+            return {c["cluster_id"]: {"label": "Slow", "description": "d"} for c in clusters}
+
+        monkeypatch.setattr(analysis, "label_clusters", slow_labels)
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            ac.cookies.set("session_id", "sess-1")
+            labelled = asyncio.create_task(ac.get("/api/analysis/clusters"))
+            await asyncio.wait_for(labelling_started.wait(), timeout=10)
+            # Labelling is in flight; the same session can still get k=4
+            other = await asyncio.wait_for(
+                ac.get("/api/analysis/clusters", params={"n_clusters": 4, "label": "false"}),
+                timeout=5,
+            )
+            assert not labelled.done()
+            release_labels.set()
+            return other, await labelled
+
+    other, labelled = asyncio.run(run())
+    assert other.status_code == 200
+    assert other.json()["n_clusters"] == 4
+    assert labelled.status_code == 200
+    assert labelled.json()["clusters"][0]["label"] == "Slow"
+    assert calls["ingest"] == 1

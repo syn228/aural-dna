@@ -13,8 +13,8 @@ with genres and runs PCA + UMAP once plus KMeans for every archetype count in
 3..8 (UMAP does not depend on k).  That result is cached per session for
 ``ANALYSIS_TTL``; later requests — including archetype-count changes — are
 served from memory without touching Spotify or re-running UMAP.  LLM labels are
-fetched lazily for the requested k only (and are fingerprint-cached in
-``labelling``).
+fetched lazily for the requested k only, outside the per-session lock (and are
+also cached in ``labelling``).
 """
 
 import asyncio
@@ -207,12 +207,16 @@ async def get_clusters(
 
         body = result.for_k(k)
 
-        if label:
-            labels = await _labels_for(analysis, k, body["clusters"])
-            for cluster in body["clusters"]:
-                cid = cluster["cluster_id"]
-                cluster["label"]       = labels[cid]["label"]
-                cluster["description"] = labels[cid]["description"]
+    # LLM labelling runs outside the session lock: an OpenAI call can take up to
+    # a minute, and other requests for this session (e.g. another archetype
+    # count) shouldn't queue behind it.  ``body`` is a fresh copy; concurrent
+    # requests for the same k may both call the LLM, which is harmless.
+    if label:
+        labels = await _labels_for(analysis, k, body["clusters"])
+        for cluster in body["clusters"]:
+            cid = cluster["cluster_id"]
+            cluster["label"]       = labels[cid]["label"]
+            cluster["description"] = labels[cid]["description"]
 
     # Surface ingest stats alongside the ML output
     body["ingest"] = dict(analysis.ingest_stats)
