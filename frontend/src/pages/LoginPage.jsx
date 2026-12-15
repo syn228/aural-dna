@@ -21,7 +21,7 @@ const AUTH_ERRORS = {
   },
   invalid_state: {
     title: 'Your sign-in attempt expired',
-    body: 'Please start the Spotify sign-in again — it has to be finished within 10 minutes, in the same browser.',
+    body: 'Please start the Spotify sign-in again — it has to be finished within 10 minutes, in the same browser tab and on this site address.',
   },
 }
 

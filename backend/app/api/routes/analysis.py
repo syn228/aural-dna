@@ -220,7 +220,9 @@ async def get_clusters(
             cid = cluster["cluster_id"]
             cluster["label"]       = labels[cid]["label"]
             cluster["description"] = labels[cid]["description"]
-        _get_session(session_id)  # still logged in after the LLM call?
+
+    # Still logged in after any await above (pipeline, KMeans or LLM call)?
+    _get_session(session_id)
 
     # Surface ingest stats alongside the ML output
     body["ingest"] = dict(analysis.ingest_stats)

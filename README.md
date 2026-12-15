@@ -111,6 +111,6 @@ The OpenAI calls are minimal — roughly **$0.001–0.003 per analysis** (genre 
 
 ## Notes
 
-- Sessions are stored in memory and reset when the backend restarts. They expire after 7 days without use. A Spotify login must be finished within 10 minutes in the browser that started it (the OAuth state is kept in a short-lived cookie).
+- Sessions are stored in memory and reset when the backend restarts. They expire after 7 days without use. A Spotify login must be finished within 10 minutes in the browser that started it (the OAuth state is kept in a short-lived cookie). Only the most recent login attempt in a browser is valid, and it must start on the same host as `SPOTIFY_REDIRECT_URI` (so not from a Vercel preview URL).
 - The first analysis for a session runs PCA + UMAP once and K-Means for every archetype count (3–8). The result is cached for 30 minutes, so the navbar dropdown never re-fetches Spotify or re-runs UMAP. Archetype names are requested from OpenAI only for the counts you actually look at, and cached per set of tracks, so one user's archetype text is never shown to another. OpenAI calls time out after 30 seconds (one retry).
 - Fresh analyses are rate-limited to 3 per minute per session; cached responses don't count.

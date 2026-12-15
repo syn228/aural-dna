@@ -33,7 +33,9 @@ const FALLBACK_MESSAGES = {
 function errorMessage(status, detail, retryAfter) {
   // Gateway errors from Vercel/Render have no useful detail; the backend's own
   // 502/503 responses carry a specific, user-facing one.
+  // Our own 401 detail ("Not authenticated") isn't user-facing; prefer the friendly text.
   let message =
+    (status === 401 ? FALLBACK_MESSAGES[401] : null) ||
     detail ||
     FALLBACK_MESSAGES[status] ||
     (status >= 500 ? SERVER_BUSY : `Something went wrong (error ${status}) — please try again.`)

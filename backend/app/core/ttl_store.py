@@ -13,9 +13,12 @@ has to be cheap and bounded:
   which the caller asked for.
 """
 
+import logging
 import time
 from collections.abc import Callable
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 class TTLStore:
@@ -87,4 +90,9 @@ class TTLStore:
         # Called once the store is consistent again, so callbacks may use it
         if self._on_evict is not None:
             for key, value in items:
-                self._on_evict(key, value)
+                try:
+                    self._on_evict(key, value)
+                except Exception:
+                    # A failing callback must not break the unrelated store
+                    # operation that triggered the sweep, or skip other items.
+                    logger.exception("TTLStore on_evict callback failed for %r", key)

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.api.routes import analysis, auth  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import enrichment, labelling  # noqa: E402
+from app.services import enrichment, labelling, openai_client  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -25,6 +25,9 @@ def _reset_state():
     # asyncio primitives bind to the first event loop that waits on them;
     # each TestClient request may run on a fresh loop.
     analysis._pipeline_slot = asyncio.Semaphore(1)
+    # The shared OpenAI client binds connections to an event loop; never reuse
+    # one across tests.
+    openai_client.get_client.cache_clear()
     yield
 
 
