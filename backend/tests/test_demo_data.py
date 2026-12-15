@@ -1,0 +1,42 @@
+"""The committed demo profile must match the live API's response shape."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+DEMO = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo" / "analysis.json"
+
+
+@pytest.fixture(scope="module")
+def demo():
+    return json.loads(DEMO.read_text(encoding="utf-8"))
+
+
+def test_meta(demo):
+    assert demo["meta"]["source"] in {"synthetic", "dump"}
+    assert demo["meta"]["description"]
+    assert demo["meta"]["default_k"] == 5
+    assert sorted(demo["by_k"], key=int) == [str(k) for k in range(3, 9)]
+
+
+@pytest.mark.parametrize("k", range(3, 9))
+def test_each_k_has_api_shape(demo, k):
+    body = demo["by_k"][str(k)]
+    assert set(body) == {
+        "clusters", "points", "n_clusters", "n_tracks", "explained_variance_pca", "ingest",
+    }
+    assert body["n_clusters"] == k == len(body["clusters"])
+    assert len(body["points"]) == body["n_tracks"]
+    labels = [c["label"] for c in body["clusters"]]
+    assert len(set(labels)) == len(labels)
+    for c in body["clusters"]:
+        assert set(c) == {
+            "cluster_id", "top_genres", "track_count", "range_counts", "tracks",
+            "label", "description",
+        }
+    for p in body["points"]:
+        assert set(p) == {
+            "track_id", "track_name", "artist_name", "album_art_url", "spotify_url",
+            "genres", "time_ranges", "cluster", "x", "y",
+        }
