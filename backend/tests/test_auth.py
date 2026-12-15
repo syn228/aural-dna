@@ -31,6 +31,14 @@ def _start_login(client) -> str:
     return query["state"][0]
 
 
+def _set_cookie(response, name: str) -> str | None:
+    """The Set-Cookie header for ``name``, if the response sets one."""
+    for header in response.headers.get_list("set-cookie"):
+        if header.startswith(f"{name}="):
+            return header
+    return None
+
+
 @pytest.fixture
 def spotify_ok(monkeypatch):
     async def exchange_code(code):
@@ -48,8 +56,9 @@ def test_successful_callback_creates_session(client, spotify_ok):
     response = client.get("/api/auth/callback", params={"state": state, "code": "abc"})
     assert response.status_code == 307
     assert response.headers["location"] == f"{settings.frontend_url}/dashboard"
-    assert "session_id=" in response.headers["set-cookie"]
-    assert "HttpOnly" in response.headers["set-cookie"]
+    session_cookie = _set_cookie(response, "session_id")
+    assert session_cookie is not None
+    assert "HttpOnly" in session_cookie
 
     me = client.get("/api/auth/me")
     assert me.status_code == 200
@@ -75,7 +84,7 @@ def test_callback_maps_spotify_errors(client, spotify_ok, monkeypatch, failing, 
     state = _start_login(client)
     response = client.get("/api/auth/callback", params={"state": state, "code": "abc"})
     assert _auth_error(response) == expected
-    assert "set-cookie" not in response.headers
+    assert _set_cookie(response, "session_id") is None
     assert len(auth._sessions) == 0
 
 
@@ -90,12 +99,19 @@ def test_callback_maps_network_errors(client, spotify_ok, monkeypatch):
 
 
 def test_state_is_validated_before_error_param(client):
-    # Unknown state: the ?error= value must not be reflected
+    # No state cookie / unknown state: the ?error= value must not be reflected
     response = client.get(
         "/api/auth/callback", params={"state": "forged", "error": "access_denied"}
     )
     assert _auth_error(response) == "invalid_state"
     response = client.get("/api/auth/callback", params={"error": "access_denied"})
+    assert _auth_error(response) == "invalid_state"
+
+    # A login in progress doesn't make a different state acceptable
+    _start_login(client)
+    response = client.get(
+        "/api/auth/callback", params={"state": "forged", "error": "access_denied"}
+    )
     assert _auth_error(response) == "invalid_state"
 
 
@@ -105,11 +121,10 @@ def test_spotify_error_passed_through_with_valid_state(client):
     assert _auth_error(response) == "access_denied"
 
 
-def test_unexpected_error_values_are_not_reflected(client):
+@pytest.mark.parametrize("error", ["<script>alert(1)</script>", "access_denied\n", "x" * 41])
+def test_unexpected_error_values_are_not_reflected(client, error):
     state = _start_login(client)
-    response = client.get(
-        "/api/auth/callback", params={"state": state, "error": "<script>alert(1)</script>"}
-    )
+    response = client.get("/api/auth/callback", params={"state": state, "error": error})
     assert _auth_error(response) == "spotify_error"
 
 
@@ -127,16 +142,57 @@ def test_missing_code(client):
     assert _auth_error(client.get("/api/auth/callback", params={"state": state})) == "missing_code"
 
 
-def test_pending_state_expires(client, spotify_ok, monkeypatch):
-    now = [0.0]
-    monkeypatch.setattr(
-        auth, "_pending_states",
-        TTLStore(ttl=auth.OAUTH_STATE_TTL, max_items=10, clock=lambda: now[0]),
-    )
+def test_login_sets_short_lived_state_cookie(client):
+    response = client.get("/api/auth/login")
+    state = parse_qs(urlparse(response.headers["location"]).query)["state"][0]
+    cookie = _set_cookie(response, auth.OAUTH_STATE_COOKIE)
+    assert cookie.startswith(f"{auth.OAUTH_STATE_COOKIE}={state};")
+    assert f"Max-Age={auth.OAUTH_STATE_TTL}" in cookie
+    assert auth.OAUTH_STATE_TTL == 600
+    assert "HttpOnly" in cookie
+    assert "SameSite=lax" in cookie
+    assert "Path=/api/auth" in cookie
+
+
+def test_callback_requires_the_browsers_state_cookie(client, spotify_ok):
+    # e.g. the login was started in another browser, or the cookie expired
     state = _start_login(client)
-    now[0] += auth.OAUTH_STATE_TTL + 1
+    client.cookies.clear()
     response = client.get("/api/auth/callback", params={"state": state, "code": "abc"})
     assert _auth_error(response) == "invalid_state"
+    assert len(auth._sessions) == 0
+
+
+@pytest.mark.parametrize("params", [{"code": "abc"}, {"error": "access_denied"}, {}])
+def test_callback_always_clears_state_cookie(client, spotify_ok, params):
+    state = _start_login(client)
+    response = client.get("/api/auth/callback", params={"state": state, **params})
+    cleared = _set_cookie(response, auth.OAUTH_STATE_COOKIE)
+    assert cleared is not None
+    assert "Max-Age=0" in cleared
+    assert "Path=/api/auth" in cleared
+    assert auth.OAUTH_STATE_COOKIE not in client.cookies
+
+
+def test_production_cookies_are_secure(spotify_ok, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    monkeypatch.setattr(settings, "debug", False)
+    client = TestClient(app, base_url="https://testserver", follow_redirects=False)
+
+    login = client.get("/api/auth/login")
+    state_cookie = _set_cookie(login, auth.OAUTH_STATE_COOKIE)
+    for flag in ("Secure", "HttpOnly", "SameSite=lax"):
+        assert flag in state_cookie
+
+    state = parse_qs(urlparse(login.headers["location"]).query)["state"][0]
+    response = client.get("/api/auth/callback", params={"state": state, "code": "abc"})
+    assert response.headers["location"].endswith("/dashboard")
+    session_cookie = _set_cookie(response, "session_id")
+    for flag in ("Secure", "HttpOnly", "SameSite=lax"):
+        assert flag in session_cookie
 
 
 def test_session_expires_after_idle_ttl(client, monkeypatch):
@@ -156,7 +212,6 @@ def test_session_expires_after_idle_ttl(client, monkeypatch):
 
 def test_session_store_is_capped():
     assert auth._sessions.max_items == auth.MAX_SESSIONS
-    assert auth._pending_states.max_items == auth.MAX_PENDING_STATES
 
 
 def test_logout_is_post_only(client):

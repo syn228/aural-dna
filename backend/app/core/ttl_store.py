@@ -1,6 +1,6 @@
 """Tiny in-memory key/value store with per-entry expiry and a size cap.
 
-Used for OAuth states, user sessions and cached analysis results.  Everything
+Used for user sessions, cached analysis results and rate-limit logs.  Everything
 lives in process memory (Render free tier = one instance), so the store only
 has to be cheap and bounded:
 

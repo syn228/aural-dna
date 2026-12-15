@@ -17,7 +17,6 @@ from app.main import app  # noqa: E402
 @pytest.fixture(autouse=True)
 def _reset_state():
     auth._sessions.clear()
-    auth._pending_states.clear()
     analysis._cache.clear()
     analysis._compute_log.clear()
     # asyncio primitives bind to the first event loop that waits on them;
