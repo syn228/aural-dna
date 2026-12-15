@@ -1,9 +1,13 @@
 # Keeps the Render free-tier backend from spinning down (it sleeps after
 # 15 minutes without traffic, and a cold start takes minutes).
 #
-# Notes:
-# - Scheduled workflows only run from the default branch (main), and GitHub
-#   may delay or skip scheduled runs under load.
+# Notes (best-effort, see README "Deployment"):
+# - Scheduled workflows only run from the default branch (main). GitHub
+#   delays scheduled runs (often by minutes) and may skip them under load,
+#   so Render can still sometimes fall asleep.
+# - In public repos GitHub disables scheduled workflows after 60 days
+#   without repository activity; re-enable from the Actions tab.
+# - Pings fail (and GitHub emails a failure notice) during Render outages.
 # - Pinging every 10 minutes keeps one free instance up ~24/7, i.e. ~730 of
 #   the 750 free instance hours Render gives a workspace per month.
 name: Keep backend warm

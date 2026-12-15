@@ -99,7 +99,11 @@ Tracks come from the first file and the pipeline is re-run, so the clusters and 
 
 - **Frontend:** Vercel, with `frontend/vercel.json` proxying `/api/*` to the Render backend and setting security headers (CSP etc.).
 - **Backend:** Render free tier (`backend/render.yaml`), 512 MB RAM. Free instances sleep after 15 minutes without traffic, and a cold start takes minutes.
-- **Keep-alive:** `.github/workflows/keepalive.yml` pings `/health` every 10 minutes (it can also be run by hand from the Actions tab). GitHub only runs scheduled workflows from the default branch, so it starts once this file is on `main`, and GitHub may delay or skip runs at busy times. Keeping one instance awake all month uses ~730 of the 750 free instance hours Render gives a workspace, so other free services in the same workspace would run out of hours.
+- **Keep-alive:** `.github/workflows/keepalive.yml` pings `/health` every 10 minutes (it can also be run by hand from the Actions tab). Keeping one instance awake all month uses ~730 of the 750 free instance hours Render gives a workspace, so other free services in the same workspace would run out of hours. It is best-effort:
+  - GitHub only runs scheduled workflows from the default branch, so it starts once this file is on `main`.
+  - GitHub delays scheduled runs (often by several minutes, more at busy times) and sometimes drops them, so a gap can exceed Render's 15-minute idle limit and the backend may still sometimes be asleep.
+  - In a public repository, GitHub disables scheduled workflows after 60 days without repository activity. Re-enable it from the Actions tab (or push a commit) when that happens.
+  - While Render is down or redeploying, the ping fails and GitHub sends a failure email (to whoever last changed the workflow's schedule). That is expected during Render outages; the emails can be turned off in GitHub's notification settings.
 
 ## Cost
 
@@ -107,6 +111,6 @@ The OpenAI calls are minimal — roughly **$0.001–0.003 per analysis** (genre 
 
 ## Notes
 
-- Sessions are stored in memory and reset when the backend restarts. They expire after 7 days without use; unfinished logins expire after 10 minutes.
-- The first analysis for a session runs PCA + UMAP once and K-Means for every archetype count (3–8). The result is cached for 30 minutes, so the navbar dropdown never re-fetches Spotify or re-runs UMAP. Archetype names are requested from OpenAI only for the counts you actually look at, and cached by genre fingerprint.
+- Sessions are stored in memory and reset when the backend restarts. They expire after 7 days without use. A Spotify login must be finished within 10 minutes in the browser that started it (the OAuth state is kept in a short-lived cookie).
+- The first analysis for a session runs PCA + UMAP once and K-Means for every archetype count (3–8). The result is cached for 30 minutes, so the navbar dropdown never re-fetches Spotify or re-runs UMAP. Archetype names are requested from OpenAI only for the counts you actually look at, and cached per set of tracks, so one user's archetype text is never shown to another. OpenAI calls time out after 30 seconds (one retry).
 - Fresh analyses are rate-limited to 3 per minute per session; cached responses don't count.
