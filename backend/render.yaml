@@ -16,8 +16,6 @@ services:
         sync: false          # set to: https://<your-vercel-app>.vercel.app/api/auth/callback
       - key: OPENAI_API_KEY
         sync: false
-      - key: SECRET_KEY
-        sync: false          # generate a strong random string
       - key: FRONTEND_URL
         sync: false          # set to: https://<your-vercel-app>.vercel.app
       - key: DEBUG

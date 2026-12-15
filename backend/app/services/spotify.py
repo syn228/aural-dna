@@ -1,14 +1,16 @@
 """Spotify Web API client.
 
-Covers the full auth + data-fetch surface:
+Covers the auth + data-fetch surface the app actually uses:
 - OAuth URL builder
 - Token exchange and refresh
 - User profile
 - Top tracks (short / medium / long term)
-- Artist genre data (replaces deprecated /audio-features for new apps)
-- Recently played tracks
+
+All helpers raise ``httpx.HTTPStatusError`` on non-2xx responses; callers map
+those to user-facing errors.
 """
 
+import asyncio
 from urllib.parse import urlencode
 
 import httpx
@@ -19,13 +21,10 @@ SPOTIFY_AUTH_URL = "https://accounts.spotify.com/authorize"
 SPOTIFY_TOKEN_URL = "https://accounts.spotify.com/api/token"
 SPOTIFY_API_BASE = "https://api.spotify.com/v1"
 
-# Scopes needed for listening history + audio features
-SCOPES = " ".join([
-    "user-read-recently-played",
-    "user-top-read",
-    "user-read-private",
-    "user-read-email",
-])
+# Only /me/top/tracks needs a scope.  /me returns id + display_name without
+# any scope (user-read-private / user-read-email only add country, product,
+# explicit-content settings and email, none of which we use).
+SCOPES = "user-top-read"
 
 
 # ---------------------------------------------------------------------------
@@ -118,64 +117,9 @@ async def get_top_tracks(
 
 async def get_top_tracks_all_ranges(access_token: str) -> dict[str, list[dict]]:
     """Fetch top tracks across all three time ranges in parallel."""
-    import asyncio
-
     short, medium, long_ = await asyncio.gather(
         get_top_tracks(access_token, "short_term"),
         get_top_tracks(access_token, "medium_term"),
         get_top_tracks(access_token, "long_term"),
     )
     return {"short_term": short, "medium_term": medium, "long_term": long_}
-
-
-async def get_top_artists(
-    access_token: str,
-    time_range: str = "medium_term",
-    limit: int = 50,
-) -> list[dict]:
-    """Fetch the user's top artists for a given time range.
-
-    Returns full artist objects including genres — this is a personal data
-    endpoint (/me/top/artists) and is not subject to the Nov 2024 restrictions
-    that blocked the batch /v1/artists endpoint for new apps.
-
-    time_range values:
-        short_term  ≈ last 4 weeks
-        medium_term ≈ last 6 months  (default)
-        long_term   ≈ all time
-    """
-    async with httpx.AsyncClient() as client:
-        resp = await client.get(
-            f"{SPOTIFY_API_BASE}/me/top/artists",
-            headers=_auth_headers(access_token),
-            params={"time_range": time_range, "limit": limit},
-        )
-        resp.raise_for_status()
-        return resp.json().get("items", [])
-
-
-async def get_top_artists_all_ranges(access_token: str) -> dict[str, list[dict]]:
-    """Fetch top artists across all three time ranges in parallel."""
-    import asyncio
-
-    short, medium, long_ = await asyncio.gather(
-        get_top_artists(access_token, "short_term"),
-        get_top_artists(access_token, "medium_term"),
-        get_top_artists(access_token, "long_term"),
-    )
-    return {"short_term": short, "medium_term": medium, "long_term": long_}
-
-
-async def get_recently_played(
-    access_token: str,
-    limit: int = 50,
-) -> list[dict]:
-    """Fetch the user's 50 most recently played tracks."""
-    async with httpx.AsyncClient() as client:
-        resp = await client.get(
-            f"{SPOTIFY_API_BASE}/me/player/recently-played",
-            headers=_auth_headers(access_token),
-            params={"limit": limit},
-        )
-        resp.raise_for_status()
-        return resp.json().get("items", [])

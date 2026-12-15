@@ -19,15 +19,14 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"  # cheap and fast; swap for gpt-4o if needed
 
-    # --- Security ---
-    secret_key: str = "change-me-in-production"
-
     # --- CORS ---
     frontend_url: str = "http://localhost:5173"
 
     model_config = {
         "env_file": ".env",
         "env_file_encoding": "utf-8",
+        # Tolerate stale keys in old .env files (e.g. the removed SECRET_KEY)
+        "extra": "ignore",
     }
 
 

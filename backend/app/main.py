@@ -35,9 +35,8 @@ def create_app() -> FastAPI:
     )
 
     # --- routers ---
-    from app.api.routes import auth, data, analysis
+    from app.api.routes import analysis, auth
     app.include_router(auth.router,     prefix="/api/auth",     tags=["auth"])
-    app.include_router(data.router,     prefix="/api/data",     tags=["data"])
     app.include_router(analysis.router, prefix="/api/analysis", tags=["analysis"])
 
     @app.get("/health")
