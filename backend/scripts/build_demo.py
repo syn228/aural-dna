@@ -2,7 +2,7 @@
 
 Runs the real ML pipeline (app/ml/pipeline.py) once and writes the exact
 /api/analysis/clusters response for every archetype count in 3..8 to
-frontend/public/demo/analysis.json:
+frontend/public/sample-data/analysis.json:
 
     {
       "meta": {"source": ..., "description": ..., "default_k": 5, "k_values": [3, ..., 8]},
@@ -35,7 +35,7 @@ sys.path.insert(0, str(BACKEND))
 from app.ml.pipeline import K_VALUES, run_pipeline_all_k  # noqa: E402
 from app.services.ingest import build_features  # noqa: E402
 
-DEFAULT_OUTPUT = BACKEND.parent / "frontend" / "public" / "demo" / "analysis.json"
+DEFAULT_OUTPUT = BACKEND.parent / "frontend" / "public" / "sample-data" / "analysis.json"
 DEFAULT_K = 5
 RANGES = ("short_term", "medium_term", "long_term")
 

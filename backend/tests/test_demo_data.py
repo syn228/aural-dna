@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-DEMO = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo" / "analysis.json"
+DEMO = Path(__file__).resolve().parents[2] / "frontend" / "public" / "sample-data" / "analysis.json"
 
 
 @pytest.fixture(scope="module")
@@ -60,3 +60,8 @@ def test_build_demo_requires_description_with_dump(tmp_path):
     assert result.returncode == 2
     assert "--description is required with --from-dump" in result.stderr
     assert not (tmp_path / "out.json").exists()
+
+
+def test_sample_data_does_not_shadow_the_demo_route():
+    # /demo is the SPA page; a public/demo/ folder would make /demo ambiguous
+    assert not (DEMO.parents[1] / "demo").exists()

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 
-const DEMO_URL = '/demo/analysis.json'
+// Not under /demo/: that path is the SPA route that renders this data
+const DEMO_URL = '/sample-data/analysis.json'
 
 // Fetched once per page load; contains a precomputed response per archetype
 // count ({ meta, by_k: { "3": {...}, ..., "8": {...} } }).

@@ -79,7 +79,7 @@ Open **http://127.0.0.1:5173**, connect your Spotify account, and wait ~15 secon
 
 ### Regenerating the sample profile
 
-`frontend/public/demo/analysis.json` holds the exact `/api/analysis/clusters` response for every archetype count (3–8) under `by_k`. It is generated with the real pipeline:
+`frontend/public/sample-data/analysis.json` (served at `/sample-data/analysis.json`, separate from the `/demo` page route) holds the exact `/api/analysis/clusters` response for every archetype count (3–8) under `by_k`. It is generated with the real pipeline:
 
 ```bash
 cd backend
