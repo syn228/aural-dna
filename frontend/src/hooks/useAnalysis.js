@@ -4,9 +4,10 @@ import { useState, useEffect } from 'react'
  * Fetches /api/analysis/clusters and manages loading / error state.
  *
  * Returns:
- *   data    — the full JSON response (clusters, points, n_tracks, etc.)
+ *   data    — the full JSON response (clusters, points, n_tracks, etc.).
+ *             The previous result is kept while a new archetype count loads.
  *   loading — true while the request is in-flight
- *   error   — error message string if the request failed
+ *   error   — { message, status } if the request failed
  *   refetch — call this to re-run the analysis
  */
 export function useAnalysis(nClusters = 5) {
@@ -16,33 +17,35 @@ export function useAnalysis(nClusters = 5) {
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
     setLoading(true)
     setError(null)
 
     fetch(`/api/analysis/clusters?n_clusters=${nClusters}`, {
       credentials: 'include',
+      signal: controller.signal,
     })
-      .then(r => {
-        if (!r.ok) throw new Error(`Server returned ${r.status}`)
+      .then(async r => {
+        if (!r.ok) {
+          const body = await r.json().catch(() => null)
+          const detail = typeof body?.detail === 'string' ? body.detail : null
+          throw Object.assign(new Error(detail || `Server returned ${r.status}`), {
+            status: r.status,
+          })
+        }
         return r.json()
       })
       .then(json => {
-        if (!cancelled) {
-          setData(json)
-          setLoading(false)
-        }
+        setData(json)
+        setLoading(false)
       })
       .catch(err => {
-        if (!cancelled) {
-          setError(err.message)
-          setLoading(false)
-        }
+        if (controller.signal.aborted) return
+        setError({ message: err.message, status: err.status })
+        setLoading(false)
       })
 
-    return () => {
-      cancelled = true
-    }
+    return () => controller.abort()
   }, [nClusters, tick])
 
   const refetch = () => setTick(t => t + 1)

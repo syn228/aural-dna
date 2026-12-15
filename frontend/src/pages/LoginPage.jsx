@@ -1,12 +1,40 @@
-export default function LoginPage() {
+import { Link } from 'react-router-dom'
+
+// Friendly copy for the ?auth_error= codes the backend's OAuth callback sends
+const AUTH_ERRORS = {
+  not_allowlisted: {
+    title: "This Spotify account isn't on the guest list",
+    body:
+      "This live demo is limited to a few invited Spotify accounts by Spotify's rules " +
+      'for hobby apps — try the sample profile to see what Aural DNA does.',
+    demo: true,
+  },
+  spotify_unavailable: {
+    title: "Couldn't finish signing in with Spotify",
+    body: "Spotify didn't respond as expected. Please try again in a moment, or explore the sample profile meanwhile.",
+    demo: true,
+  },
+  access_denied: {
+    title: 'Spotify sign-in was cancelled',
+    body: 'No problem — connect again whenever you like, or look around the sample profile first.',
+    demo: true,
+  },
+  invalid_state: {
+    title: 'Your sign-in attempt expired',
+    body: 'Please start the Spotify sign-in again (the server may have restarted in the meantime).',
+  },
+}
+
+export default function LoginPage({ serverError, onRetry }) {
   // Navigating directly to /api/auth/login triggers the backend redirect
   // to Spotify, which is the simplest approach — no fetch needed.
   const handleLogin = () => {
     window.location.href = '/api/auth/login'
   }
 
-  // Pick up any auth error the backend bounced back (e.g. redirect URI mismatch)
+  // Pick up any auth error the backend bounced back (e.g. not allowlisted)
   const authError = new URLSearchParams(window.location.search).get('auth_error')
+  const knownError = authError ? AUTH_ERRORS[authError] : null
 
   return (
     <div className="min-h-screen bg-surface flex flex-col items-center justify-center gap-10 px-4">
@@ -36,9 +64,41 @@ export default function LoginPage() {
         </p>
       </div>
 
+      {/* Server unreachable (e.g. still waking up) */}
+      {serverError && (
+        <div className="relative w-full max-w-sm bg-amber-950/40 border border-amber-800/50 rounded-xl px-4 py-3 text-sm text-amber-200">
+          <p className="font-medium">Couldn't reach the server</p>
+          <p className="mt-1 text-xs text-amber-200/70 leading-relaxed">
+            {serverError} It may still be waking up — you can retry, or explore the sample profile.
+          </p>
+          <div className="mt-2 flex gap-4 text-xs">
+            <button onClick={onRetry} className="underline underline-offset-4 hover:text-amber-100">
+              Try again
+            </button>
+            <Link to="/demo" className="underline underline-offset-4 hover:text-amber-100">
+              View the sample profile
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Auth error banner */}
-      {authError && (
-        <div className="w-full max-w-sm bg-red-950/60 border border-red-800/50 rounded-xl px-4 py-3 text-sm text-red-300">
+      {knownError && (
+        <div className="relative w-full max-w-sm bg-card border border-amber-800/40 rounded-xl px-4 py-3 text-sm text-slate-300">
+          <p className="font-medium text-amber-200">{knownError.title}</p>
+          <p className="mt-1 text-xs text-slate-400 leading-relaxed">{knownError.body}</p>
+          {knownError.demo && (
+            <Link
+              to="/demo"
+              className="mt-2 inline-block text-xs text-violet-300 hover:text-violet-200 underline underline-offset-4"
+            >
+              View the sample profile
+            </Link>
+          )}
+        </div>
+      )}
+      {authError && !knownError && (
+        <div className="relative w-full max-w-sm bg-red-950/60 border border-red-800/50 rounded-xl px-4 py-3 text-sm text-red-300">
           <span className="font-medium">Spotify error: </span>
           <code className="font-mono text-xs">{authError}</code>
           {authError === 'server_error' && (
@@ -79,10 +139,19 @@ export default function LoginPage() {
           Continue with Spotify
         </button>
 
+        <Link
+          to="/demo"
+          className="w-full text-center font-medium py-2.5 px-6 rounded-xl border border-border text-slate-300 hover:border-slate-500 hover:text-white transition-colors text-sm"
+        >
+          View a demo
+        </Link>
+
         <p className="text-slate-600 text-xs text-center leading-relaxed">
           Read-only access to your listening history.
           <br />
           Nothing is stored beyond your session.
+          <br />
+          Live analysis is limited to a few invited Spotify accounts — the demo works for everyone.
         </p>
       </div>
     </div>

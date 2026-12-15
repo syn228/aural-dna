@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAnalysis } from '../hooks/useAnalysis'
 import UMAPScatterPlot from '../components/UMAPScatterPlot'
 import ArchetypeCard from '../components/ArchetypeCard'
@@ -70,12 +71,40 @@ function PCABadge({ variance }) {
   )
 }
 
-export default function DashboardPage({ user, onLogout }) {
+function SampleProfileBanner({ description }) {
+  return (
+    <div className="shrink-0 border-b border-amber-500/20 bg-amber-500/[0.07] px-6 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
+      <p className="text-amber-200/90">
+        <span className="font-semibold text-amber-200">Sample profile</span>
+        {' — '}
+        {description || "synthetic listening data, not a real listener's history."}
+      </p>
+      <Link to="/" className="text-amber-300/80 hover:text-amber-200 underline underline-offset-2">
+        Analyse your own Spotify instead
+      </Link>
+    </div>
+  )
+}
+
+/**
+ * The dashboard UI. `useData` is the data-source hook — `useAnalysis` (live
+ * API, default) or `useDemoAnalysis` (static sample profile). Both take the
+ * archetype count and return { data, loading, error, refetch } where `data`
+ * has the /api/analysis/clusters shape; a `sample` field marks demo data.
+ */
+export default function DashboardPage({
+  useData = useAnalysis,
+  user,
+  onLogout,
+  loadingTitle = 'Analysing your aural DNA…',
+  loadingHint = 'Fetching your top tracks from Spotify, tagging genres and mapping your taste. ' +
+    'This can take up to a minute if the server has just woken up; changing the ' +
+    'archetype count afterwards is instant.',
+}) {
   const [nClusters, setNClusters] = useState(5)
-  const { data, loading, error, refetch } = useAnalysis(nClusters)
+  const { data, loading, error, refetch, sample } = useData(nClusters)
 
   const [activeCluster, setActiveCluster] = useState(null)
-  const [hoveredTrack, setHoveredTrack] = useState(null)
   const [selectedTrack, setSelectedTrack] = useState(null)
 
   const handleCardClick = clusterId => {
@@ -103,7 +132,11 @@ export default function DashboardPage({ user, onLogout }) {
         </span>
 
         <div className="flex items-center gap-4">
-          {/* Cluster count slider */}
+          {loading && data && (
+            <span className="text-[11px] text-slate-500 animate-pulse">Re-clustering…</span>
+          )}
+
+          {/* Cluster count selector */}
           <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
             <span>Archetypes:</span>
             <select
@@ -111,6 +144,7 @@ export default function DashboardPage({ user, onLogout }) {
               onChange={e => {
                 setNClusters(+e.target.value)
                 setActiveCluster(null)
+                setSelectedTrack(null)
               }}
               className="bg-card border border-border rounded px-2 py-1 text-slate-300 text-xs focus:outline-none focus:border-slate-500"
             >
@@ -126,30 +160,38 @@ export default function DashboardPage({ user, onLogout }) {
             </span>
           )}
 
-          <button
-            onClick={onLogout}
-            className="text-xs text-slate-600 hover:text-slate-300 transition-colors"
-          >
-            Logout
-          </button>
+          {onLogout ? (
+            <button
+              onClick={onLogout}
+              className="text-xs text-slate-600 hover:text-slate-300 transition-colors"
+            >
+              Logout
+            </button>
+          ) : (
+            <Link to="/" className="text-xs text-slate-600 hover:text-slate-300 transition-colors">
+              Exit demo
+            </Link>
+          )}
         </div>
       </header>
+
+      {sample && <SampleProfileBanner description={sample.description} />}
 
       {/* ── Main content ── */}
       <div className="flex-1 flex overflow-hidden min-h-0">
 
-        {/* Loading state */}
-        {loading && (
+        {/* Loading state (first load only — later loads keep showing the old data) */}
+        {loading && !data && !error && (
           <div className="flex-1 flex flex-col items-center justify-center gap-5">
             <div
               className="w-12 h-12 rounded-full border-2 border-t-transparent animate-spin"
               style={{ borderColor: '#8b5cf6', borderTopColor: 'transparent' }}
             />
             <div className="text-center">
-              <p className="text-slate-300 text-sm font-medium">Analysing your aural DNA…</p>
-              <p className="text-slate-600 text-xs mt-1">
-                First run takes 15–20 s (UMAP + AI enrichment)
-              </p>
+              <p className="text-slate-300 text-sm font-medium">{loadingTitle}</p>
+              {loadingHint && (
+                <p className="text-slate-600 text-xs mt-1 max-w-sm leading-relaxed">{loadingHint}</p>
+              )}
             </div>
           </div>
         )}
@@ -159,19 +201,35 @@ export default function DashboardPage({ user, onLogout }) {
           <div className="flex-1 flex items-center justify-center p-8">
             <div className="text-center max-w-xs">
               <p className="text-red-400 font-semibold">Analysis failed</p>
-              <p className="text-slate-500 text-sm mt-1 leading-relaxed">{error}</p>
-              <button
-                onClick={refetch}
-                className="mt-4 px-4 py-2 bg-card border border-border rounded-lg text-sm text-slate-300 hover:border-slate-500 transition-colors"
-              >
-                Try again
-              </button>
+              <p className="text-slate-500 text-sm mt-1 leading-relaxed">{error.message}</p>
+              <div className="mt-4 flex flex-col items-center gap-3">
+                {error.status === 401 && onLogout ? (
+                  <button
+                    onClick={onLogout}
+                    className="px-4 py-2 bg-card border border-border rounded-lg text-sm text-slate-300 hover:border-slate-500 transition-colors"
+                  >
+                    Log in again
+                  </button>
+                ) : (
+                  <button
+                    onClick={refetch}
+                    className="px-4 py-2 bg-card border border-border rounded-lg text-sm text-slate-300 hover:border-slate-500 transition-colors"
+                  >
+                    Try again
+                  </button>
+                )}
+                {error.status === 403 && (
+                  <Link to="/demo" className="text-xs text-violet-300 hover:text-violet-200 underline underline-offset-4">
+                    View the sample profile
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         )}
 
         {/* Data loaded */}
-        {!loading && data && (
+        {!error && data && (
           <>
             {/* ── Scatter plot (left / main) ── */}
             <div className="flex-1 relative min-w-0 p-2">
@@ -180,7 +238,6 @@ export default function DashboardPage({ user, onLogout }) {
                 clusters={data.clusters}
                 clusterColors={CLUSTER_COLORS}
                 activeCluster={activeCluster}
-                onHoverTrack={setHoveredTrack}
                 onClickTrack={handleClickTrack}
               />
 
