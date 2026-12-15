@@ -16,6 +16,11 @@ Connect your Spotify account and Aural DNA will:
 
 The result is a surprisingly honest mirror of how your taste actually breaks down — including outliers you didn't know were outliers.
 
+## Try it
+
+- **Sample profile — [aural-dna.vercel.app/demo](https://aural-dna.vercel.app/demo).** Works for everyone, no login. It's the real dashboard running on a synthetic library (92 real songs by 46 well-known artists) that went through the same ML pipeline; it is not anyone's actual listening history.
+- **Your own Spotify.** Spotify now limits apps in development mode to a handful of allowlisted users, so live analysis only works for accounts the owner has invited. Anyone else is sent back to the login page with an explanation and a link to the sample profile.
+
 ## Tech stack
 
 **Backend** — Python / FastAPI
@@ -44,12 +49,22 @@ Spotify deprecated audio feature access (danceability, energy, tempo, etc.) for 
 ```bash
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # runtime deps + pytest/ruff (Render installs requirements.txt only)
 
 cp .env.example .env
-# Fill in SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, OPENAI_API_KEY, SECRET_KEY
+# Fill in SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, OPENAI_API_KEY
 
 uvicorn app.main:app --reload
+```
+
+The server answers immediately; scikit-learn/umap-learn are imported and UMAP is JIT-compiled in a background thread at startup (set `WARM_ML_ON_STARTUP=false` to skip). Compiled kernels are cached in `NUMBA_CACHE_DIR` (default: `$TMPDIR/numba_cache`).
+
+### Tests and lint
+
+```bash
+cd backend
+python -m pytest        # no network: Spotify/OpenAI are mocked
+ruff check .
 ```
 
 ### Frontend
@@ -60,7 +75,31 @@ npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**, connect your Spotify account, and wait ~15 seconds for the first analysis to run. Subsequent runs are faster thanks to in-memory caching.
+Open **http://127.0.0.1:5173**, connect your Spotify account, and wait ~15 seconds for the first analysis to run. After that, results are cached for 30 minutes per session, so changing the number of archetypes is instant. The sample profile is at **http://127.0.0.1:5173/demo** and needs no backend.
+
+### Regenerating the sample profile
+
+`frontend/public/demo/analysis.json` holds the exact `/api/analysis/clusters` response for every archetype count (3–8) under `by_k`. It is generated with the real pipeline:
+
+```bash
+cd backend
+python scripts/build_demo.py        # synthetic library, hardcoded archetype labels, no OpenAI calls
+```
+
+To build it from a real analysis instead, save the JSON response of `/api/analysis/clusters` (e.g. from the browser's network tab while logged in) — ideally once per archetype count so every cluster keeps its AI label — and run:
+
+```bash
+python scripts/build_demo.py --from-dump k5.json k3.json k4.json k6.json k7.json k8.json \
+    --description "a real listening history, shared with permission."
+```
+
+Tracks come from the first file and the pipeline is re-run, so the clusters and map match what the API returns. Clusters without a matching label in any dump get a generic one. The banner always reads "Sample profile — <description>". The dumps contain track names and links, so keep them out of git.
+
+## Deployment
+
+- **Frontend:** Vercel, with `frontend/vercel.json` proxying `/api/*` to the Render backend and setting security headers (CSP etc.).
+- **Backend:** Render free tier (`backend/render.yaml`), 512 MB RAM. Free instances sleep after 15 minutes without traffic, and a cold start takes minutes.
+- **Keep-alive:** `.github/workflows/keepalive.yml` pings `/health` every 10 minutes (it can also be run by hand from the Actions tab). GitHub only runs scheduled workflows from the default branch, so it starts once this file is on `main`, and GitHub may delay or skip runs at busy times. Keeping one instance awake all month uses ~730 of the 750 free instance hours Render gives a workspace, so other free services in the same workspace would run out of hours.
 
 ## Cost
 
@@ -68,6 +107,6 @@ The OpenAI calls are minimal — roughly **$0.001–0.003 per analysis** (genre 
 
 ## Notes
 
-- Sessions are stored in memory and reset when the backend restarts. Re-authentication is quick.
-- The number of archetypes (3–8) can be changed from the navbar dropdown without re-authenticating.
-- Genre and archetype label results are cached in memory, so changing the cluster count re-runs only the ML step, not the OpenAI calls.
+- Sessions are stored in memory and reset when the backend restarts. They expire after 7 days without use; unfinished logins expire after 10 minutes.
+- The first analysis for a session runs PCA + UMAP once and K-Means for every archetype count (3–8). The result is cached for 30 minutes, so the navbar dropdown never re-fetches Spotify or re-runs UMAP. Archetype names are requested from OpenAI only for the counts you actually look at, and cached by genre fingerprint.
+- Fresh analyses are rate-limited to 3 per minute per session; cached responses don't count.
