@@ -17,7 +17,8 @@ Usage (from backend/):
     # From saved /api/analysis/clusters responses of a real session.  Tracks
     # are taken from the first file; archetype labels are reused from every
     # file whose clusters match (save one response per archetype count to
-    # cover them all, otherwise generic labels are used).
+    # cover them all, otherwise generic labels are used).  --description is
+    # required here: it is shown in the banner, so say whose data it is.
     python scripts/build_demo.py --from-dump k5.json [k3.json k4.json ...] \
         --description "a real listening history, shared with permission"
 """
@@ -379,9 +380,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from-dump", nargs="+", metavar="JSON",
                         help="saved /api/analysis/clusters response(s) to build from")
-    parser.add_argument("--description", help="text shown after 'Sample profile —' in the banner")
+    parser.add_argument("--description",
+                        help="text shown after 'Sample profile —' in the banner "
+                             "(required with --from-dump)")
     parser.add_argument("-o", "--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
+    if args.from_dump and not (args.description or "").strip():
+        # Never claim "shared with permission" on someone's behalf by default
+        parser.error(
+            "--description is required with --from-dump: it is shown in the demo "
+            "banner, so describe whose listening data this is (and that they agreed)"
+        )
 
     if args.from_dump:
         dumps = [json.loads(Path(p).read_text(encoding="utf-8")) for p in args.from_dump]
@@ -390,10 +399,7 @@ def main() -> None:
         ingest_stats = dumps[0].get("ingest") or {
             "total_fetched": n, "total_after_dedup": n, "total_after_drop": n,
         }
-        meta = {
-            "source": "dump",
-            "description": args.description or f"built from a real analysis of {n} tracks, shared with permission.",
-        }
+        meta = {"source": "dump", "description": args.description.strip()}
         labeller = dump_labeller(dumps)
     else:
         tracks = synthetic_library()

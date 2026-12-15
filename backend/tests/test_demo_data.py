@@ -1,6 +1,8 @@
 """The committed demo profile must match the live API's response shape."""
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -40,3 +42,21 @@ def test_each_k_has_api_shape(demo, k):
             "track_id", "track_name", "artist_name", "album_art_url", "spotify_url",
             "genres", "time_ranges", "cluster", "x", "y",
         }
+
+
+def test_committed_profile_is_the_synthetic_one(demo):
+    # The public demo must not be (or claim to be) a real person's history
+    assert demo["meta"]["source"] == "synthetic"
+    assert "not a real" in demo["meta"]["description"]
+
+
+def test_build_demo_requires_description_with_dump(tmp_path):
+    script = Path(__file__).resolve().parents[1] / "scripts" / "build_demo.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--from-dump", str(tmp_path / "k5.json"),
+         "-o", str(tmp_path / "out.json")],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 2
+    assert "--description is required with --from-dump" in result.stderr
+    assert not (tmp_path / "out.json").exists()

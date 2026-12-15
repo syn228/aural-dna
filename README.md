@@ -93,7 +93,7 @@ python scripts/build_demo.py --from-dump k5.json k3.json k4.json k6.json k7.json
     --description "a real listening history, shared with permission."
 ```
 
-Tracks come from the first file and the pipeline is re-run, so the clusters and map match what the API returns. Clusters without a matching label in any dump get a generic one. The banner always reads "Sample profile — <description>". The dumps contain track names and links, so keep them out of git.
+Tracks come from the first file and the pipeline is re-run, so the clusters and map match what the API returns. Clusters without a matching label in any dump get a generic one. The banner always reads "Sample profile — <description>", so `--description` is required with `--from-dump` — only say "shared with permission" if it was. The dumps contain track names and links, so keep them out of git.
 
 ## Deployment
 
