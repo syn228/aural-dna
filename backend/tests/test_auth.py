@@ -183,3 +183,37 @@ def test_unused_routes_removed(client):
     login(client)
     assert client.get("/api/data/ingest").status_code == 404
     assert client.get("/api/data/status").status_code == 404
+
+
+def test_session_expiry_and_eviction_drop_the_analysis_cache(monkeypatch):
+    from app.api.routes import analysis
+
+    now = [0.0]
+    monkeypatch.setattr(
+        auth, "_sessions",
+        TTLStore(
+            ttl=auth.SESSION_IDLE_TTL, max_items=2, sliding=True, clock=lambda: now[0],
+            on_evict=auth._run_logout_hooks,
+        ),
+    )
+    for sid in ("expired", "evicted", "kept"):
+        analysis._cache.set(sid, object())
+
+    auth._sessions.set("expired", {})
+    now[0] += 10
+    auth._sessions.set("evicted", {})
+    now[0] += auth.SESSION_IDLE_TTL - 5           # "expired" is now past its idle TTL
+    auth._sessions.get("evicted")                 # ...and "evicted" was used recently
+    assert auth._sessions.get("expired") is None
+    assert analysis._cache.get("expired") is None
+
+    now[0] += 1
+    auth._sessions.set("other", {})
+    auth._sessions.set("kept", {})                # cap of 2: evicts the idlest ("evicted")
+    assert auth._sessions.get("evicted") is None
+    assert analysis._cache.get("evicted") is None
+    assert analysis._cache.get("kept") is not None
+
+
+def test_real_session_store_fires_logout_hooks_on_eviction():
+    assert auth._sessions._on_evict is auth._run_logout_hooks

@@ -74,3 +74,29 @@ def test_pop_is_single_use_and_respects_expiry():
     clock.now += 10
     assert store.pop("b") is None
     assert store.pop(None) is None
+
+
+def test_on_evict_fires_for_expiry_and_size_cap_only():
+    clock = FakeClock()
+    evicted = []
+    store = TTLStore(
+        ttl=10, max_items=2, clock=clock, on_evict=lambda k, v: evicted.append((k, v)),
+    )
+    store.set("a", 1)
+    clock.now += 11
+    assert store.get("a") is None                  # lazy expiry on get
+    assert evicted == [("a", 1)]
+
+    store.set("b", 2)
+    clock.now += 11
+    store.set("c", 3)                              # sweep on set
+    assert evicted[-1] == ("b", 2)
+
+    store.set("d", 4)
+    store.set("e", 5)                              # size cap evicts "c"
+    assert evicted[-1] == ("c", 3)
+
+    store.set("d", 44)                             # overwrite: not an eviction
+    store.pop("e")                                 # explicit pop: not an eviction
+    store.clear()
+    assert evicted == [("a", 1), ("b", 2), ("c", 3)]

@@ -37,17 +37,26 @@ MAX_PENDING_STATES = 1000
 # state → True, single use
 _pending_states = TTLStore(ttl=OAUTH_STATE_TTL, max_items=MAX_PENDING_STATES)
 
+# Called with the session_id whenever a session ends — logout, a dead Spotify
+# token, idle expiry or eviction to make room — so other modules (e.g. the
+# analysis cache) can drop per-session state.
+_logout_hooks: list[Callable[[str], None]] = []
+
+
+def _run_logout_hooks(session_id: str, _session: object = None) -> None:
+    for hook in _logout_hooks:
+        hook(session_id)
+
+
 # session_id → {
 #   "access_token": str,
 #   "refresh_token": str,
 #   "expires_at": float,   ← unix timestamp when the Spotify token expires
 #   "user": {"id": str, "display_name": str | None},
 # }
-_sessions = TTLStore(ttl=SESSION_IDLE_TTL, max_items=MAX_SESSIONS, sliding=True)
-
-# Called with the session_id whenever a session is destroyed, so other modules
-# (e.g. the analysis cache) can drop per-session state.
-_logout_hooks: list[Callable[[str], None]] = []
+_sessions = TTLStore(
+    ttl=SESSION_IDLE_TTL, max_items=MAX_SESSIONS, sliding=True, on_evict=_run_logout_hooks,
+)
 
 # Spotify's own ?error= values are short snake_case strings (access_denied…)
 _SAFE_ERROR = re.compile(r"^[a-z_]{1,40}$")
@@ -72,8 +81,7 @@ def _end_session(session_id: str | None) -> None:
     if not session_id:
         return
     _sessions.pop(session_id)
-    for hook in _logout_hooks:
-        hook(session_id)
+    _run_logout_hooks(session_id)
 
 
 async def get_valid_token(session_id: str | None) -> str:

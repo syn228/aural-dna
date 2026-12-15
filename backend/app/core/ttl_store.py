@@ -7,7 +7,10 @@ has to be cheap and bounded:
 * expired entries are dropped lazily on ``get`` and swept on every ``set``;
 * once ``max_items`` is reached, the entries closest to expiry are evicted;
 * with ``sliding=True`` a successful ``get`` pushes the expiry forward
-  (idle timeout rather than absolute timeout).
+  (idle timeout rather than absolute timeout);
+* ``on_evict(key, value)``, if given, is called whenever the store itself drops
+  an entry (expiry or size cap) — not for ``pop``, ``clear`` or overwrites,
+  which the caller asked for.
 """
 
 import time
@@ -23,11 +26,13 @@ class TTLStore:
         *,
         sliding: bool = False,
         clock: Callable[[], float] = time.monotonic,
+        on_evict: Callable[[str, Any], None] | None = None,
     ) -> None:
         self.ttl = ttl
         self.max_items = max_items
         self.sliding = sliding
         self._clock = clock
+        self._on_evict = on_evict
         self._data: dict[str, tuple[float, Any]] = {}
 
     def get(self, key: str | None, default: Any = None) -> Any:
@@ -40,6 +45,7 @@ class TTLStore:
         now = self._clock()
         if now >= expires_at:
             del self._data[key]
+            self._evicted([(key, value)])
             return default
         if self.sliding:
             self._data[key] = (now + self.ttl, value)
@@ -49,12 +55,14 @@ class TTLStore:
         now = self._clock()
         self._sweep(now)
         self._data.pop(key, None)
+        evicted = []
         while len(self._data) >= self.max_items:
             # Evict whichever entry would expire soonest (≈ least recently used
             # for sliding stores).
             oldest = min(self._data, key=lambda k: self._data[k][0])
-            del self._data[oldest]
+            evicted.append((oldest, self._data.pop(oldest)[1]))
         self._data[key] = (now + self.ttl, value)
+        self._evicted(evicted)
 
     def pop(self, key: str | None, default: Any = None) -> Any:
         if key is None:
@@ -73,5 +81,10 @@ class TTLStore:
 
     def _sweep(self, now: float) -> None:
         expired = [k for k, (exp, _) in self._data.items() if now >= exp]
-        for k in expired:
-            del self._data[k]
+        self._evicted([(k, self._data.pop(k)[1]) for k in expired])
+
+    def _evicted(self, items: list[tuple[str, Any]]) -> None:
+        # Called once the store is consistent again, so callbacks may use it
+        if self._on_evict is not None:
+            for key, value in items:
+                self._on_evict(key, value)

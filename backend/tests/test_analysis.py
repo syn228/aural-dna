@@ -277,3 +277,101 @@ def test_labelling_does_not_hold_the_session_lock(calls, monkeypatch):
     assert labelled.status_code == 200
     assert labelled.json()["clusters"][0]["label"] == "Slow"
     assert calls["ingest"] == 1
+
+
+def _login_for_async_client(session_id: str = "sess-1") -> None:
+    from fastapi.testclient import TestClient
+
+    login(TestClient(app), session_id)
+
+
+def test_logout_during_compute_returns_401_and_caches_nothing(calls, monkeypatch):
+    _login_for_async_client()
+
+    async def run():
+        ingest_started = asyncio.Event()
+        release_ingest = asyncio.Event()
+
+        async def slow_ingest(token):
+            ingest_started.set()
+            await release_ingest.wait()
+            return LIBRARY
+
+        monkeypatch.setattr(analysis, "ingest", slow_ingest)
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            ac.cookies.set("session_id", "sess-1")
+            pending = asyncio.create_task(ac.get("/api/analysis/clusters"))
+            await asyncio.wait_for(ingest_started.wait(), timeout=10)
+            assert (await ac.post("/api/auth/logout")).status_code == 200
+            release_ingest.set()
+            return await pending
+
+    response = asyncio.run(run())
+    assert response.status_code == 401
+    assert "clusters" not in response.json()
+    assert analysis._cache.get("sess-1") is None
+    assert len(analysis._cache) == 0
+
+
+def test_logout_during_labelling_returns_401(calls, monkeypatch):
+    _login_for_async_client()
+
+    async def run():
+        labelling_started = asyncio.Event()
+        release_labels = asyncio.Event()
+
+        async def slow_labels(clusters):
+            labelling_started.set()
+            await release_labels.wait()
+            return {c["cluster_id"]: {"label": "L", "description": "d"} for c in clusters}
+
+        monkeypatch.setattr(analysis, "label_clusters", slow_labels)
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            ac.cookies.set("session_id", "sess-1")
+            pending = asyncio.create_task(ac.get("/api/analysis/clusters"))
+            await asyncio.wait_for(labelling_started.wait(), timeout=10)
+            assert (await ac.post("/api/auth/logout")).status_code == 200
+            release_labels.set()
+            return await pending
+
+    response = asyncio.run(run())
+    assert response.status_code == 401
+    assert analysis._cache.get("sess-1") is None
+
+
+def test_health_answers_while_the_pipeline_runs(calls, monkeypatch):
+    """The CPU-bound pipeline runs in a worker thread, off the event loop."""
+    import threading
+    import time
+
+    started, release, finished = threading.Event(), threading.Event(), threading.Event()
+    real_run = pipeline.run_pipeline_all_k
+
+    def slow_pipeline(*args, **kwargs):
+        started.set()
+        deadline = time.monotonic() + 10
+        while not release.is_set() and time.monotonic() < deadline:
+            time.sleep(0.01)  # blocking, like real numpy/numba work
+        finished.set()
+        return real_run(*args, **kwargs)
+
+    monkeypatch.setattr(pipeline, "run_pipeline_all_k", slow_pipeline)
+    _login_for_async_client()
+
+    async def run():
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as ac:
+            ac.cookies.set("session_id", "sess-1")
+            pending = asyncio.create_task(ac.get("/api/analysis/clusters"))
+            assert await asyncio.to_thread(started.wait, 10)
+            health = await asyncio.wait_for(ac.get("/health"), timeout=5)
+            pipeline_still_running = not finished.is_set()
+            release.set()
+            return health, pipeline_still_running, await pending
+
+    health, pipeline_still_running, clusters = asyncio.run(run())
+    assert health.status_code == 200
+    assert pipeline_still_running
+    assert clusters.status_code == 200

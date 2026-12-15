@@ -197,6 +197,9 @@ async def get_clusters(
         analysis = _cache.get(session_id)
         if analysis is None:
             analysis = await _compute(session_id)
+            # The user may have logged out (or the session expired) while we
+            # were computing: don't resurrect per-session data for a dead session.
+            _get_session(session_id)
             _cache.set(session_id, analysis)
 
         result = analysis.result
@@ -217,6 +220,7 @@ async def get_clusters(
             cid = cluster["cluster_id"]
             cluster["label"]       = labels[cid]["label"]
             cluster["description"] = labels[cid]["description"]
+        _get_session(session_id)  # still logged in after the LLM call?
 
     # Surface ingest stats alongside the ML output
     body["ingest"] = dict(analysis.ingest_stats)
