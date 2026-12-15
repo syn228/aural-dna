@@ -1,0 +1,32 @@
+# Keeps the Render free-tier backend from spinning down (it sleeps after
+# 15 minutes without traffic, and a cold start takes minutes).
+#
+# Notes:
+# - Scheduled workflows only run from the default branch (main), and GitHub
+#   may delay or skip scheduled runs under load.
+# - Pinging every 10 minutes keeps one free instance up ~24/7, i.e. ~730 of
+#   the 750 free instance hours Render gives a workspace per month.
+name: Keep backend warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /health
+        run: |
+          curl --fail --silent --show-error \
+            --max-time 60 \
+            --retry 5 --retry-delay 15 --retry-all-errors --retry-max-time 240 \
+            https://aural-dna.onrender.com/health
