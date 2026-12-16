@@ -1,0 +1,6415 @@
+[
+ {
+  "track_id": "lib400-001",
+  "track_name": "Song 1",
+  "artist_name": "Kendrick Lamar",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "west coast rap",
+   "jazz rap",
+   "shoegaze"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-002",
+  "track_name": "Song 2",
+  "artist_name": "Kendrick Lamar",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "west coast rap",
+   "jazz rap",
+   "shoegaze"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-003",
+  "track_name": "Song 3",
+  "artist_name": "Kendrick Lamar",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "west coast rap",
+   "jazz rap",
+   "shoegaze"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-004",
+  "track_name": "Song 4",
+  "artist_name": "Kendrick Lamar",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "west coast rap",
+   "jazz rap",
+   "shoegaze"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-005",
+  "track_name": "Song 1",
+  "artist_name": "J. Cole",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-006",
+  "track_name": "Song 1",
+  "artist_name": "Tyler, The Creator",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "alternative hip hop",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-007",
+  "track_name": "Song 2",
+  "artist_name": "Tyler, The Creator",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "alternative hip hop",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-008",
+  "track_name": "Song 1",
+  "artist_name": "OutKast",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "southern hip hop",
+   "alternative hip hop",
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-009",
+  "track_name": "Song 2",
+  "artist_name": "OutKast",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "southern hip hop",
+   "alternative hip hop",
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-010",
+  "track_name": "Song 3",
+  "artist_name": "OutKast",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "southern hip hop",
+   "alternative hip hop",
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-011",
+  "track_name": "Song 1",
+  "artist_name": "A Tribe Called Quest",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "jazz rap",
+   "east coast hip hop",
+   "conscious hip hop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-012",
+  "track_name": "Song 2",
+  "artist_name": "A Tribe Called Quest",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "jazz rap",
+   "east coast hip hop",
+   "conscious hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-013",
+  "track_name": "Song 1",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-014",
+  "track_name": "Song 2",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-015",
+  "track_name": "Song 3",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-016",
+  "track_name": "Song 4",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-017",
+  "track_name": "Song 5",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-018",
+  "track_name": "Song 1",
+  "artist_name": "Travis Scott",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-019",
+  "track_name": "Song 2",
+  "artist_name": "Travis Scott",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-020",
+  "track_name": "Song 3",
+  "artist_name": "Travis Scott",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-021",
+  "track_name": "Song 4",
+  "artist_name": "Travis Scott",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-022",
+  "track_name": "Song 1",
+  "artist_name": "Rap Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trap",
+   "jazz rap",
+   "southern hip hop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-023",
+  "track_name": "Song 2",
+  "artist_name": "Rap Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trap",
+   "jazz rap",
+   "southern hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-024",
+  "track_name": "Song 3",
+  "artist_name": "Rap Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trap",
+   "jazz rap",
+   "southern hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-025",
+  "track_name": "Song 1",
+  "artist_name": "Rap Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "psychedelic hip hop",
+   "southern hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-026",
+  "track_name": "Song 2",
+  "artist_name": "Rap Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "psychedelic hip hop",
+   "southern hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-027",
+  "track_name": "Song 3",
+  "artist_name": "Rap Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "psychedelic hip hop",
+   "southern hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-028",
+  "track_name": "Song 1",
+  "artist_name": "Rap Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic hip hop",
+   "hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-029",
+  "track_name": "Song 2",
+  "artist_name": "Rap Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic hip hop",
+   "hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-030",
+  "track_name": "Song 3",
+  "artist_name": "Rap Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic hip hop",
+   "hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-031",
+  "track_name": "Song 4",
+  "artist_name": "Rap Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic hip hop",
+   "hip hop",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-032",
+  "track_name": "Song 1",
+  "artist_name": "Rap Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-033",
+  "track_name": "Song 2",
+  "artist_name": "Rap Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-034",
+  "track_name": "Song 3",
+  "artist_name": "Rap Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-035",
+  "track_name": "Song 4",
+  "artist_name": "Rap Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-036",
+  "track_name": "Song 5",
+  "artist_name": "Rap Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-037",
+  "track_name": "Song 1",
+  "artist_name": "Rap Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-038",
+  "track_name": "Song 2",
+  "artist_name": "Rap Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-039",
+  "track_name": "Song 3",
+  "artist_name": "Rap Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "west coast rap",
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-040",
+  "track_name": "Song 1",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-041",
+  "track_name": "Song 2",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-042",
+  "track_name": "Song 3",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-043",
+  "track_name": "Song 4",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-044",
+  "track_name": "Song 5",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-045",
+  "track_name": "Song 1",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop",
+   "folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-046",
+  "track_name": "Song 2",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop",
+   "folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-047",
+  "track_name": "Song 3",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop",
+   "folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-048",
+  "track_name": "Song 4",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop",
+   "folk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-049",
+  "track_name": "Song 5",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop",
+   "folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-050",
+  "track_name": "Song 1",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "funk",
+   "soul",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-051",
+  "track_name": "Song 2",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "funk",
+   "soul",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-052",
+  "track_name": "Song 3",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "funk",
+   "soul",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-053",
+  "track_name": "Song 4",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "funk",
+   "soul",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-054",
+  "track_name": "Song 5",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "funk",
+   "soul",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-055",
+  "track_name": "Song 1",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-056",
+  "track_name": "Song 2",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-057",
+  "track_name": "Song 3",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-058",
+  "track_name": "Song 4",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-059",
+  "track_name": "Song 1",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "r&b",
+   "funk",
+   "deep house"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-060",
+  "track_name": "Song 2",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "r&b",
+   "funk",
+   "deep house"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-061",
+  "track_name": "Song 3",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "r&b",
+   "funk",
+   "deep house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-062",
+  "track_name": "Song 4",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "r&b",
+   "funk",
+   "deep house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-063",
+  "track_name": "Song 5",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "r&b",
+   "funk",
+   "deep house"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-064",
+  "track_name": "Song 6",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "r&b",
+   "funk",
+   "deep house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-065",
+  "track_name": "Song 1",
+  "artist_name": "Amy Winehouse",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "retro soul",
+   "jazz",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-066",
+  "track_name": "Song 2",
+  "artist_name": "Amy Winehouse",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "retro soul",
+   "jazz",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-067",
+  "track_name": "Song 1",
+  "artist_name": "Soul Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "motown"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-068",
+  "track_name": "Song 2",
+  "artist_name": "Soul Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "motown"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-069",
+  "track_name": "Song 3",
+  "artist_name": "Soul Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "motown"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-070",
+  "track_name": "Song 1",
+  "artist_name": "Soul Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "alternative r&b",
+   "country pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-071",
+  "track_name": "Song 2",
+  "artist_name": "Soul Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "alternative r&b",
+   "country pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-072",
+  "track_name": "Song 3",
+  "artist_name": "Soul Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "alternative r&b",
+   "country pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-073",
+  "track_name": "Song 4",
+  "artist_name": "Soul Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "alternative r&b",
+   "country pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-074",
+  "track_name": "Song 1",
+  "artist_name": "Soul Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "r&b",
+   "neo soul",
+   "retro soul"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-075",
+  "track_name": "Song 2",
+  "artist_name": "Soul Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "r&b",
+   "neo soul",
+   "retro soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-076",
+  "track_name": "Song 3",
+  "artist_name": "Soul Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "r&b",
+   "neo soul",
+   "retro soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-077",
+  "track_name": "Song 1",
+  "artist_name": "Soul Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "funk",
+   "soul",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-078",
+  "track_name": "Song 2",
+  "artist_name": "Soul Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "funk",
+   "soul",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-079",
+  "track_name": "Song 3",
+  "artist_name": "Soul Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "funk",
+   "soul",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-080",
+  "track_name": "Song 4",
+  "artist_name": "Soul Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "funk",
+   "soul",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-081",
+  "track_name": "Song 5",
+  "artist_name": "Soul Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "funk",
+   "soul",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-082",
+  "track_name": "Song 6",
+  "artist_name": "Soul Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "funk",
+   "soul",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-083",
+  "track_name": "Song 1",
+  "artist_name": "Soul Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "pop",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-084",
+  "track_name": "Song 2",
+  "artist_name": "Soul Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "pop",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-085",
+  "track_name": "Song 3",
+  "artist_name": "Soul Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "retro soul",
+   "pop",
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-086",
+  "track_name": "Song 1",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-087",
+  "track_name": "Song 2",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-088",
+  "track_name": "Song 3",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-089",
+  "track_name": "Song 1",
+  "artist_name": "Arctic Monkeys",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock",
+   "alternative rock",
+   "spiritual jazz"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-090",
+  "track_name": "Song 2",
+  "artist_name": "Arctic Monkeys",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock",
+   "alternative rock",
+   "spiritual jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-091",
+  "track_name": "Song 3",
+  "artist_name": "Arctic Monkeys",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock",
+   "alternative rock",
+   "spiritual jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-092",
+  "track_name": "Song 1",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-093",
+  "track_name": "Song 2",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-094",
+  "track_name": "Song 3",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-095",
+  "track_name": "Song 4",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-096",
+  "track_name": "Song 5",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-097",
+  "track_name": "Song 6",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-098",
+  "track_name": "Song 1",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-099",
+  "track_name": "Song 2",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-100",
+  "track_name": "Song 3",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-101",
+  "track_name": "Song 4",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-102",
+  "track_name": "Song 5",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-103",
+  "track_name": "Song 6",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-104",
+  "track_name": "Song 1",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "indie rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-105",
+  "track_name": "Song 2",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "indie rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-106",
+  "track_name": "Song 3",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "indie rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-107",
+  "track_name": "Song 4",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "indie rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-108",
+  "track_name": "Song 5",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "indie rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-109",
+  "track_name": "Song 6",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "indie rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-110",
+  "track_name": "Song 1",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-111",
+  "track_name": "Song 2",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-112",
+  "track_name": "Song 3",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-113",
+  "track_name": "Song 4",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-114",
+  "track_name": "Song 5",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-115",
+  "track_name": "Song 6",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-116",
+  "track_name": "Song 1",
+  "artist_name": "Joy Division",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "post-punk",
+   "gothic rock",
+   "new wave"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-117",
+  "track_name": "Song 1",
+  "artist_name": "Indie Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "garage rock",
+   "gothic rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-118",
+  "track_name": "Song 2",
+  "artist_name": "Indie Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "garage rock",
+   "gothic rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-119",
+  "track_name": "Song 1",
+  "artist_name": "Indie Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk revival",
+   "new wave"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-120",
+  "track_name": "Song 2",
+  "artist_name": "Indie Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk revival",
+   "new wave"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-121",
+  "track_name": "Song 3",
+  "artist_name": "Indie Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk revival",
+   "new wave"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-122",
+  "track_name": "Song 4",
+  "artist_name": "Indie Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk revival",
+   "new wave"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-123",
+  "track_name": "Song 5",
+  "artist_name": "Indie Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk revival",
+   "new wave"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-124",
+  "track_name": "Song 1",
+  "artist_name": "Indie Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "art rock",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-125",
+  "track_name": "Song 2",
+  "artist_name": "Indie Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "art rock",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-126",
+  "track_name": "Song 3",
+  "artist_name": "Indie Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "art rock",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-127",
+  "track_name": "Song 4",
+  "artist_name": "Indie Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "art rock",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-128",
+  "track_name": "Song 1",
+  "artist_name": "Indie Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "experimental rock",
+   "garage rock revival"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-129",
+  "track_name": "Song 2",
+  "artist_name": "Indie Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "experimental rock",
+   "garage rock revival"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-130",
+  "track_name": "Song 3",
+  "artist_name": "Indie Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "experimental rock",
+   "garage rock revival"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-131",
+  "track_name": "Song 1",
+  "artist_name": "Indie Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-132",
+  "track_name": "Song 2",
+  "artist_name": "Indie Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-133",
+  "track_name": "Song 1",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-134",
+  "track_name": "Song 2",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-135",
+  "track_name": "Song 3",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-136",
+  "track_name": "Song 4",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-137",
+  "track_name": "Song 1",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-138",
+  "track_name": "Song 2",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-139",
+  "track_name": "Song 3",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-140",
+  "track_name": "Song 4",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno",
+   "east coast hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-141",
+  "track_name": "Song 1",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-142",
+  "track_name": "Song 2",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-143",
+  "track_name": "Song 3",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-144",
+  "track_name": "Song 4",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-145",
+  "track_name": "Song 5",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-146",
+  "track_name": "Song 6",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-147",
+  "track_name": "Song 1",
+  "artist_name": "Disclosure",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "house",
+   "deep house",
+   "electronic",
+   "french house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-148",
+  "track_name": "Song 2",
+  "artist_name": "Disclosure",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "house",
+   "deep house",
+   "electronic",
+   "french house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-149",
+  "track_name": "Song 3",
+  "artist_name": "Disclosure",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "house",
+   "deep house",
+   "electronic",
+   "french house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-150",
+  "track_name": "Song 1",
+  "artist_name": "Fred again..",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "uk garage",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-151",
+  "track_name": "Song 2",
+  "artist_name": "Fred again..",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "uk garage",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-152",
+  "track_name": "Song 1",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-153",
+  "track_name": "Song 2",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-154",
+  "track_name": "Song 3",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-155",
+  "track_name": "Song 4",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-156",
+  "track_name": "Song 1",
+  "artist_name": "Electronic Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-157",
+  "track_name": "Song 2",
+  "artist_name": "Electronic Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-158",
+  "track_name": "Song 3",
+  "artist_name": "Electronic Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-159",
+  "track_name": "Song 4",
+  "artist_name": "Electronic Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-160",
+  "track_name": "Song 5",
+  "artist_name": "Electronic Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-161",
+  "track_name": "Song 1",
+  "artist_name": "Electronic Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-162",
+  "track_name": "Song 2",
+  "artist_name": "Electronic Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-163",
+  "track_name": "Song 3",
+  "artist_name": "Electronic Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-164",
+  "track_name": "Song 4",
+  "artist_name": "Electronic Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-165",
+  "track_name": "Song 5",
+  "artist_name": "Electronic Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-166",
+  "track_name": "Song 6",
+  "artist_name": "Electronic Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-167",
+  "track_name": "Song 1",
+  "artist_name": "Electronic Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "ambient techno",
+   "garage rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-168",
+  "track_name": "Song 2",
+  "artist_name": "Electronic Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "ambient techno",
+   "garage rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-169",
+  "track_name": "Song 3",
+  "artist_name": "Electronic Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "ambient techno",
+   "garage rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-170",
+  "track_name": "Song 4",
+  "artist_name": "Electronic Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "ambient techno",
+   "garage rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-171",
+  "track_name": "Song 5",
+  "artist_name": "Electronic Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "ambient techno",
+   "garage rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-172",
+  "track_name": "Song 1",
+  "artist_name": "Electronic Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "idm",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-173",
+  "track_name": "Song 2",
+  "artist_name": "Electronic Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "idm",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-174",
+  "track_name": "Song 3",
+  "artist_name": "Electronic Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "idm",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-175",
+  "track_name": "Song 4",
+  "artist_name": "Electronic Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "idm",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-176",
+  "track_name": "Song 5",
+  "artist_name": "Electronic Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "idm",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-177",
+  "track_name": "Song 6",
+  "artist_name": "Electronic Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "idm",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-178",
+  "track_name": "Song 1",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-179",
+  "track_name": "Song 2",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-180",
+  "track_name": "Song 3",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-181",
+  "track_name": "Song 4",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-182",
+  "track_name": "Song 5",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-183",
+  "track_name": "Song 6",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-184",
+  "track_name": "Song 7",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-185",
+  "track_name": "Song 8",
+  "artist_name": "Electronic Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "idm",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-186",
+  "track_name": "Song 1",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-187",
+  "track_name": "Song 2",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-188",
+  "track_name": "Song 3",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-189",
+  "track_name": "Song 4",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-190",
+  "track_name": "Song 1",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-191",
+  "track_name": "Song 2",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-192",
+  "track_name": "Song 3",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-193",
+  "track_name": "Song 4",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-194",
+  "track_name": "Song 5",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-195",
+  "track_name": "Song 1",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-196",
+  "track_name": "Song 2",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-197",
+  "track_name": "Song 3",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-198",
+  "track_name": "Song 4",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-199",
+  "track_name": "Song 5",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-200",
+  "track_name": "Song 6",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-201",
+  "track_name": "Song 1",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-202",
+  "track_name": "Song 2",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-203",
+  "track_name": "Song 3",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-204",
+  "track_name": "Song 4",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-205",
+  "track_name": "Song 5",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-206",
+  "track_name": "Song 6",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-207",
+  "track_name": "Song 1",
+  "artist_name": "Harry Styles",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "pop rock",
+   "soft rock",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-208",
+  "track_name": "Song 2",
+  "artist_name": "Harry Styles",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "pop rock",
+   "soft rock",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-209",
+  "track_name": "Song 3",
+  "artist_name": "Harry Styles",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "pop rock",
+   "soft rock",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-210",
+  "track_name": "Song 1",
+  "artist_name": "Charli XCX",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "hyperpop",
+   "electropop",
+   "disco"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-211",
+  "track_name": "Song 2",
+  "artist_name": "Charli XCX",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "hyperpop",
+   "electropop",
+   "disco"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-212",
+  "track_name": "Song 3",
+  "artist_name": "Charli XCX",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "hyperpop",
+   "electropop",
+   "disco"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-213",
+  "track_name": "Song 1",
+  "artist_name": "Pop Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "pop",
+   "alternative pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-214",
+  "track_name": "Song 2",
+  "artist_name": "Pop Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "pop",
+   "alternative pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-215",
+  "track_name": "Song 3",
+  "artist_name": "Pop Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "pop",
+   "alternative pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-216",
+  "track_name": "Song 4",
+  "artist_name": "Pop Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "pop",
+   "alternative pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-217",
+  "track_name": "Song 5",
+  "artist_name": "Pop Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "pop",
+   "alternative pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-218",
+  "track_name": "Song 6",
+  "artist_name": "Pop Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "pop",
+   "alternative pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-219",
+  "track_name": "Song 1",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-220",
+  "track_name": "Song 2",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-221",
+  "track_name": "Song 3",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-222",
+  "track_name": "Song 4",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-223",
+  "track_name": "Song 5",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-224",
+  "track_name": "Song 6",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-225",
+  "track_name": "Song 7",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-226",
+  "track_name": "Song 8",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-227",
+  "track_name": "Song 9",
+  "artist_name": "Pop Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance pop",
+   "r&b",
+   "disco pop",
+   "singer-songwriter",
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-228",
+  "track_name": "Song 1",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-229",
+  "track_name": "Song 2",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-230",
+  "track_name": "Song 3",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-231",
+  "track_name": "Song 4",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-232",
+  "track_name": "Song 5",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-233",
+  "track_name": "Song 6",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-234",
+  "track_name": "Song 7",
+  "artist_name": "Pop Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electropop",
+   "soft rock",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-235",
+  "track_name": "Song 1",
+  "artist_name": "Pop Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "hyperpop",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-236",
+  "track_name": "Song 2",
+  "artist_name": "Pop Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "hyperpop",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-237",
+  "track_name": "Song 3",
+  "artist_name": "Pop Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "hyperpop",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-238",
+  "track_name": "Song 1",
+  "artist_name": "Pop Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "soft rock",
+   "pop rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-239",
+  "track_name": "Song 2",
+  "artist_name": "Pop Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "soft rock",
+   "pop rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-240",
+  "track_name": "Song 3",
+  "artist_name": "Pop Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "soft rock",
+   "pop rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-241",
+  "track_name": "Song 4",
+  "artist_name": "Pop Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop",
+   "soft rock",
+   "pop rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-242",
+  "track_name": "Song 1",
+  "artist_name": "Miles Davis",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "modal jazz",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-243",
+  "track_name": "Song 2",
+  "artist_name": "Miles Davis",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "modal jazz",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-244",
+  "track_name": "Song 3",
+  "artist_name": "Miles Davis",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "modal jazz",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-245",
+  "track_name": "Song 4",
+  "artist_name": "Miles Davis",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "modal jazz",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-246",
+  "track_name": "Song 1",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "spiritual jazz",
+   "r&b"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-247",
+  "track_name": "Song 2",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "spiritual jazz",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-248",
+  "track_name": "Song 3",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "spiritual jazz",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-249",
+  "track_name": "Song 4",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "spiritual jazz",
+   "r&b"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-250",
+  "track_name": "Song 5",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "spiritual jazz",
+   "r&b"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-251",
+  "track_name": "Song 1",
+  "artist_name": "Bill Evans",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-252",
+  "track_name": "Song 2",
+  "artist_name": "Bill Evans",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-253",
+  "track_name": "Song 1",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop",
+   "jazz piano",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-254",
+  "track_name": "Song 2",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop",
+   "jazz piano",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-255",
+  "track_name": "Song 3",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop",
+   "jazz piano",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-256",
+  "track_name": "Song 4",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop",
+   "jazz piano",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-257",
+  "track_name": "Song 5",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop",
+   "jazz piano",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-258",
+  "track_name": "Song 6",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop",
+   "jazz piano",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-259",
+  "track_name": "Song 1",
+  "artist_name": "Kamasi Washington",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "spiritual jazz",
+   "jazz fusion",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-260",
+  "track_name": "Song 2",
+  "artist_name": "Kamasi Washington",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "spiritual jazz",
+   "jazz fusion",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-261",
+  "track_name": "Song 1",
+  "artist_name": "Jazz Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "spiritual jazz",
+   "modal jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-262",
+  "track_name": "Song 2",
+  "artist_name": "Jazz Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "spiritual jazz",
+   "modal jazz"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-263",
+  "track_name": "Song 3",
+  "artist_name": "Jazz Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "spiritual jazz",
+   "modal jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-264",
+  "track_name": "Song 4",
+  "artist_name": "Jazz Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "spiritual jazz",
+   "modal jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-265",
+  "track_name": "Song 5",
+  "artist_name": "Jazz Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "spiritual jazz",
+   "modal jazz"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-266",
+  "track_name": "Song 1",
+  "artist_name": "Jazz Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "cool jazz",
+   "spiritual jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-267",
+  "track_name": "Song 2",
+  "artist_name": "Jazz Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "cool jazz",
+   "spiritual jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-268",
+  "track_name": "Song 3",
+  "artist_name": "Jazz Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "cool jazz",
+   "spiritual jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-269",
+  "track_name": "Song 4",
+  "artist_name": "Jazz Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "cool jazz",
+   "spiritual jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-270",
+  "track_name": "Song 1",
+  "artist_name": "Jazz Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "jazz fusion",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-271",
+  "track_name": "Song 2",
+  "artist_name": "Jazz Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "jazz fusion",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-272",
+  "track_name": "Song 3",
+  "artist_name": "Jazz Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "jazz fusion",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-273",
+  "track_name": "Song 4",
+  "artist_name": "Jazz Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "jazz fusion",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-274",
+  "track_name": "Song 5",
+  "artist_name": "Jazz Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop",
+   "jazz fusion",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-275",
+  "track_name": "Song 1",
+  "artist_name": "Jazz Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "modal jazz",
+   "hard bop",
+   "bebop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-276",
+  "track_name": "Song 2",
+  "artist_name": "Jazz Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "modal jazz",
+   "hard bop",
+   "bebop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-277",
+  "track_name": "Song 3",
+  "artist_name": "Jazz Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "modal jazz",
+   "hard bop",
+   "bebop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-278",
+  "track_name": "Song 4",
+  "artist_name": "Jazz Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "modal jazz",
+   "hard bop",
+   "bebop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-279",
+  "track_name": "Song 5",
+  "artist_name": "Jazz Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "modal jazz",
+   "hard bop",
+   "bebop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-280",
+  "track_name": "Song 1",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-281",
+  "track_name": "Song 2",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-282",
+  "track_name": "Song 3",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-283",
+  "track_name": "Song 4",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-284",
+  "track_name": "Song 5",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-285",
+  "track_name": "Song 6",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-286",
+  "track_name": "Song 7",
+  "artist_name": "Jazz Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz",
+   "jazz",
+   "idm"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-287",
+  "track_name": "Song 1",
+  "artist_name": "Bon Iver",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "folktronica",
+   "jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-288",
+  "track_name": "Song 2",
+  "artist_name": "Bon Iver",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "folktronica",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-289",
+  "track_name": "Song 1",
+  "artist_name": "Fleet Foxes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-290",
+  "track_name": "Song 2",
+  "artist_name": "Fleet Foxes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-291",
+  "track_name": "Song 3",
+  "artist_name": "Fleet Foxes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-292",
+  "track_name": "Song 1",
+  "artist_name": "Phoebe Bridgers",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "indie rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-293",
+  "track_name": "Song 2",
+  "artist_name": "Phoebe Bridgers",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "indie rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-294",
+  "track_name": "Song 1",
+  "artist_name": "Joni Mitchell",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "singer-songwriter",
+   "folk rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-295",
+  "track_name": "Song 2",
+  "artist_name": "Joni Mitchell",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "singer-songwriter",
+   "folk rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-296",
+  "track_name": "Song 3",
+  "artist_name": "Joni Mitchell",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "singer-songwriter",
+   "folk rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-297",
+  "track_name": "Song 4",
+  "artist_name": "Joni Mitchell",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "singer-songwriter",
+   "folk rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-298",
+  "track_name": "Song 1",
+  "artist_name": "Nick Drake",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "chamber folk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-299",
+  "track_name": "Song 2",
+  "artist_name": "Nick Drake",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "chamber folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-300",
+  "track_name": "Song 3",
+  "artist_name": "Nick Drake",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "chamber folk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-301",
+  "track_name": "Song 1",
+  "artist_name": "Folk Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "baroque pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-302",
+  "track_name": "Song 2",
+  "artist_name": "Folk Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "baroque pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-303",
+  "track_name": "Song 3",
+  "artist_name": "Folk Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "baroque pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-304",
+  "track_name": "Song 1",
+  "artist_name": "Folk Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "indie rock",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-305",
+  "track_name": "Song 2",
+  "artist_name": "Folk Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "indie rock",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-306",
+  "track_name": "Song 3",
+  "artist_name": "Folk Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "indie rock",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-307",
+  "track_name": "Song 4",
+  "artist_name": "Folk Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "indie rock",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-308",
+  "track_name": "Song 5",
+  "artist_name": "Folk Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "indie rock",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-309",
+  "track_name": "Song 6",
+  "artist_name": "Folk Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "singer-songwriter",
+   "indie rock",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-310",
+  "track_name": "Song 1",
+  "artist_name": "Folk Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-311",
+  "track_name": "Song 2",
+  "artist_name": "Folk Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-312",
+  "track_name": "Song 3",
+  "artist_name": "Folk Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-313",
+  "track_name": "Song 1",
+  "artist_name": "Folk Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-314",
+  "track_name": "Song 2",
+  "artist_name": "Folk Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-315",
+  "track_name": "Song 3",
+  "artist_name": "Folk Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-316",
+  "track_name": "Song 4",
+  "artist_name": "Folk Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-317",
+  "track_name": "Song 1",
+  "artist_name": "Folk Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "folk rock",
+   "indie rock",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-318",
+  "track_name": "Song 2",
+  "artist_name": "Folk Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "folk rock",
+   "indie rock",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-319",
+  "track_name": "Song 3",
+  "artist_name": "Folk Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "folk rock",
+   "indie rock",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-320",
+  "track_name": "Song 4",
+  "artist_name": "Folk Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "folk rock",
+   "indie rock",
+   "dubstep"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-321",
+  "track_name": "Song 1",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-322",
+  "track_name": "Song 2",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-323",
+  "track_name": "Song 1",
+  "artist_name": "Deftones",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal",
+   "nu metal",
+   "shoegaze",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-324",
+  "track_name": "Song 2",
+  "artist_name": "Deftones",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal",
+   "nu metal",
+   "shoegaze",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-325",
+  "track_name": "Song 3",
+  "artist_name": "Deftones",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal",
+   "nu metal",
+   "shoegaze",
+   "dance pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-326",
+  "track_name": "Song 1",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-327",
+  "track_name": "Song 2",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-328",
+  "track_name": "Song 3",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-329",
+  "track_name": "Song 4",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-330",
+  "track_name": "Song 5",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-331",
+  "track_name": "Song 6",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-332",
+  "track_name": "Song 7",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-333",
+  "track_name": "Song 1",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-334",
+  "track_name": "Song 2",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-335",
+  "track_name": "Song 3",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-336",
+  "track_name": "Song 4",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-337",
+  "track_name": "Song 5",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-338",
+  "track_name": "Song 1",
+  "artist_name": "Metal Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock",
+   "art rock",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-339",
+  "track_name": "Song 2",
+  "artist_name": "Metal Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock",
+   "art rock",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-340",
+  "track_name": "Song 3",
+  "artist_name": "Metal Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock",
+   "art rock",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-341",
+  "track_name": "Song 4",
+  "artist_name": "Metal Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock",
+   "art rock",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-342",
+  "track_name": "Song 5",
+  "artist_name": "Metal Act 1",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock",
+   "art rock",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-343",
+  "track_name": "Song 1",
+  "artist_name": "Metal Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock",
+   "heavy metal",
+   "nu metal",
+   "doom metal",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-344",
+  "track_name": "Song 2",
+  "artist_name": "Metal Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock",
+   "heavy metal",
+   "nu metal",
+   "doom metal",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-345",
+  "track_name": "Song 3",
+  "artist_name": "Metal Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock",
+   "heavy metal",
+   "nu metal",
+   "doom metal",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-346",
+  "track_name": "Song 4",
+  "artist_name": "Metal Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock",
+   "heavy metal",
+   "nu metal",
+   "doom metal",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-347",
+  "track_name": "Song 5",
+  "artist_name": "Metal Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock",
+   "heavy metal",
+   "nu metal",
+   "doom metal",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-348",
+  "track_name": "Song 6",
+  "artist_name": "Metal Act 2",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock",
+   "heavy metal",
+   "nu metal",
+   "doom metal",
+   "folktronica"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-349",
+  "track_name": "Song 1",
+  "artist_name": "Metal Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-350",
+  "track_name": "Song 2",
+  "artist_name": "Metal Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-351",
+  "track_name": "Song 3",
+  "artist_name": "Metal Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-352",
+  "track_name": "Song 4",
+  "artist_name": "Metal Act 3",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-353",
+  "track_name": "Song 1",
+  "artist_name": "Metal Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-354",
+  "track_name": "Song 2",
+  "artist_name": "Metal Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-355",
+  "track_name": "Song 3",
+  "artist_name": "Metal Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-356",
+  "track_name": "Song 4",
+  "artist_name": "Metal Act 4",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-357",
+  "track_name": "Song 1",
+  "artist_name": "Metal Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "heavy metal",
+   "ambient"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-358",
+  "track_name": "Song 2",
+  "artist_name": "Metal Act 5",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "heavy metal",
+   "ambient"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-359",
+  "track_name": "Song 1",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-360",
+  "track_name": "Song 2",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-361",
+  "track_name": "Song 3",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-362",
+  "track_name": "Song 4",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-363",
+  "track_name": "Song 5",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-364",
+  "track_name": "Song 1",
+  "artist_name": "Björk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art pop",
+   "electronic",
+   "experimental"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-365",
+  "track_name": "Song 2",
+  "artist_name": "Björk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art pop",
+   "electronic",
+   "experimental"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-366",
+  "track_name": "Song 3",
+  "artist_name": "Björk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art pop",
+   "electronic",
+   "experimental"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-367",
+  "track_name": "Song 1",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-368",
+  "track_name": "Song 2",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-369",
+  "track_name": "Song 3",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-370",
+  "track_name": "Song 4",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-371",
+  "track_name": "Song 1",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "funk",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-372",
+  "track_name": "Song 2",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "funk",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-373",
+  "track_name": "Song 3",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "funk",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-374",
+  "track_name": "Song 4",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "funk",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-375",
+  "track_name": "Song 1",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "funk",
+   "r&b",
+   "pop",
+   "country pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-376",
+  "track_name": "Song 2",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "funk",
+   "r&b",
+   "pop",
+   "country pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-377",
+  "track_name": "Song 3",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "funk",
+   "r&b",
+   "pop",
+   "country pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-378",
+  "track_name": "Song 4",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "funk",
+   "r&b",
+   "pop",
+   "country pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-379",
+  "track_name": "Song 1",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "downtempo",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-380",
+  "track_name": "Song 2",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "downtempo",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-381",
+  "track_name": "Song 3",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "downtempo",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-382",
+  "track_name": "Song 4",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "downtempo",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-383",
+  "track_name": "Song 1",
+  "artist_name": "LCD Soundsystem",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance punk",
+   "electronic",
+   "post-punk",
+   "hip hop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-384",
+  "track_name": "Song 2",
+  "artist_name": "LCD Soundsystem",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance punk",
+   "electronic",
+   "post-punk",
+   "hip hop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-385",
+  "track_name": "Song 1",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-386",
+  "track_name": "Song 2",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-387",
+  "track_name": "Song 3",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-388",
+  "track_name": "Song 4",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-389",
+  "track_name": "Song 1",
+  "artist_name": "Mitski",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "indie pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-390",
+  "track_name": "Song 2",
+  "artist_name": "Mitski",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "indie pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-391",
+  "track_name": "Song 3",
+  "artist_name": "Mitski",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "indie pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-392",
+  "track_name": "Song 1",
+  "artist_name": "Robert Glasper",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "neo soul",
+   "r&b",
+   "jazz fusion",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-393",
+  "track_name": "Song 2",
+  "artist_name": "Robert Glasper",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "neo soul",
+   "r&b",
+   "jazz fusion",
+   "indie folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib400-394",
+  "track_name": "Song 1",
+  "artist_name": "Sufjan Stevens",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-395",
+  "track_name": "Song 2",
+  "artist_name": "Sufjan Stevens",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-396",
+  "track_name": "Song 3",
+  "artist_name": "Sufjan Stevens",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-397",
+  "track_name": "Song 1",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-398",
+  "track_name": "Song 2",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib400-399",
+  "track_name": "Song 3",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib400-400",
+  "track_name": "Song 4",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ }
+]

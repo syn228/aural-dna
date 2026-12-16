@@ -269,6 +269,8 @@ LIBRARY_NOTES = {
     "sample": "the 92-track demo profile",
     "lib60": "build_demo artists, noisy tags",
     "lib150": "build_demo + crossover artists, noisy tags",
+    "lib400": "build_demo + crossover + made-up artists, noisy tags; over 300 tracks, so the TS UMAP starts "
+              "from the PCA layout",
     "ties": "stress: 12-genre vocabulary, binary-like rows, many exact distance ties",
     "small": "stress: 12 tracks, 7 artists",
     "degenerate": "stress: one unique genre per track (fully degenerate PCA spectrum)",
@@ -360,7 +362,11 @@ def write_markdown(report: dict, path: Path) -> None:
                      + " | ".join(f"{t[k]:.3f}" for k in TS_VARIANTS)
                      + f" | {'–' if chrome is None else f'{chrome:.3f}'} |")
 
-    realistic = [n for n in libs if n in ("sample", "lib60", "lib150")]
+    pca_init = [n for n, r in libs.items() if r["umap_init_ts"] == "pca"]
+    if pca_init:
+        lines += ["", f"The TS map started from the PCA layout (more than 300 tracks, beyond the dense spectral "
+                  f"init) for: {', '.join(pca_init)}; every other library used the spectral init."]
+    realistic = [n for n in libs if n in ("sample", "lib60", "lib150", "lib400")]
     if realistic:
         gain = max(libs[n]["trustworthiness"]["ts_umap_500"] - libs[n]["trustworthiness"]["ts_umap"]
                    for n in realistic)
@@ -445,8 +451,31 @@ def write_markdown(report: dict, path: Path) -> None:
                   "computed once (with the labels), not recompute them on each device and expect the "
                   "same picture."]
     lines += ["", f"Python first call in a fresh process (numba JIT, warm_up): "
-              f"{fmt_ms(report['python_first_call_ms'])} ms.", ""]
+              f"{fmt_ms(report['python_first_call_ms'])} ms."]
+    lines += phase1_notes(libs) + [""]
     path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def phase1_notes(libs: dict) -> list[str]:
+    small = ""
+    if "small" in libs:
+        t = libs["small"]["trustworthiness"]
+        small = (f" (small, 12 tracks: trustworthiness {t['ts_umap']:.2f} for the TS UMAP, "
+                 f"{t['py_umap']:.2f} for umap-learn, {t['ts_pca']:.2f} for PCA 2D)")
+    return [
+        "", "## Notes for Phase 1", "",
+        "- k-means++ treats candidate potentials within 1e-12 (relative, kmeans.ts POTENTIAL_TIE_RTOL) as tied. "
+        "Potentials are sums over every track, so their rounding error grows with the library: past a few "
+        "thousand tracks the tolerance may need scaling with n.",
+        "- The backend's `_effective_k` lacks the TS distinct-points cap (k at most the number of distinct "
+        "points in PCA space), so server and browser can disagree on k for degenerate libraries. Phase 1 moves "
+        "the compute to the browser, which makes the browser rule canonical.",
+        "- Persist the map coordinates (with the labels) once computed: maps differ across JS engines.",
+        "- linalg.ts' eigen-solver uses Math.hypot, whose last bit can differ across browsers; on tie-heavy "
+        "data that can change the PCA scores' last bits and so KMeans' tie-breaking.",
+        f"- UMAP maps score below the PCA 2D layout on ~12-track libraries{small}; consider a minimum track "
+        "count for UMAP (engine.ts MIN_TRACKS_FOR_UMAP is 4) and the PCA layout below it.",
+    ]
 
 
 def render_pngs(report: dict, png_dir: Path) -> list[Path]:

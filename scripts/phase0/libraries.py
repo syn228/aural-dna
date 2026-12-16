@@ -12,6 +12,11 @@ spotify_url, genres, time_ranges):
   families overlap more than in the clean sample.
 * ``lib150``  — ~150 tracks: every build_demo artist (some with a third song),
   plus crossover artists that straddle two families, also with noisy tags.
+* ``lib400``  — 400 tracks: every build_demo and crossover artist plus five
+  made-up artists per family (2-4 of the family's genres each), noisy tags,
+  1-9 songs per artist (about 4 on average). Above umap.ts'
+  MAX_DENSE_SPECTRAL (300 points), so the TS map starts from the PCA layout
+  instead of the dense spectral init.
 
 Stress libraries, built to break exact agreement rather than to look real:
 
@@ -135,6 +140,28 @@ def lib150(seed: int = 23) -> list[dict]:
     return tracks
 
 
+def lib400(seed: int = 37, n: int = 400) -> list[dict]:
+    rng = random.Random(seed)
+    pool = sorted({g for spec in FAMILIES.values() for _, genres, _ in spec["artists"] for g in genres})
+    artists = []  # (name, tags, time-range odds)
+    for family, spec in FAMILIES.items():
+        family_pool = sorted({g for _, genres, _ in spec["artists"] for g in genres})
+        for artist, genres, _ in spec["artists"]:
+            artists.append((artist, _noisy(genres, pool, rng), spec["odds"]))
+        for j in range(1, 6):
+            tags = rng.sample(family_pool, k=rng.randint(2, 4))
+            artists.append((f"{family.title()} Act {j}", _noisy(tags, pool, rng), spec["odds"]))
+    artists += [(artist, _noisy(genres, pool, rng), (0.5, 0.5, 0.5)) for artist, genres in CROSSOVER_ARTISTS]
+    counts = [1] * len(artists)
+    while sum(counts) < n:
+        counts[rng.randrange(len(artists))] += 1
+    tracks = []
+    for (artist, tags, odds), count in zip(artists, counts, strict=True):
+        for song in range(1, count + 1):
+            tracks.append(_track("lib400", len(tracks) + 1, f"Song {song}", artist, tags, _ranges(rng, odds)))
+    return tracks
+
+
 def _track(prefix: str, i: int, title: str, artist: str, genres: list[str], ranges: list[str]) -> dict:
     return {
         "track_id": f"{prefix}-{i:03d}",
@@ -180,7 +207,7 @@ def degenerate(n: int = 40) -> list[dict]:
             for i, genre in enumerate(rng.sample(pool, k=n))]
 
 
-LIBRARIES = {"sample": sample_library, "lib60": lib60, "lib150": lib150,
+LIBRARIES = {"sample": sample_library, "lib60": lib60, "lib150": lib150, "lib400": lib400,
              "ties": ties, "small": small, "degenerate": degenerate}
 
 

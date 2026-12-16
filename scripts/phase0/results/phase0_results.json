@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16 19:55 UTC",
+ "generated": "2026-12-16 20:11 UTC",
  "environment": {
   "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
   "cores": 4,
@@ -9,7 +9,7 @@
   "umap": "0.5.11",
   "chrome": "Chrome 158.0.8127.88 (headless)"
  },
- "python_first_call_ms": 11446.175825999944,
+ "python_first_call_ms": 14704.843317000268,
  "libraries": {
   "sample": {
    "n_tracks": 92,
@@ -149,44 +149,44 @@
     }
    },
    "timings_ms": {
-    "python_warm_median": 168.74207199998636,
+    "python_warm_median": 152.774037999734,
     "python_runs": [
-     168.42169399978957,
-     181.5835170000355,
-     168.74207199998636,
-     170.54783300000054,
-     144.4826289998673
+     146.1738019997938,
+     167.41082599946822,
+     160.5462779998561,
+     149.2182359997969,
+     152.774037999734
     ],
     "node_ts_umap": {
-     "cold": 222.902156,
-     "warm_median": 153.82757700000005,
-     "warm_projection_median": 116.72613149999995
+     "cold": 221.23456699999997,
+     "warm_median": 114.49480900000003,
+     "warm_projection_median": 85.03765700000005
     },
     "node_ts_umap_500": {
-     "cold": 263.268955,
-     "warm_median": 201.083098,
-     "warm_projection_median": 179.1976565
+     "cold": 276.629039,
+     "warm_median": 190.7055029999999,
+     "warm_projection_median": 164.78570100000002
     },
     "node_ts_umap_stock": {
-     "cold": 200.10477500000002,
-     "warm_median": 134.14541700000004,
-     "warm_projection_median": 102.98698049999996
+     "cold": 186.470585,
+     "warm_median": 124.37280100000004,
+     "warm_projection_median": 101.70492249999998
     },
     "node_ts_pca": {
-     "cold": 60.79965200000001,
-     "warm_median": 25.569135499999987,
-     "warm_projection_median": 0.018943500000005997
+     "cold": 58.029043,
+     "warm_median": 20.772055499999993,
+     "warm_projection_median": 0.015782500000000255
     }
    },
    "browser": {
-    "worker_cold": 137.29999999981374,
-    "worker_warm_median": 77.25,
-    "worker_throttled_warm_median": 80.8499999998603,
-    "main_warm_median": 73.44999999995343,
-    "main_throttled_cold": 488.89999999990687,
-    "main_throttled_warm_median": 317.39999999967404,
-    "main_throttled_500_cold": 695.1999999997206,
-    "main_throttled_500_warm_median": 446.19999999995343,
+    "worker_cold": 188.80000000074506,
+    "worker_warm_median": 83.35000000009313,
+    "worker_throttled_warm_median": 89.00000000046566,
+    "main_warm_median": 73.89999999990687,
+    "main_throttled_cold": 551.7000000001863,
+    "main_throttled_warm_median": 285,
+    "main_throttled_500_cold": 765.2000000001863,
+    "main_throttled_500_warm_median": 500.29999999981374,
     "trustworthiness": 0.9648291925465838,
     "ari_vs_python": {
      "3": 1.0,
@@ -345,44 +345,44 @@
     }
    },
    "timings_ms": {
-    "python_warm_median": 137.00996799980203,
+    "python_warm_median": 135.48793600057252,
     "python_runs": [
-     137.00996799980203,
-     143.51617300008002,
-     118.83247300011135,
-     136.00187700012611,
-     154.61632100004863
+     144.31665499978408,
+     149.8475239995969,
+     135.48793600057252,
+     135.44660000025033,
+     126.30578099924605
     ],
     "node_ts_umap": {
-     "cold": 128.870096,
-     "warm_median": 84.13832800000003,
-     "warm_projection_median": 68.81216899999998
+     "cold": 135.513109,
+     "warm_median": 82.56822399999999,
+     "warm_projection_median": 68.8892275
     },
     "node_ts_umap_500": {
-     "cold": 189.457468,
-     "warm_median": 138.68004699999997,
-     "warm_projection_median": 125.32980800000004
+     "cold": 188.394335,
+     "warm_median": 144.92025999999998,
+     "warm_projection_median": 128.36702200000002
     },
     "node_ts_umap_stock": {
-     "cold": 151.09792400000003,
-     "warm_median": 115.085294,
-     "warm_projection_median": 91.83863750000002
+     "cold": 146.279583,
+     "warm_median": 88.04892950000001,
+     "warm_projection_median": 72.20400300000003
     },
     "node_ts_pca": {
-     "cold": 58.374105,
-     "warm_median": 20.86291650000001,
-     "warm_projection_median": 0.015639000000007286
+     "cold": 40.05665499999999,
+     "warm_median": 14.616780999999989,
+     "warm_projection_median": 0.010162500000006958
     }
    },
    "browser": {
-    "worker_cold": 95.89999999990687,
-    "worker_warm_median": 63,
-    "worker_throttled_warm_median": 67.05000000004657,
-    "main_warm_median": 69.0999999998603,
-    "main_throttled_cold": 397.10000000009313,
-    "main_throttled_warm_median": 215.85000000009313,
-    "main_throttled_500_cold": 500.29999999981374,
-    "main_throttled_500_warm_median": 342.14999999990687,
+    "worker_cold": 137.59999999962747,
+    "worker_warm_median": 55.5500000002794,
+    "worker_throttled_warm_median": 92.84999999962747,
+    "main_warm_median": 78.25000000046566,
+    "main_throttled_cold": 381.19999999925494,
+    "main_throttled_warm_median": 323.70000000018626,
+    "main_throttled_500_cold": 466.80000000074506,
+    "main_throttled_500_warm_median": 455.40000000037253,
     "trustworthiness": 0.9135260884014622,
     "ari_vs_python": {
      "3": 1.0,
@@ -512,7 +512,7 @@
    "umap_spectral_init_failed_python": true,
    "trustworthiness": {
     "py_umap": 0.9750011577826148,
-    "py_umap_seed7": 0.9829574399110823,
+    "py_umap_seed7": 0.9821423609503079,
     "ts_umap": 0.9735284582966702,
     "ts_umap_500": 0.9778817209280786,
     "ts_umap_stock": 0.9645440652063169,
@@ -520,8 +520,8 @@
    },
    "map_similarity": {
     "py_umap_seed7": {
-     "knn10_overlap_vs_py": 0.6836281819725529,
-     "procrustes_disparity_vs_py": 0.8775108870766111
+     "knn10_overlap_vs_py": 0.7298181950499832,
+     "procrustes_disparity_vs_py": 0.829036761836766
     },
     "ts_umap": {
      "knn10_overlap_vs_py": 0.7022927403722106,
@@ -541,44 +541,44 @@
     }
    },
    "timings_ms": {
-    "python_warm_median": 195.60085300008723,
+    "python_warm_median": 226.86028800035274,
     "python_runs": [
-     367.2028779997163,
-     211.4285170000585,
-     195.60085300008723,
-     188.23317600026712,
-     184.269282999594
+     299.43368500062206,
+     200.59818200024893,
+     236.23773799954506,
+     226.86028800035274,
+     220.8080059999702
     ],
     "node_ts_umap": {
-     "cold": 288.742878,
-     "warm_median": 164.01210650000007,
-     "warm_projection_median": 133.548514
+     "cold": 303.923166,
+     "warm_median": 209.41277250000002,
+     "warm_projection_median": 161.33968099999998
     },
     "node_ts_umap_500": {
-     "cold": 494.95909099999994,
-     "warm_median": 355.48350200000016,
-     "warm_projection_median": 315.33476499999995
+     "cold": 437.04756599999996,
+     "warm_median": 313.6050924999999,
+     "warm_projection_median": 281.5671285000001
     },
     "node_ts_umap_stock": {
-     "cold": 259.896662,
-     "warm_median": 176.93667900000003,
-     "warm_projection_median": 142.6532095
+     "cold": 270.62451300000004,
+     "warm_median": 190.126459,
+     "warm_projection_median": 149.443737
     },
     "node_ts_pca": {
-     "cold": 73.77712799999999,
-     "warm_median": 30.567752499999997,
-     "warm_projection_median": 0.01476100000000713
+     "cold": 73.33137999999998,
+     "warm_median": 35.59208699999999,
+     "warm_projection_median": 0.02275400000002037
     }
    },
    "browser": {
-    "worker_cold": 222.39999999990687,
-    "worker_warm_median": 102.5999999998603,
-    "worker_throttled_warm_median": 109.25,
-    "main_warm_median": 115.1500000001397,
-    "main_throttled_cold": 687.6000000000931,
-    "main_throttled_warm_median": 433.44999999995343,
-    "main_throttled_500_cold": 955.6000000000931,
-    "main_throttled_500_warm_median": 744.8500000000931,
+    "worker_cold": 195,
+    "worker_warm_median": 123.54999999981374,
+    "worker_throttled_warm_median": 130.20000000018626,
+    "main_warm_median": 153.79999999981374,
+    "main_throttled_cold": 729.7999999998137,
+    "main_throttled_warm_median": 513.2000000001863,
+    "main_throttled_500_cold": 974.4000000003725,
+    "main_throttled_500_warm_median": 759,
     "trustworthiness": 0.9659519288658361,
     "ari_vs_python": {
      "3": 1.0,
@@ -597,6 +597,202 @@
      "8": true
     },
     "max_abs_coord_diff_vs_node": 15.9074
+   }
+  },
+  "lib400": {
+   "n_tracks": 400,
+   "n_artists": 98,
+   "n_genres": 81,
+   "n_genre_profiles": 97,
+   "ari": {
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+   },
+   "inertia_ratio": {
+    "3": 1.0000000000000053,
+    "4": 1.000000000000006,
+    "5": 1.0000000000000056,
+    "6": 1.0000000000000056,
+    "7": 1.0000000000000058,
+    "8": 1.0000000000000058
+   },
+   "inertia_ratio_python_space": {
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+   },
+   "effective_k": {
+    "3": {
+     "python": 3,
+     "ts": 3
+    },
+    "4": {
+     "python": 4,
+     "ts": 4
+    },
+    "5": {
+     "python": 5,
+     "ts": 5
+    },
+    "6": {
+     "python": 6,
+     "ts": 6
+    },
+    "7": {
+     "python": 7,
+     "ts": 7
+    },
+    "8": {
+     "python": 8,
+     "ts": 8
+    }
+   },
+   "kmeans_alone_on_python_pca": {
+    "3": {
+     "ari": 1.0,
+     "inertia_ratio": 1.0
+    },
+    "4": {
+     "ari": 1.0,
+     "inertia_ratio": 1.0
+    },
+    "5": {
+     "ari": 1.0,
+     "inertia_ratio": 1.0
+    },
+    "6": {
+     "ari": 1.0,
+     "inertia_ratio": 1.0
+    },
+    "7": {
+     "ari": 1.0,
+     "inertia_ratio": 1.0
+    },
+    "8": {
+     "ari": 1.0,
+     "inertia_ratio": 1.0
+    }
+   },
+   "identical_labels": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "identical_summaries": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "explained_variance": {
+    "python": 0.583,
+    "ts": 0.583
+   },
+   "pca": {
+    "max_abs_diff": 1.3022916078853086e-13,
+    "sign_flips": 0
+   },
+   "umap_init_ts": "pca",
+   "umap_spectral_init_failed_python": false,
+   "trustworthiness": {
+    "py_umap": 0.9879604591836735,
+    "py_umap_seed7": 0.9904081632653061,
+    "ts_umap": 0.9887844387755103,
+    "ts_umap_500": 0.9920063775510204,
+    "ts_umap_stock": 0.9897308673469388,
+    "ts_pca": 0.9504910714285715
+   },
+   "map_similarity": {
+    "py_umap_seed7": {
+     "knn10_overlap_vs_py": 0.7740291652791653,
+     "procrustes_disparity_vs_py": 0.37525930575755806
+    },
+    "ts_umap": {
+     "knn10_overlap_vs_py": 0.7784330865213219,
+     "procrustes_disparity_vs_py": 0.5122664496607199
+    },
+    "ts_umap_500": {
+     "knn10_overlap_vs_py": 0.7810928164972283,
+     "procrustes_disparity_vs_py": 0.6110902445580848
+    },
+    "ts_umap_stock": {
+     "knn10_overlap_vs_py": 0.7728308445510459,
+     "procrustes_disparity_vs_py": 0.9592593887310813
+    },
+    "ts_pca": {
+     "knn10_overlap_vs_py": 0.3711611440674908,
+     "procrustes_disparity_vs_py": 0.48703350132283163
+    }
+   },
+   "timings_ms": {
+    "python_warm_median": 802.844929999992,
+    "python_runs": [
+     854.205032000209,
+     802.844929999992,
+     810.3068950003944,
+     734.2503669997313,
+     744.8594019997472
+    ],
+    "node_ts_umap": {
+     "cold": 712.472729,
+     "warm_median": 552.3817255,
+     "warm_projection_median": 475.7291524999998
+    },
+    "node_ts_umap_500": {
+     "cold": 1283.0476319999998,
+     "warm_median": 1200.2656195,
+     "warm_projection_median": 1109.0587515000002
+    },
+    "node_ts_umap_stock": {
+     "cold": 836.165811,
+     "warm_median": 600.9530645,
+     "warm_projection_median": 504.842728
+    },
+    "node_ts_pca": {
+     "cold": 172.240907,
+     "warm_median": 138.38116449999995,
+     "warm_projection_median": 0.062457499999993615
+    }
+   },
+   "browser": {
+    "worker_cold": 483.20000000018626,
+    "worker_warm_median": 362.40000000037253,
+    "worker_throttled_warm_median": 386.85000000009313,
+    "main_warm_median": 487.39999999990687,
+    "main_throttled_cold": 1927.3999999994412,
+    "main_throttled_warm_median": 1583.4000000003725,
+    "main_throttled_500_cold": 2884.5,
+    "main_throttled_500_warm_median": 3931.5,
+    "trustworthiness": 0.989672193877551,
+    "ari_vs_python": {
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0,
+     "6": 1.0,
+     "7": 1.0,
+     "8": 1.0
+    },
+    "labels_identical_to_node": {
+     "3": true,
+     "4": true,
+     "5": true,
+     "6": true,
+     "7": true,
+     "8": true
+    },
+    "max_abs_coord_diff_vs_node": 16.1883
    }
   },
   "ties": {
@@ -737,44 +933,44 @@
     }
    },
    "timings_ms": {
-    "python_warm_median": 184.6375629997965,
+    "python_warm_median": 235.69821799992496,
     "python_runs": [
-     184.6375629997965,
-     201.50971500015658,
-     184.18793899991215,
-     184.43724100006875,
-     189.65962099991884
+     195.27488299991091,
+     235.69821799992496,
+     238.99677200006408,
+     235.03261099995143,
+     235.74161500073387
     ],
     "node_ts_umap": {
-     "cold": 381.633267,
-     "warm_median": 211.041403,
-     "warm_projection_median": 174.264458
+     "cold": 290.74349900000004,
+     "warm_median": 201.21717400000003,
+     "warm_projection_median": 173.668605
     },
     "node_ts_umap_500": {
-     "cold": 450.98154100000005,
-     "warm_median": 379.24115500000005,
-     "warm_projection_median": 349.93351949999993
+     "cold": 426.793689,
+     "warm_median": 376.491894,
+     "warm_projection_median": 349.53027050000014
     },
     "node_ts_umap_stock": {
-     "cold": 250.93546699999996,
-     "warm_median": 226.44546049999997,
-     "warm_projection_median": 184.827114
+     "cold": 255.165534,
+     "warm_median": 177.690129,
+     "warm_projection_median": 145.714093
     },
     "node_ts_pca": {
-     "cold": 51.14916100000001,
-     "warm_median": 33.06143699999999,
-     "warm_projection_median": 0.019711000000000922
+     "cold": 45.160816,
+     "warm_median": 29.50463899999999,
+     "warm_projection_median": 0.012181000000012432
     }
    },
    "browser": {
-    "worker_cold": 190.89999999990687,
-    "worker_warm_median": 136.35000000009313,
-    "worker_throttled_warm_median": 127.25,
-    "main_warm_median": 122.80000000004657,
-    "main_throttled_cold": 741.5,
-    "main_throttled_warm_median": 574.4500000001863,
-    "main_throttled_500_cold": 1363.2000000001863,
-    "main_throttled_500_warm_median": 924,
+    "worker_cold": 290.70000000018626,
+    "worker_warm_median": 146.79999999981374,
+    "worker_throttled_warm_median": 182.65000000037253,
+    "main_warm_median": 133.59999999962747,
+    "main_throttled_cold": 781.8000000007451,
+    "main_throttled_warm_median": 715.1000000000931,
+    "main_throttled_500_cold": 1157.8999999994412,
+    "main_throttled_500_warm_median": 1049.3999999999069,
     "trustworthiness": 0.915981220657277,
     "ari_vs_python": {
      "3": 0.3805048272271131,
@@ -933,44 +1129,44 @@
     }
    },
    "timings_ms": {
-    "python_warm_median": 38.63298499982193,
+    "python_warm_median": 34.87063200009288,
     "python_runs": [
-     41.71126700020977,
-     35.54707600005713,
-     41.26204799968036,
-     36.76538299987442,
-     38.63298499982193
+     34.9358650000795,
+     34.46540799996001,
+     34.87063200009288,
+     33.64192800017918,
+     35.29225099919131
     ],
     "node_ts_umap": {
-     "cold": 48.998808,
-     "warm_median": 25.31787299999999,
-     "warm_projection_median": 21.84619099999999
+     "cold": 57.296273,
+     "warm_median": 32.98177000000001,
+     "warm_projection_median": 28.373634999999993
     },
     "node_ts_umap_500": {
-     "cold": 73.02806,
-     "warm_median": 40.47137749999999,
-     "warm_projection_median": 36.492475
+     "cold": 74.254607,
+     "warm_median": 45.8508085,
+     "warm_projection_median": 41.59313
     },
     "node_ts_umap_stock": {
-     "cold": 79.55839,
-     "warm_median": 38.844413,
-     "warm_projection_median": 34.39343650000001
+     "cold": 62.185017,
+     "warm_median": 32.56265299999998,
+     "warm_projection_median": 28.344709000000023
     },
     "node_ts_pca": {
-     "cold": 8.028639999999996,
-     "warm_median": 3.279065000000003,
-     "warm_projection_median": 0.0060509999999993624
+     "cold": 11.441560999999993,
+     "warm_median": 4.632562499999999,
+     "warm_projection_median": 0.01333850000000325
     }
    },
    "browser": {
-    "worker_cold": 53.8000000002794,
-    "worker_warm_median": 17.5999999998603,
-    "worker_throttled_warm_median": 20.699999999953434,
-    "main_warm_median": 17,
-    "main_throttled_cold": 151.79999999981374,
-    "main_throttled_warm_median": 80.54999999981374,
-    "main_throttled_500_cold": 180.20000000018626,
-    "main_throttled_500_warm_median": 115.8499999998603,
+    "worker_cold": 48.80000000074506,
+    "worker_warm_median": 18.899999999906868,
+    "worker_throttled_warm_median": 31.049999999813735,
+    "main_warm_median": 24.5,
+    "main_throttled_cold": 212,
+    "main_throttled_warm_median": 94.64999999990687,
+    "main_throttled_500_cold": 309.3999999994412,
+    "main_throttled_500_warm_median": 164.75,
     "trustworthiness": 0.7291666666666667,
     "ari_vs_python": {
      "3": 1.0,
@@ -1129,44 +1325,44 @@
     }
    },
    "timings_ms": {
-    "python_warm_median": 99.20386600015263,
+    "python_warm_median": 77.66675699986081,
     "python_runs": [
-     97.33460800043758,
-     97.52047200026936,
-     100.08779100007814,
-     99.20386600015263,
-     99.51920299999983
+     71.273298000051,
+     82.99174100011442,
+     86.10999800021091,
+     77.66675699986081,
+     69.69188100083556
     ],
     "node_ts_umap": {
-     "cold": 108.42079899999999,
-     "warm_median": 75.3813735,
-     "warm_projection_median": 64.1459255
+     "cold": 128.43730499999998,
+     "warm_median": 76.417757,
+     "warm_projection_median": 64.64035050000001
     },
     "node_ts_umap_500": {
-     "cold": 142.995576,
-     "warm_median": 129.56691250000003,
-     "warm_projection_median": 117.91386450000002
+     "cold": 150.022416,
+     "warm_median": 104.20835149999999,
+     "warm_projection_median": 95.476898
     },
     "node_ts_umap_stock": {
-     "cold": 118.156569,
-     "warm_median": 68.73536199999998,
-     "warm_projection_median": 59.80158199999997
+     "cold": 100.20305300000001,
+     "warm_median": 65.7716515,
+     "warm_projection_median": 56.2031195
     },
     "node_ts_pca": {
-     "cold": 24.797876000000002,
-     "warm_median": 9.602645999999993,
-     "warm_projection_median": 0.010304499999989503
+     "cold": 22.635911000000007,
+     "warm_median": 8.4572985,
+     "warm_projection_median": 0.010266999999998916
     }
    },
    "browser": {
-    "worker_cold": 94.3000000002794,
-    "worker_warm_median": 64.54999999981374,
-    "worker_throttled_warm_median": 65.30000000004657,
-    "main_warm_median": 46.9499999997206,
-    "main_throttled_cold": 318.89999999990687,
-    "main_throttled_warm_median": 191.94999999995343,
-    "main_throttled_500_cold": 412.10000000009313,
-    "main_throttled_500_warm_median": 292.39999999990687,
+    "worker_cold": 94.79999999981374,
+    "worker_warm_median": 49.85000000009313,
+    "worker_throttled_warm_median": 52.85000000009313,
+    "main_warm_median": 55.799999999813735,
+    "main_throttled_cold": 287,
+    "main_throttled_warm_median": 210.54999999981374,
+    "main_throttled_500_cold": 480.5,
+    "main_throttled_500_warm_median": 316.20000000018626,
     "trustworthiness": 0.60453125,
     "ari_vs_python": {
      "3": -0.03828904164760975,
