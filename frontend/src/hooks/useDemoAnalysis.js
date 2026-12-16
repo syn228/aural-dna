@@ -7,7 +7,7 @@ const DEMO_URL = '/sample-data/analysis.json'
 // count ({ meta, by_k: { "3": {...}, ..., "8": {...} } }).
 let demoPromise = null
 
-function loadDemo() {
+export function loadDemo() {
   if (!demoPromise) {
     demoPromise = fetch(DEMO_URL).then(r => {
       if (!r.ok) throw new Error(`Couldn't load the sample profile (${r.status})`)
