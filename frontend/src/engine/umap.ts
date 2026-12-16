@@ -1,6 +1,8 @@
 /**
  * 2D map with umap-js, configured to behave like umap-learn as called by the
- * backend (n_neighbors=min(15, n-1), min_dist=0.1, 500 epochs):
+ * backend (n_neighbors=min(15, n-1), min_dist=0.1), but with 200 SGD epochs
+ * instead of umap-learn's 500 (in the Phase 0 harness, the same map quality
+ * for well under half the SGD time):
  *
  * - knn 'exact' (default): exact Euclidean nearest neighbours, which is what
  *   umap-learn uses below 4096 points (umap-js would otherwise use NN-descent);
@@ -11,11 +13,24 @@
  *   its starting embedding before the SGD epochs.
  *
  * The SGD itself (and umap-js's a/b curve fit) is umap-js's, driven by a
- * seeded random function so the output is deterministic.
+ * seeded random function so the output is deterministic within one JS engine.
+ * Math.exp/pow differ in the last bits between engines and the SGD amplifies
+ * that, so the same library can come out rotated or rearranged in another
+ * browser: store the coordinates, do not expect to recompute them identically.
+ *
+ * umap-js internals: this relies on umap-js's `graph` property (the fuzzy
+ * simplicial set) and on getEmbedding() returning the very array the SGD
+ * optimises in place (optimizationState.headEmbedding). umap-js is pinned to
+ * exactly 1.4.0 in package.json for that reason. Before bumping it, run the
+ * guard tests in __tests__/umap.test.ts and re-run the comparison harness
+ * (scripts/phase0/compare.py) to check the maps.
  */
 import { UMAP } from 'umap-js'
 import { symmetricEigen, zeros, type Matrix } from './linalg.ts'
 import { gaussian } from './random.ts'
+
+/** SGD epochs when none are given (umap-learn uses 500 below 10k points). */
+export const DEFAULT_EPOCHS = 200
 
 export interface UmapEmbedOptions {
   nNeighbors: number
@@ -23,6 +38,7 @@ export interface UmapEmbedOptions {
   random: () => number
   init?: 'spectral' | 'random'
   knn?: 'exact' | 'nndescent'
+  /** SGD epochs (default DEFAULT_EPOCHS). */
   nEpochs?: number
   /** n × ≥2 coordinates used as the initialisation when spectral is too costly. */
   fallbackInit?: Matrix
@@ -34,20 +50,27 @@ export interface UmapEmbedding {
 }
 
 /**
- * The spectral initialisation uses a dense O(n³) eigen-solve: ~10 ms at 150
- * points, ~0.5 s at 600. Larger libraries start from the PCA layout instead
- * (umap-learn's init="pca"); a sparse solver would lift this limit.
+ * The spectral initialisation uses a dense O(n³) eigen-solve of an n × n
+ * Laplacian. Measured in Node 22 on a 2.3 GHz Xeon: ~18 ms at 150 points,
+ * ~175 ms at 300, ~2 s at 600. Larger libraries start from the PCA layout
+ * instead (umap-learn's init="pca"); a sparse solver would lift this limit.
  */
-const MAX_DENSE_SPECTRAL = 600
+export const MAX_DENSE_SPECTRAL = 300
 
+/** The umap-js 1.4.0 members used here (see the note at the top). */
 interface UmapInternals {
   graph: { getAll(): { row: number; col: number; value: number }[] }
+  makeSearchGraph?: unknown
 }
 
 export function umapEmbed(X: Matrix, options: UmapEmbedOptions): UmapEmbedding {
-  const { nNeighbors, minDist, random, init = 'spectral', knn = 'exact', nEpochs } = options
+  const { nNeighbors, minDist, random, init = 'spectral', knn = 'exact', nEpochs = DEFAULT_EPOCHS } = options
   const data = X.map(row => Array.from(row))
   const umap = new UMAP({ nComponents: 2, nNeighbors, minDist, random, nEpochs })
+  const internals = umap as unknown as UmapInternals
+  // fit builds a search graph that only transform() (not used here) needs:
+  // skip it (~10% of initializeFit). Harmless if a later version renames it.
+  if (typeof internals.makeSearchGraph === 'function') internals.makeSearchGraph = () => null
 
   if (knn === 'exact') {
     const { indices, distances } = exactKnn(X, nNeighbors)
@@ -58,7 +81,7 @@ export function umapEmbed(X: Matrix, options: UmapEmbedOptions): UmapEmbedding {
   let used: UmapEmbedding['init'] = 'random'
   let start: Matrix | null = null
   if (init === 'spectral' && X.length <= MAX_DENSE_SPECTRAL) {
-    const graph = (umap as unknown as UmapInternals).graph.getAll()
+    const graph = internals.graph.getAll()
     start = spectralLayout(graph, X.length, epochs, X, random)
     used = 'spectral'
   } else if (init === 'spectral' && options.fallbackInit) {
@@ -66,7 +89,9 @@ export function umapEmbed(X: Matrix, options: UmapEmbedOptions): UmapEmbedding {
     used = 'pca'
   }
   if (start) {
-    const embedding = umap.getEmbedding() // the array umap-js optimises in place
+    // The array umap-js optimises in place (optimizationState.headEmbedding;
+    // asserted by the guard tests)
+    const embedding = umap.getEmbedding()
     const scaled = scaleInit(start, random)
     for (let i = 0; i < embedding.length; i++) {
       embedding[i][0] = scaled[i][0]

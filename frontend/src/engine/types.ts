@@ -59,7 +59,11 @@ export interface UmapSettings {
   init?: 'spectral' | 'random'
   /** 'exact' mirrors umap-learn for < 4096 points; 'nndescent' is umap-js's own. */
   knn?: 'exact' | 'nndescent'
-  /** Defaults to umap-js's heuristic (500 for up to 2500 points, as umap-learn). */
+  /**
+   * SGD epochs. Defaults to 200. umap-learn (and umap-js's own heuristic) use
+   * 500 for libraries of this size; in the Phase 0 harness that gave no
+   * better map while making the whole analysis up to twice as slow.
+   */
   nEpochs?: number
 }
 
