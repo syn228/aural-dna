@@ -1,8 +1,8 @@
 /**
  * 2D map with umap-js, configured to behave like umap-learn as called by the
  * backend (n_neighbors=min(15, n-1), min_dist=0.1), but with 200 SGD epochs
- * instead of umap-learn's 500 (in the Phase 0 harness, the same map quality
- * for well under half the SGD time):
+ * instead of umap-learn's 500 (in the Phase 0 harness, map quality within
+ * the spread between two umap-learn seeds, for 40% of the SGD time):
  *
  * - knn 'exact' (default): exact Euclidean nearest neighbours, which is what
  *   umap-learn uses below 4096 points (umap-js would otherwise use NN-descent);
