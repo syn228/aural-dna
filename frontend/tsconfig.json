@@ -1,0 +1,26 @@
+{
+  // TypeScript is used for the taste engine (src/engine); the existing UI
+  // stays plain .js/.jsx (allowJs without checkJs). Vite does the transpiling,
+  // so tsc only type-checks (`npm run typecheck`).
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    // Engine modules import each other with explicit .ts extensions and use
+    // only erasable syntax, so Node can run them directly (scripts/phase0).
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}
