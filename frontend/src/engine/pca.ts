@@ -1,6 +1,6 @@
 /**
- * Deterministic PCA matching scikit-learn's PCA(n_components) with the
- * "full" solver (what sklearn picks for a library-sized matrix):
+ * Deterministic PCA matching scikit-learn's PCA(n_components) with an exact
+ * solver ("full", what sklearn picks for up to 500 tracks and genres):
  *
  *   X_centered = X - mean;  U, S, Vt = svd(X_centered)
  *   svd_flip(U, Vt, u_based_decision=False)   (largest |loading| positive)
@@ -8,10 +8,25 @@
  *   explained_variance_ratio = S² / sum(S²)
  *
  * The SVD comes from the eigen-decomposition of the smaller of XᵀX (p×p) and
- * XXᵀ (n×n), which is exact for the leading components used here. (sklearn
- * switches to a randomized SVD above 500 tracks or genres and to an
- * eigen-solve of the covariance when tracks ≥ 10 × genres; both give the
- * same components up to rounding, so this stays comparable.)
+ * XXᵀ (n×n), which is exact for the leading components used here.
+ *
+ * How close this is to sklearn depends on the solver sklearn picks (svd_solver
+ * "auto", sklearn 1.8):
+ * - "covariance_eigh" (tracks ≥ 10 × genres, at most 1000 genres) and "full"
+ *   (otherwise, when tracks and genres are both ≤ 500) are exact too: same
+ *   components up to rounding.
+ * - "randomized" (more than 500 tracks or genres, not tall-and-skinny, and
+ *   nComponents < 0.8 · min(n, p), i.e. with 15 components at least 19
+ *   tracks and 19 genres) is an approximation (a few power iterations), so
+ *   its components differ from the exact ones by more than rounding, most
+ *   where eigenvalues are close. Libraries in that regime are only comparable
+ *   approximately.
+ * - Degenerate eigenvalues: when equal eigenvalues straddle the cut at the
+ *   last kept component (common with multi-hot data, e.g. genres that occur
+ *   on exactly one track each), any orthonormal basis of that eigenspace is a
+ *   valid answer. Both implementations then return an arbitrary basis,
+ *   decided by rounding, and the two need not agree (scores, and so clusters
+ *   and maps, can differ while being equally valid).
  */
 import { symmetricEigen, zeros, type Matrix } from './linalg.ts'
 
