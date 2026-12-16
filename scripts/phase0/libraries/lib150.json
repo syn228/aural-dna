@@ -1,0 +1,2442 @@
+[
+ {
+  "track_id": "lib150-001",
+  "track_name": "HUMBLE.",
+  "artist_name": "Kendrick Lamar",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "west coast rap",
+   "jazz rap"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-002",
+  "track_name": "Alright",
+  "artist_name": "Kendrick Lamar",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "west coast rap",
+   "jazz rap"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-003",
+  "track_name": "No Role Modelz",
+  "artist_name": "J. Cole",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "southern hip hop",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-004",
+  "track_name": "Middle Child",
+  "artist_name": "J. Cole",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "conscious hip hop",
+   "southern hip hop",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-005",
+  "track_name": "EARFQUAKE",
+  "artist_name": "Tyler, The Creator",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "alternative hip hop",
+   "neo soul",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-006",
+  "track_name": "See You Again",
+  "artist_name": "Tyler, The Creator",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "alternative hip hop",
+   "neo soul",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-007",
+  "track_name": "EARFQUAKE (Remastered)",
+  "artist_name": "Tyler, The Creator",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "alternative hip hop",
+   "neo soul",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-008",
+  "track_name": "Ms. Jackson",
+  "artist_name": "OutKast",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "southern hip hop",
+   "alternative hip hop",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-009",
+  "track_name": "Hey Ya!",
+  "artist_name": "OutKast",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "southern hip hop",
+   "alternative hip hop",
+   "funk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-010",
+  "track_name": "Ms. Jackson (Acoustic)",
+  "artist_name": "OutKast",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "southern hip hop",
+   "alternative hip hop",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-011",
+  "track_name": "Can I Kick It?",
+  "artist_name": "A Tribe Called Quest",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "jazz rap",
+   "east coast hip hop",
+   "conscious hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-012",
+  "track_name": "Electric Relaxation",
+  "artist_name": "A Tribe Called Quest",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "jazz rap",
+   "east coast hip hop",
+   "conscious hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-013",
+  "track_name": "Can I Kick It? (Extended Mix)",
+  "artist_name": "A Tribe Called Quest",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "jazz rap",
+   "east coast hip hop",
+   "conscious hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-014",
+  "track_name": "N.Y. State of Mind",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-015",
+  "track_name": "The World Is Yours",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-016",
+  "track_name": "N.Y. State of Mind (Extended Mix)",
+  "artist_name": "Nas",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "east coast hip hop",
+   "conscious hip hop",
+   "boom bap"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-017",
+  "track_name": "SICKO MODE",
+  "artist_name": "Travis Scott",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-018",
+  "track_name": "goosebumps",
+  "artist_name": "Travis Scott",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "psychedelic hip hop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-019",
+  "track_name": "Pink + White",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "bebop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-020",
+  "track_name": "Thinkin Bout You",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "bebop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-021",
+  "track_name": "Pink + White (Extended Mix)",
+  "artist_name": "Frank Ocean",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "bebop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-022",
+  "track_name": "Good Days",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "pop",
+   "alternative metal"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-023",
+  "track_name": "Kill Bill",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "pop",
+   "alternative metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-024",
+  "track_name": "Good Days (Demo)",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "pop",
+   "alternative metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-025",
+  "track_name": "Untitled (How Does It Feel)",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-026",
+  "track_name": "Really Love",
+  "artist_name": "D'Angelo",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-027",
+  "track_name": "On & On",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "boom bap"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-028",
+  "track_name": "Tyrone",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "boom bap"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-029",
+  "track_name": "On & On (Extended Mix)",
+  "artist_name": "Erykah Badu",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo soul",
+   "r&b",
+   "soul",
+   "jazz",
+   "boom bap"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-030",
+  "track_name": "What's Going On",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "motown",
+   "r&b",
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-031",
+  "track_name": "Let's Get It On",
+  "artist_name": "Marvin Gaye",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "motown",
+   "r&b",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-032",
+  "track_name": "Back to Black",
+  "artist_name": "Amy Winehouse",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "neo soul",
+   "retro soul",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-033",
+  "track_name": "Rehab",
+  "artist_name": "Amy Winehouse",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soul",
+   "neo soul",
+   "retro soul",
+   "jazz"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-034",
+  "track_name": "Weird Fishes/Arpeggi",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-035",
+  "track_name": "Paranoid Android",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-036",
+  "track_name": "Weird Fishes/Arpeggi (Acoustic)",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-037",
+  "track_name": "Do I Wanna Know?",
+  "artist_name": "Arctic Monkeys",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-038",
+  "track_name": "505",
+  "artist_name": "Arctic Monkeys",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-039",
+  "track_name": "Do I Wanna Know? (Demo)",
+  "artist_name": "Arctic Monkeys",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-040",
+  "track_name": "Last Nite",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock revival",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-041",
+  "track_name": "Reptilia",
+  "artist_name": "The Strokes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "garage rock revival",
+   "post-punk revival"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-042",
+  "track_name": "The Less I Know the Better",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-043",
+  "track_name": "Let It Happen",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-044",
+  "track_name": "The Less I Know the Better (Extended Mix)",
+  "artist_name": "Tame Impala",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock",
+   "indie rock",
+   "neo-psychedelia",
+   "synth pop",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-045",
+  "track_name": "Where Is My Mind?",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-046",
+  "track_name": "Here Comes Your Man",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-047",
+  "track_name": "Where Is My Mind? (Live)",
+  "artist_name": "Pixies",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "noise pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-048",
+  "track_name": "There Is a Light That Never Goes Out",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-049",
+  "track_name": "This Charming Man",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-050",
+  "track_name": "There Is a Light That Never Goes Out (Live)",
+  "artist_name": "The Smiths",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop",
+   "post-punk",
+   "jangle pop",
+   "alternative rock",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-051",
+  "track_name": "Love Will Tear Us Apart",
+  "artist_name": "Joy Division",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "post-punk",
+   "gothic rock",
+   "new wave",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-052",
+  "track_name": "Disorder",
+  "artist_name": "Joy Division",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "post-punk",
+   "gothic rock",
+   "new wave",
+   "synth pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-053",
+  "track_name": "One More Time",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "motown"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-054",
+  "track_name": "Digital Love",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "motown"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-055",
+  "track_name": "One More Time (Remastered)",
+  "artist_name": "Daft Punk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house",
+   "electronic",
+   "house",
+   "disco",
+   "motown"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-056",
+  "track_name": "Avril 14th",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-057",
+  "track_name": "Windowlicker",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-058",
+  "track_name": "Avril 14th (Demo)",
+  "artist_name": "Aphex Twin",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "idm",
+   "electronic",
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-059",
+  "track_name": "Baby",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "house",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-060",
+  "track_name": "Two Thousand and Seventeen",
+  "artist_name": "Four Tet",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic",
+   "idm",
+   "house",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-061",
+  "track_name": "Latch",
+  "artist_name": "Disclosure",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "house",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-062",
+  "track_name": "You & Me",
+  "artist_name": "Disclosure",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "house",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-063",
+  "track_name": "Marea (we've lost dancing)",
+  "artist_name": "Fred again..",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "uk garage",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-064",
+  "track_name": "Delilah (pull me out of this)",
+  "artist_name": "Fred again..",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "uk garage",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-065",
+  "track_name": "Marea (we've lost dancing) (Live)",
+  "artist_name": "Fred again..",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "uk garage",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-066",
+  "track_name": "Archangel",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-067",
+  "track_name": "Near Dark",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-068",
+  "track_name": "Cruel Summer",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter",
+   "thrash metal"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-069",
+  "track_name": "All Too Well",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter",
+   "thrash metal"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-070",
+  "track_name": "Levitating",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop",
+   "uk garage"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-071",
+  "track_name": "Don't Start Now",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop",
+   "uk garage"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-072",
+  "track_name": "Levitating (Live)",
+  "artist_name": "Dua Lipa",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "dance pop",
+   "uk garage"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-073",
+  "track_name": "Blinding Lights",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-074",
+  "track_name": "Save Your Tears",
+  "artist_name": "The Weeknd",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "r&b",
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-075",
+  "track_name": "bad guy",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "alternative pop",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-076",
+  "track_name": "Happier Than Ever",
+  "artist_name": "Billie Eilish",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "alternative pop",
+   "alternative hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-077",
+  "track_name": "As It Was",
+  "artist_name": "Harry Styles",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-078",
+  "track_name": "Watermelon Sugar",
+  "artist_name": "Harry Styles",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-079",
+  "track_name": "As It Was (Extended Mix)",
+  "artist_name": "Harry Styles",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "soft rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-080",
+  "track_name": "360",
+  "artist_name": "Charli XCX",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "dance pop",
+   "disco"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-081",
+  "track_name": "Von dutch",
+  "artist_name": "Charli XCX",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "dance pop",
+   "disco"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-082",
+  "track_name": "So What",
+  "artist_name": "Miles Davis",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "modal jazz",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-083",
+  "track_name": "Blue in Green",
+  "artist_name": "Miles Davis",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "modal jazz",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-084",
+  "track_name": "Giant Steps",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "modal jazz",
+   "spiritual jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-085",
+  "track_name": "My Favorite Things",
+  "artist_name": "John Coltrane",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "hard bop",
+   "modal jazz",
+   "spiritual jazz"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-086",
+  "track_name": "Waltz for Debby",
+  "artist_name": "Bill Evans",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-087",
+  "track_name": "Peace Piece",
+  "artist_name": "Bill Evans",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-088",
+  "track_name": "Waltz for Debby (Acoustic)",
+  "artist_name": "Bill Evans",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-089",
+  "track_name": "'Round Midnight",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-090",
+  "track_name": "Straight, No Chaser",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-091",
+  "track_name": "'Round Midnight (Live)",
+  "artist_name": "Thelonious Monk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "bebop",
+   "hard bop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-092",
+  "track_name": "The Rhythm Changes",
+  "artist_name": "Kamasi Washington",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "spiritual jazz",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-093",
+  "track_name": "Truth",
+  "artist_name": "Kamasi Washington",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "spiritual jazz",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-094",
+  "track_name": "Skinny Love",
+  "artist_name": "Bon Iver",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "folktronica",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-095",
+  "track_name": "Holocene",
+  "artist_name": "Bon Iver",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "folktronica",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-096",
+  "track_name": "White Winter Hymnal",
+  "artist_name": "Fleet Foxes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-097",
+  "track_name": "Mykonos",
+  "artist_name": "Fleet Foxes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-098",
+  "track_name": "White Winter Hymnal (Remastered)",
+  "artist_name": "Fleet Foxes",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-099",
+  "track_name": "Motion Sickness",
+  "artist_name": "Phoebe Bridgers",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "indie rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-100",
+  "track_name": "Kyoto",
+  "artist_name": "Phoebe Bridgers",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "indie rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-101",
+  "track_name": "A Case of You",
+  "artist_name": "Joni Mitchell",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-102",
+  "track_name": "Big Yellow Taxi",
+  "artist_name": "Joni Mitchell",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-103",
+  "track_name": "Pink Moon",
+  "artist_name": "Nick Drake",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "chamber folk",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-104",
+  "track_name": "Northern Sky",
+  "artist_name": "Nick Drake",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk",
+   "chamber folk",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-105",
+  "track_name": "Master of Puppets",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-106",
+  "track_name": "Enter Sandman",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-107",
+  "track_name": "Master of Puppets (Demo)",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-108",
+  "track_name": "Change (In the House of Flies)",
+  "artist_name": "Deftones",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal",
+   "nu metal",
+   "shoegaze",
+   "deep house"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-109",
+  "track_name": "My Own Summer (Shove It)",
+  "artist_name": "Deftones",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal",
+   "nu metal",
+   "shoegaze",
+   "deep house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-110",
+  "track_name": "Change (In the House of Flies) (Live)",
+  "artist_name": "Deftones",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal",
+   "nu metal",
+   "shoegaze",
+   "deep house"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-111",
+  "track_name": "Schism",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock",
+   "thrash metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-112",
+  "track_name": "Lateralus",
+  "artist_name": "Tool",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "progressive metal",
+   "alternative metal",
+   "art rock",
+   "thrash metal"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-113",
+  "track_name": "Paranoid",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-114",
+  "track_name": "War Pigs",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-115",
+  "track_name": "Paranoid (Live)",
+  "artist_name": "Black Sabbath",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal",
+   "hard rock",
+   "doom metal",
+   "post-punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-116",
+  "track_name": "Track 1",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-117",
+  "track_name": "Track 2",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-118",
+  "track_name": "Track 3",
+  "artist_name": "Gorillaz",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative hip hop",
+   "electronic",
+   "trip hop",
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-119",
+  "track_name": "Track 1",
+  "artist_name": "Björk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art pop",
+   "experimental",
+   "idm"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-120",
+  "track_name": "Track 2",
+  "artist_name": "Björk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art pop",
+   "experimental",
+   "idm"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-121",
+  "track_name": "Track 3",
+  "artist_name": "Björk",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art pop",
+   "experimental",
+   "idm"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-122",
+  "track_name": "Track 1",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-123",
+  "track_name": "Track 2",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-124",
+  "track_name": "Track 3",
+  "artist_name": "Massive Attack",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "electronic",
+   "downtempo"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-125",
+  "track_name": "Track 1",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-126",
+  "track_name": "Track 2",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-127",
+  "track_name": "Track 3",
+  "artist_name": "Thundercat",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion",
+   "neo soul",
+   "r&b"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-128",
+  "track_name": "Track 1",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "r&b",
+   "pop",
+   "cool jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-129",
+  "track_name": "Track 2",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "r&b",
+   "pop",
+   "cool jazz"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-130",
+  "track_name": "Track 3",
+  "artist_name": "Childish Gambino",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop",
+   "r&b",
+   "pop",
+   "cool jazz"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-131",
+  "track_name": "Track 1",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-132",
+  "track_name": "Track 2",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-133",
+  "track_name": "Track 3",
+  "artist_name": "Portishead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "trip hop",
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-134",
+  "track_name": "Track 1",
+  "artist_name": "LCD Soundsystem",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance punk",
+   "electronic",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-135",
+  "track_name": "Track 2",
+  "artist_name": "LCD Soundsystem",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance punk",
+   "electronic",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-136",
+  "track_name": "Track 3",
+  "artist_name": "LCD Soundsystem",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dance punk",
+   "electronic",
+   "indie rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-137",
+  "track_name": "Track 1",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-138",
+  "track_name": "Track 2",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-139",
+  "track_name": "Track 3",
+  "artist_name": "Lorde",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "electropop",
+   "art pop",
+   "indie pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-140",
+  "track_name": "Track 1",
+  "artist_name": "Mitski",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "indie pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "lib150-141",
+  "track_name": "Track 2",
+  "artist_name": "Mitski",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "indie pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-142",
+  "track_name": "Track 3",
+  "artist_name": "Mitski",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie rock",
+   "indie pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-143",
+  "track_name": "Track 1",
+  "artist_name": "Robert Glasper",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "neo soul",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-144",
+  "track_name": "Track 2",
+  "artist_name": "Robert Glasper",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "neo soul",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-145",
+  "track_name": "Track 3",
+  "artist_name": "Robert Glasper",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "neo soul",
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "lib150-146",
+  "track_name": "Track 1",
+  "artist_name": "Sufjan Stevens",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-147",
+  "track_name": "Track 2",
+  "artist_name": "Sufjan Stevens",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-148",
+  "track_name": "Track 3",
+  "artist_name": "Sufjan Stevens",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "chamber folk",
+   "baroque pop",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-149",
+  "track_name": "Track 1",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-150",
+  "track_name": "Track 2",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "lib150-151",
+  "track_name": "Track 3",
+  "artist_name": "Nine Inch Nails",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "industrial rock",
+   "alternative metal",
+   "electronic"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ }
+]

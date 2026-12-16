@@ -1,0 +1,375 @@
+{
+ "generated": "2026-12-16 19:17 UTC",
+ "environment": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "cores": 4,
+  "node": "v22.23.5",
+  "python": "3.13.18",
+  "sklearn": "1.8.0",
+  "umap": "0.5.11",
+  "chrome": "Chrome 158.0.8127.88 (headless)"
+ },
+ "python_first_call_ms": 12604.019420999975,
+ "libraries": {
+  "sample": {
+   "n_tracks": 92,
+   "n_artists": 46,
+   "n_genres": 76,
+   "ari": {
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+   },
+   "identical_labels": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "identical_summaries": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "explained_variance": {
+    "python": 0.709,
+    "ts": 0.709
+   },
+   "pca": {
+    "max_abs_diff": 4.937716902020384e-14,
+    "sign_flips": 0
+   },
+   "umap_init_ts": "spectral",
+   "trustworthiness": {
+    "py_umap": 0.9858178053830228,
+    "py_umap_seed7": 0.9714285714285714,
+    "ts_umap": 0.9766045548654244,
+    "ts_umap_200": 0.9703933747412008,
+    "ts_umap_stock": 0.9735507246376811,
+    "ts_pca": 0.9021221532091097
+   },
+   "map_similarity": {
+    "py_umap_seed7": {
+     "knn10_overlap_vs_py": 0.8040863654674395,
+     "procrustes_disparity_vs_py": 0.25396910021100627
+    },
+    "ts_umap": {
+     "knn10_overlap_vs_py": 0.6561788062747144,
+     "procrustes_disparity_vs_py": 0.25206313167171307
+    },
+    "ts_umap_200": {
+     "knn10_overlap_vs_py": 0.6381817244988602,
+     "procrustes_disparity_vs_py": 0.8651006744771718
+    },
+    "ts_umap_stock": {
+     "knn10_overlap_vs_py": 0.6527411207718115,
+     "procrustes_disparity_vs_py": 0.49192163881673323
+    },
+    "ts_pca": {
+     "knn10_overlap_vs_py": 0.5536179058523925,
+     "procrustes_disparity_vs_py": 0.4117157160149267
+    }
+   },
+   "timings_ms": {
+    "python_warm_median": 169.1779759999008,
+    "python_runs": [
+     152.04822200007584,
+     155.76323799996317,
+     169.1779759999008,
+     174.99044800001684,
+     179.51461500001642,
+     171.09039199999643,
+     152.56707100002131
+    ],
+    "node_ts_umap": {
+     "cold": 287.7939,
+     "warm_median": 204.64008849999993,
+     "warm_projection_median": 173.64646500000003
+    },
+    "node_ts_umap_200": {
+     "cold": 195.504397,
+     "warm_median": 150.59850749999998,
+     "warm_projection_median": 110.59882250000004
+    },
+    "node_ts_umap_stock": {
+     "cold": 332.254473,
+     "warm_median": 187.45071150000007,
+     "warm_projection_median": 163.51889949999992
+    },
+    "node_ts_pca": {
+     "cold": 61.50890399999999,
+     "warm_median": 21.60789700000001,
+     "warm_projection_median": 0.013537999999996941
+    }
+   },
+   "browser": {
+    "worker_cold": 160.20000000018626,
+    "worker_warm_median": 119.20000000006985,
+    "worker_throttled_warm_median": 185,
+    "main_warm_median": 115.19999999995343,
+    "main_throttled_cold": 584.5,
+    "main_throttled_warm_median": 513.5999999999767,
+    "main_throttled_200_cold": 473.19999999995343,
+    "main_throttled_200_warm_median": 269.0999999999767,
+    "trustworthiness": 0.9686594202898551,
+    "ari_vs_python": {
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0,
+     "6": 1.0,
+     "7": 1.0,
+     "8": 1.0
+    },
+    "max_abs_coord_diff_vs_node": 15.6018
+   }
+  },
+  "lib60": {
+   "n_tracks": 59,
+   "n_artists": 38,
+   "n_genres": 63,
+   "ari": {
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+   },
+   "identical_labels": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "identical_summaries": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "explained_variance": {
+    "python": 0.776,
+    "ts": 0.776
+   },
+   "pca": {
+    "max_abs_diff": 2.1149748619109232e-14,
+    "sign_flips": 0
+   },
+   "umap_init_ts": "spectral",
+   "trustworthiness": {
+    "py_umap": 0.9213027583914922,
+    "py_umap_seed7": 0.9323363243602526,
+    "ts_umap": 0.9417082087072117,
+    "ts_umap_200": 0.9287470920571619,
+    "ts_umap_stock": 0.9248255234297109,
+    "ts_pca": 0.8226653373213693
+   },
+   "map_similarity": {
+    "py_umap_seed7": {
+     "knn10_overlap_vs_py": 0.6787054753156448,
+     "procrustes_disparity_vs_py": 0.3550936804693193
+    },
+    "ts_umap": {
+     "knn10_overlap_vs_py": 0.6363153297350705,
+     "procrustes_disparity_vs_py": 0.711190738751101
+    },
+    "ts_umap_200": {
+     "knn10_overlap_vs_py": 0.6225593117417645,
+     "procrustes_disparity_vs_py": 0.38960015539224696
+    },
+    "ts_umap_stock": {
+     "knn10_overlap_vs_py": 0.6811197277298973,
+     "procrustes_disparity_vs_py": 0.2023948460488933
+    },
+    "ts_pca": {
+     "knn10_overlap_vs_py": 0.45203741091079075,
+     "procrustes_disparity_vs_py": 0.28095282388151677
+    }
+   },
+   "timings_ms": {
+    "python_warm_median": 159.40765699997428,
+    "python_runs": [
+     167.89763199994923,
+     168.4959029998936,
+     160.1184190001277,
+     159.40765699997428,
+     139.32774600016273,
+     146.99192200009747,
+     146.2198140000055
+    ],
+    "node_ts_umap": {
+     "cold": 234.591594,
+     "warm_median": 159.80303099999992,
+     "warm_projection_median": 140.25106150000005
+    },
+    "node_ts_umap_200": {
+     "cold": 134.34801199999998,
+     "warm_median": 93.00783049999993,
+     "warm_projection_median": 71.23972899999995
+    },
+    "node_ts_umap_stock": {
+     "cold": 239.73915699999998,
+     "warm_median": 164.30374549999993,
+     "warm_projection_median": 140.76363500000002
+    },
+    "node_ts_pca": {
+     "cold": 38.38691,
+     "warm_median": 14.90711450000002,
+     "warm_projection_median": 0.00787350000000231
+    }
+   },
+   "browser": {
+    "worker_cold": 134.29999999981374,
+    "worker_warm_median": 99.44999999995343,
+    "worker_throttled_warm_median": 112.39999999990687,
+    "main_warm_median": 105,
+    "main_throttled_cold": 513.3000000000466,
+    "main_throttled_warm_median": 396.80000000004657,
+    "main_throttled_200_cold": 420.19999999995343,
+    "main_throttled_200_warm_median": 217.04999999993015,
+    "trustworthiness": 0.9359920239282153,
+    "ari_vs_python": {
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0,
+     "6": 1.0,
+     "7": 1.0,
+     "8": 1.0
+    },
+    "max_abs_coord_diff_vs_node": 3.5667999999999997
+   }
+  },
+  "lib150": {
+   "n_tracks": 151,
+   "n_artists": 58,
+   "n_genres": 77,
+   "ari": {
+    "3": 1.0,
+    "4": 1.0,
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0
+   },
+   "identical_labels": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "identical_summaries": {
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true,
+    "8": true
+   },
+   "explained_variance": {
+    "python": 0.678,
+    "ts": 0.678
+   },
+   "pca": {
+    "max_abs_diff": 1.4384327062799684e-13,
+    "sign_flips": 0
+   },
+   "umap_init_ts": "spectral",
+   "trustworthiness": {
+    "py_umap": 0.9750011577826148,
+    "py_umap_seed7": 0.9697494558421711,
+    "ts_umap": 0.9779928680590932,
+    "ts_umap_200": 0.9735655073403418,
+    "ts_umap_stock": 0.9758347612652248,
+    "ts_pca": 0.8950122724957162
+   },
+   "map_similarity": {
+    "py_umap_seed7": {
+     "knn10_overlap_vs_py": 0.6725443430741445,
+     "procrustes_disparity_vs_py": 0.6224639614483968
+    },
+    "ts_umap": {
+     "knn10_overlap_vs_py": 0.7049583970113772,
+     "procrustes_disparity_vs_py": 0.8042161506223835
+    },
+    "ts_umap_200": {
+     "knn10_overlap_vs_py": 0.7022927403722106,
+     "procrustes_disparity_vs_py": 0.8408332606197217
+    },
+    "ts_umap_stock": {
+     "knn10_overlap_vs_py": 0.666819383706801,
+     "procrustes_disparity_vs_py": 0.9488261203980005
+    },
+    "ts_pca": {
+     "knn10_overlap_vs_py": 0.33060619626957555,
+     "procrustes_disparity_vs_py": 0.9014117021134076
+    }
+   },
+   "timings_ms": {
+    "python_warm_median": 231.48104599999897,
+    "python_runs": [
+     316.4761760001511,
+     200.14594899998883,
+     225.87173000010807,
+     365.48602599987134,
+     230.00806999993983,
+     231.48104599999897,
+     233.58529400002226
+    ],
+    "node_ts_umap": {
+     "cold": 467.6833859999999,
+     "warm_median": 328.110581,
+     "warm_projection_median": 299.5690005
+    },
+    "node_ts_umap_200": {
+     "cold": 256.146459,
+     "warm_median": 170.46971700000006,
+     "warm_projection_median": 138.94727399999994
+    },
+    "node_ts_umap_stock": {
+     "cold": 396.397505,
+     "warm_median": 293.30476699999997,
+     "warm_projection_median": 266.6309320000001
+    },
+    "node_ts_pca": {
+     "cold": 66.85851899999999,
+     "warm_median": 26.45622300000001,
+     "warm_projection_median": 0.010570999999984565
+    }
+   },
+   "browser": {
+    "worker_cold": 354.30000000004657,
+    "worker_warm_median": 176.45000000006985,
+    "worker_throttled_warm_median": 218.20000000006985,
+    "main_warm_median": 263.29999999993015,
+    "main_throttled_cold": 1260.6000000000931,
+    "main_throttled_warm_median": 990.5500000000466,
+    "main_throttled_200_cold": 696.4000000001397,
+    "main_throttled_200_warm_median": 506.4000000000233,
+    "trustworthiness": 0.9654332422544343,
+    "ari_vs_python": {
+     "3": 1.0,
+     "4": 1.0,
+     "5": 1.0,
+     "6": 1.0,
+     "7": 1.0,
+     "8": 1.0
+    },
+    "max_abs_coord_diff_vs_node": 19.1503
+   }
+  }
+ }
+}
