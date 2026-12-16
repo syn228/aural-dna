@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { kmeans, sameClustering } from '../kmeans.ts'
+import { firstNearMin, kmeans, sameClustering } from '../kmeans.ts'
 
 const rows = (m: number[][]) => m.map(r => Float64Array.from(r))
 
@@ -44,6 +44,14 @@ describe('kmeans', () => {
     const r = kmeans(rows([[1, 1], [1, 1], [2, 2], [2, 2]]), 3)
     expect(r.labels).toHaveLength(4)
     expect(r.inertia).toBeCloseTo(0, 12)
+  })
+
+  it('treats k-means++ candidate potentials that differ only by rounding as tied (first wins)', () => {
+    expect(firstNearMin([3, 1 + 1e-15, 1, 2])).toBe(1)
+    expect(firstNearMin([3, 1 + 1e-9, 1, 2])).toBe(2)
+    expect(firstNearMin([1e6, 1e6 * (1 - 1e-14)])).toBe(0)
+    expect(firstNearMin([0, 0])).toBe(0)
+    expect(firstNearMin([5])).toBe(0)
   })
 
   it('compares labelings up to permutation', () => {

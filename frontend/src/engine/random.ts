@@ -3,7 +3,8 @@
  *
  * - `MT19937` reproduces numpy's legacy `RandomState(seed)` stream
  *   (`random_sample`, `uniform`, `choice` with p) bit for bit, so KMeans
- *   seeding matches scikit-learn's `random_state=42`.
+ *   draws the same random numbers as scikit-learn's `random_state=42` (the
+ *   seeds it picks can still differ where rounding breaks a tie: kmeans.ts).
  * - `mulberry32` is a small, fast generator for everything else (UMAP).
  */
 

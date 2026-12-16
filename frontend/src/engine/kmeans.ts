@@ -1,15 +1,28 @@
 /**
- * K-Means mirroring scikit-learn's KMeans(n_clusters=k, random_state=42,
+ * K-Means following scikit-learn's KMeans(n_clusters=k, random_state=42,
  * n_init=10) with the default "lloyd" algorithm:
  *
  * - k-means++ seeding with 2 + floor(ln k) local trials, drawing from a
- *   numpy-compatible MT19937 stream seeded like RandomState(42), so the same
- *   seeds are picked for the same data;
+ *   numpy-compatible MT19937 stream seeded like RandomState(42), so it uses the
+ *   same random numbers as sklearn;
  * - Lloyd iterations until the labels stop changing or the squared centre
  *   shift drops below tol * mean feature variance (max 300 iterations);
  *   empty clusters are relocated to the points farthest from their centre;
  * - the run with the lowest inertia wins (ties and relabelled duplicates keep
  *   the earlier run).
+ *
+ * Same RNG stream and same algorithm, so it matches sklearn up to
+ * floating-point tie-breaking. sklearn computes distances with BLAS, this
+ * file with plain loops, so the last bits differ. Where two choices are tied
+ * in exact arithmetic (two k-means++ candidates with the same potential, a
+ * point equidistant from two centres in a Lloyd step), the rounding decides
+ * the winner, and it can decide differently here. That is common on small or
+ * tie-heavy data (few distinct multi-hot rows, binary-like PCA scores):
+ * labels can then differ from sklearn's while the clustering is as good
+ * (similar inertia). On realistic libraries the labels come out identical
+ * (scripts/phase0/results). k-means++ candidates whose potentials agree to
+ * ~1e-12 (relative) are treated as tied and the first one wins, as numpy's
+ * argmin does for exact ties.
  */
 import { zeros, type Matrix } from './linalg.ts'
 import { MT19937 } from './random.ts'
@@ -129,9 +142,9 @@ export function kmeansPlusPlus(X: Matrix, xSq: Float64Array | number[], k: numbe
       cumsum[i] = acc
     }
 
-    let bestPot = Infinity
-    let bestDist: Float64Array | null = null
-    let bestId = -1
+    const ids: number[] = []
+    const dists: Float64Array[] = []
+    const pots: number[] = []
     for (const r of randVals) {
       const id = Math.min(searchSortedLeft(cumsum, r), n - 1)
       const dist = sqDistancesFrom(X, xSq, id)
@@ -140,17 +153,29 @@ export function kmeansPlusPlus(X: Matrix, xSq: Float64Array | number[], k: numbe
         if (closest[i] < dist[i]) dist[i] = closest[i]
         candPot += dist[i]
       }
-      if (candPot < bestPot) {
-        bestPot = candPot
-        bestDist = dist
-        bestId = id
-      }
+      ids.push(id)
+      dists.push(dist)
+      pots.push(candPot)
     }
-    pot = bestPot
-    closest = bestDist!
-    centers.push(Float64Array.from(X[bestId]))
+    // argmin, with near-equal potentials (rounding noise) counted as tied
+    const best = firstNearMin(pots)
+    pot = pots[best]
+    closest = dists[best]
+    centers.push(Float64Array.from(X[ids[best]]))
   }
   return centers
+}
+
+/** Relative tolerance under which two k-means++ candidate potentials count as tied. */
+export const POTENTIAL_TIE_RTOL = 1e-12
+
+/** Index of the first value within POTENTIAL_TIE_RTOL (relative) of the minimum. */
+export function firstNearMin(values: readonly number[]): number {
+  let min = Infinity
+  for (const v of values) if (v < min) min = v
+  const limit = min + Math.abs(min) * POTENTIAL_TIE_RTOL
+  for (let i = 0; i < values.length; i++) if (values[i] <= limit) return i
+  return 0
 }
 
 /** numpy searchsorted(side='left'): first index i with a[i] >= v. */
@@ -231,7 +256,8 @@ function lloydIter(
 
   for (let i = 0; i < n; i++) {
     const x = X[i]
-    // argmin_j ‖c_j‖² − 2 x·c_j (first minimum wins)
+    // argmin_j ‖c_j‖² − 2 x·c_j (first minimum wins, as in sklearn; exact-arithmetic
+    // ties are decided by rounding, which can differ from sklearn's BLAS)
     let label = 0
     let minDist = cSq[0] - 2 * dot(x, centersOld[0])
     for (let j = 1; j < k; j++) {
