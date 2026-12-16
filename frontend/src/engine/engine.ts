@@ -28,21 +28,30 @@ const MIN_TRACKS_FOR_UMAP = 4
 
 /**
  * Never more clusters than half the number of tracks (pipeline._effective_k),
- * nor than the number of distinct genre profiles: KMeans cannot fill more
- * clusters than there are distinct points, and the UI must not show empty
- * archetypes. (The backend only applies the first cap.)
+ * nor than the number of distinct points KMeans clusters (the PCA scores):
+ * KMeans cannot fill more clusters than there are distinct points, and the UI
+ * must not show empty archetypes, or archetypes split by rounding noise.
+ * (The backend only applies the first cap.)
  */
 export function effectiveK(k: number, nSamples: number, nDistinct: number = nSamples): number {
   return Math.max(1, Math.min(k, Math.floor(nSamples / 2), nDistinct))
 }
 
-/** Number of distinct rows of a multi-hot matrix. */
-export function countDistinctRows(matrix: readonly Float64Array[]): number {
+/** Grid that PCA scores are rounded to before they are compared in countDistinctPoints. */
+export const DISTINCT_POINT_TOL = 1e-9
+
+/**
+ * Number of distinct points (rows), comparing coordinates rounded to
+ * DISTINCT_POINT_TOL. Counted on the PCA scores, not on the genre rows:
+ * distinct genre profiles that differ only along discarded components
+ * coincide there (up to rounding noise), and KMeans only sees the scores.
+ */
+export function countDistinctPoints(points: readonly ArrayLike<number>[], tol: number = DISTINCT_POINT_TOL): number {
   const seen = new Set<string>()
-  for (const row of matrix) {
-    const ones: number[] = []
-    for (let j = 0; j < row.length; j++) if (row[j] !== 0) ones.push(j)
-    seen.add(ones.join(','))
+  for (const row of points) {
+    let key = ''
+    for (let j = 0; j < row.length; j++) key += `${Math.round(row[j] / tol)},` // -0 prints as 0
+    seen.add(key)
   }
   return seen.size
 }
@@ -60,12 +69,12 @@ export function runEngine(allTracks: readonly EngineTrack[], options: EngineOpti
   if (n === 0) throw new Error('None of the tracks has genre data.')
   if (n < 2) throw new Error('At least 2 tracks with genre data are needed for an analysis.')
   const { matrix, vocab } = encodeGenres(tracks)
-  const nDistinct = countDistinctRows(matrix)
   const t1 = now()
 
   // --- 1. PCA ---
   const nComponents = Math.min(PCA_COMPONENTS, n - 1, vocab.length)
   const reduced = pca(matrix, nComponents)
+  const nDistinct = countDistinctPoints(reduced.scores)
   let explained = 0
   for (const r of reduced.explainedVarianceRatio) explained += r
   const t2 = now()

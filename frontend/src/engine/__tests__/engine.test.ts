@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import sampleJson from '../../../public/sample-data/analysis.json'
-import { countDistinctRows, effectiveK, runEngine } from '../engine.ts'
+import { countDistinctPoints, effectiveK, runEngine } from '../engine.ts'
+import { encodeGenres } from '../encode.ts'
+import { pca } from '../pca.ts'
 import type { EngineTrack, KResult } from '../types.ts'
 
 // The committed sample profile is the Python pipeline's output for this library
@@ -64,7 +66,6 @@ describe('runEngine edge cases', () => {
   it('caps k at the number of distinct genre profiles, so no archetype is empty', () => {
     // 12 tracks (k could be 6) but only 3 distinct genre profiles
     const repeated = Array.from({ length: 12 }, (_, i) => ({ ...small[i % 3], track_id: `r${i}` }))
-    expect(countDistinctRows([Float64Array.of(1, 0), Float64Array.of(1, 0), Float64Array.of(0, 1)])).toBe(2)
     expect(effectiveK(5, 12, 3)).toBe(3)
     expect(effectiveK(5, 12)).toBe(5)
     const r = runEngine(repeated)
@@ -74,6 +75,37 @@ describe('runEngine edge cases', () => {
       for (const c of body.clusters) expect(c.track_count).toBeGreaterThan(0)
       expect(new Set(body.points.map(p => p.cluster)).size).toBe(3)
     }
+  })
+
+  it('counts distinct points up to rounding noise', () => {
+    expect(countDistinctPoints([Float64Array.of(1, 0), Float64Array.of(1, 0), Float64Array.of(0, 1)])).toBe(2)
+    expect(countDistinctPoints([[0.3, -1], [0.1 + 0.2, -1], [0.3, -1 + 4e-16], [0.3, -1.001]])).toBe(2)
+    expect(countDistinctPoints([[1e-12], [-1e-12], [0]])).toBe(1) // -0 and 0 agree
+    expect(countDistinctPoints([[0], [2e-9]])).toBe(2)
+    expect(countDistinctPoints([])).toBe(0)
+  })
+
+  it('caps k at the number of distinct points in PCA space, not of distinct genre profiles', () => {
+    // 16 genres x 3 tracks give 15 strong components (all that PCA keeps); two
+    // more tracks differ only in a genre each of them alone has ("rare a" vs
+    // "rare b"), a weak direction PCA drops: 18 distinct genre profiles, 17
+    // distinct points in PCA space.
+    const t = (i: number, genres: string[]): EngineTrack =>
+      ({ track_id: `p${i}`, track_name: `P${i}`, artist_name: `A${i}`, genres, time_ranges: ['short_term'] })
+    const lib = Array.from({ length: 48 }, (_, i) => t(i, [`g${Math.floor(i / 3)}`]))
+    lib.push(t(48, ['g0', 'rare a']), t(49, ['g0', 'rare b']))
+    const { matrix } = encodeGenres(lib)
+    const scores = pca(matrix, 15).scores
+    expect(countDistinctPoints(matrix)).toBe(18)
+    expect(countDistinctPoints(scores)).toBe(17)
+
+    const r = runEngine(lib, { kValues: [18, 17], projection: 'pca' })
+    for (const k of ['18', '17']) {
+      expect(r.by_k[k].n_clusters).toBe(17)
+      for (const c of r.by_k[k].clusters) expect(c.track_count).toBeGreaterThan(0)
+    }
+    // the two rare-genre tracks are one point to KMeans, so they share an archetype
+    expect(r.by_k['18'].points[48].cluster).toBe(r.by_k['18'].points[49].cluster)
   })
 
   it('leaves out tracks without genres, as ingest does, and reports how many', () => {

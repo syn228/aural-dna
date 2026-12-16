@@ -338,7 +338,7 @@ def write_markdown(report: dict, path: Path) -> None:
 
     differing_k = [f"{name} k={k} (Python {e['python']}, TS {e['ts']})"
                    for name, r in libs.items() for k, e in r["effective_k"].items() if e["python"] != e["ts"]]
-    lines += ["", "Effective k differs (TS also caps k at the number of distinct genre profiles): "
+    lines += ["", "Effective k differs (TS also caps k at the number of distinct points in PCA space): "
               + ("; ".join(differing_k) if differing_k else "nowhere in these libraries") + "."]
 
     fallback = [name for name, r in libs.items() if r["umap_spectral_init_failed_python"]]
