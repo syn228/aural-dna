@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS, MAX_RESENDS } from '../client.ts'
+import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS, MAX_RESENDS, SHARED_TIMEOUT_MS } from '../client.ts'
 import type { EngineRequest, EngineResponse, EngineResult, EngineTrack } from '../types.ts'
 
 /** Stand-in for a dedicated Worker: records messages, replies on demand. */
@@ -314,5 +314,23 @@ describe('analyseTracks', () => {
     await Promise.all([a, b])
     vi.advanceTimersByTime(DEFAULT_IDLE_TIMEOUT_MS)
     expect(workers()[0].terminated).toBe(true)
+  })
+
+  it('times a request out 120 s after the worker starts it, unless told otherwise', async () => {
+    expect(SHARED_TIMEOUT_MS).toBe(120_000)
+    const a = analyseTracks(TRACKS)
+    const [w] = workers()
+    w.start()
+    vi.advanceTimersByTime(SHARED_TIMEOUT_MS - 1)
+    expect(w.terminated).toBe(false)
+    vi.advanceTimersByTime(1)
+    await expect(a).rejects.toMatchObject({ name: 'TimeoutError' })
+    expect(w.terminated).toBe(true)
+
+    const b = analyseTracks(TRACKS, undefined, { timeoutMs: 1_000 })
+    const w2 = workers()[1]
+    w2.start()
+    vi.advanceTimersByTime(1_000)
+    await expect(b).rejects.toMatchObject({ name: 'TimeoutError' })
   })
 })

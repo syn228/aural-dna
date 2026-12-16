@@ -226,14 +226,24 @@ export function createEngineClient(clientOptions: EngineClientOptions = {}): Eng
   }
 }
 
+/**
+ * The shared client's per-request timeout: far above the times measured in
+ * scripts/phase0/results even on a 4x-throttled CPU, so it only stops an
+ * analysis that is stuck. Counted from when the worker starts the request.
+ */
+export const SHARED_TIMEOUT_MS = 120_000
+
 let shared: EngineClient | null = null
 
-/** Analyse with a shared worker, started on first use and stopped after 60 s idle. */
+/**
+ * Analyse with a shared worker, started on first use and stopped after 60 s
+ * idle. Each request times out after SHARED_TIMEOUT_MS unless `request` says otherwise.
+ */
 export function analyseTracks(
   tracks: EngineTrack[],
   options?: EngineOptions,
   request?: AnalyseRequestOptions,
 ): Promise<TimedEngineResult> {
-  shared ??= createEngineClient()
+  shared ??= createEngineClient({ timeoutMs: SHARED_TIMEOUT_MS })
   return shared.analyse(tracks, options, request)
 }
