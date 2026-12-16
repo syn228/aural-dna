@@ -129,6 +129,12 @@ export interface AnalyseRequest {
 
 export type EngineRequest = AnalyseRequest
 
+/** Sent when the worker begins a request (it runs them one at a time, in order). */
+export interface StartedResponse {
+  id: number
+  type: 'started'
+}
+
 export interface AnalyseResponse {
   id: number
   type: 'result'
@@ -141,4 +147,4 @@ export interface ErrorResponse {
   message: string
 }
 
-export type EngineResponse = AnalyseResponse | ErrorResponse
+export type EngineResponse = StartedResponse | AnalyseResponse | ErrorResponse

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS } from '../client.ts'
+import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS, MAX_RESENDS } from '../client.ts'
 import type { EngineRequest, EngineResponse, EngineResult, EngineTrack } from '../types.ts'
 
 /** Stand-in for a dedicated Worker: records messages, replies on demand. */
@@ -24,6 +24,11 @@ class MockWorker {
 
   terminate() {
     this.terminated = true
+  }
+
+  /** Report that the worker has begun the request with the given id (or the latest one). */
+  start(id = this.posted.at(-1)!.id) {
+    this.onmessage?.({ data: { id, type: 'started' } })
   }
 
   /** Answer the request with the given id (or the latest one). */
@@ -132,6 +137,7 @@ describe('createEngineClient', () => {
     const queued = client.analyse(TRACKS)
     const [old] = workers()
     const queuedId = old.posted[1].id
+    old.start(old.posted[0].id)
 
     vi.advanceTimersByTime(4_999)
     expect(old.terminated).toBe(false)
@@ -150,16 +156,119 @@ describe('createEngineClient', () => {
   it('applies the client-wide default timeout and clears it when the answer comes', async () => {
     const client = createEngineClient({ timeoutMs: 1_000 })
     const fast = client.analyse(TRACKS)
+    workers()[0].start()
     workers()[0].reply()
     await expect(fast).resolves.toBeDefined()
     vi.advanceTimersByTime(10_000)
     expect(workers()[0].terminated).toBe(false)
 
     const slow = client.analyse(TRACKS)
+    workers()[0].start()
     vi.advanceTimersByTime(1_000)
     await expect(slow).rejects.toMatchObject({ name: 'TimeoutError' })
     expect(workers()[0].terminated).toBe(true)
     expect(workers()).toHaveLength(1) // nothing else in flight: the next request starts one
+  })
+
+  it('counts a timeout from when the worker starts the request, not while it is queued', async () => {
+    const client = createEngineClient()
+    const first = client.analyse(TRACKS, undefined, { timeoutMs: 10_000 })
+    const second = client.analyse(TRACKS, undefined, { timeoutMs: 3_000 })
+    const [w] = workers()
+    const [id1, id2] = w.posted.map(m => m.id)
+    let secondSettled = false
+    second.then(() => (secondSettled = true), () => (secondSettled = true))
+
+    vi.advanceTimersByTime(60_000) // queued (worker still loading): no timeout runs
+    w.start(id1)
+    vi.advanceTimersByTime(6_000) // the first runs past the second's timeout
+    await Promise.resolve()
+    expect(secondSettled).toBe(false)
+    expect(w.terminated).toBe(false)
+    w.reply(id1)
+    await expect(first).resolves.toMatchObject({ meta: { n_tracks: id1 } })
+
+    w.start(id2) // the second's 3 s start now
+    vi.advanceTimersByTime(2_999)
+    expect(w.terminated).toBe(false)
+    w.reply(id2)
+    await expect(second).resolves.toMatchObject({ meta: { n_tracks: id2 } })
+    vi.advanceTimersByTime(10_000)
+    expect(w.terminated).toBe(false)
+  })
+
+  it("lets the running request's own timeout govern, and spares the one queued behind it", async () => {
+    const client = createEngineClient()
+    const first = client.analyse(TRACKS, undefined, { timeoutMs: 10_000 })
+    const second = client.analyse(TRACKS, undefined, { timeoutMs: 3_000 })
+    const [old] = workers()
+    const [id1, id2] = old.posted.map(m => m.id)
+    let secondSettled = false
+    second.then(() => (secondSettled = true), () => (secondSettled = true))
+
+    old.start(id1)
+    vi.advanceTimersByTime(9_999) // well past the second's 3 s
+    await Promise.resolve()
+    expect(secondSettled).toBe(false)
+    expect(old.terminated).toBe(false)
+    vi.advanceTimersByTime(1) // the first's own 10 s
+    await expect(first).rejects.toMatchObject({ name: 'TimeoutError' })
+    expect(old.terminated).toBe(true)
+
+    const fresh = workers()[1]
+    expect(fresh.posted.map(m => m.id)).toEqual([id2])
+    vi.advanceTimersByTime(5_000) // re-sent, not started yet: still no timeout
+    await Promise.resolve()
+    expect(secondSettled).toBe(false)
+    fresh.start(id2)
+    vi.advanceTimersByTime(2_999)
+    fresh.reply(id2)
+    await expect(second).resolves.toMatchObject({ meta: { n_tracks: id2 } })
+  })
+
+  it('re-sends a waiting request once; interrupted again, it fails instead', async () => {
+    expect(MAX_RESENDS).toBe(1)
+    const client = createEngineClient()
+    const a = client.analyse(TRACKS, undefined, { timeoutMs: 1_000 })
+    const b = client.analyse(TRACKS, undefined, { timeoutMs: 1_000 })
+    const c = client.analyse(TRACKS) // no timeout of its own
+    const [w0] = workers()
+    const [idA, idB, idC] = w0.posted.map(m => m.id)
+
+    w0.start(idA)
+    vi.advanceTimersByTime(1_000)
+    await expect(a).rejects.toMatchObject({ name: 'TimeoutError' })
+    const w1 = workers()[1]
+    expect(w1.posted.map(m => m.id)).toEqual([idB, idC]) // first re-send
+    const d = client.analyse(TRACKS) // arrives after that restart
+    const idD = w1.posted.at(-1)!.id
+
+    w1.start(idB)
+    vi.advanceTimersByTime(1_000)
+    await expect(b).rejects.toMatchObject({ name: 'TimeoutError' })
+    await expect(c).rejects.toMatchObject({ name: 'InterruptedError' }) // second interruption
+    const w2 = workers()[2]
+    expect(w2.posted.map(m => m.id)).toEqual([idD]) // its first re-send
+    w2.start(idD)
+    w2.reply(idD)
+    await expect(d).resolves.toMatchObject({ meta: { n_tracks: idD } })
+    expect(workers()).toHaveLength(3)
+  })
+
+  it('does not start a new worker when every waiting request has used up its re-send', async () => {
+    const client = createEngineClient()
+    const a = client.analyse(TRACKS, undefined, { timeoutMs: 1_000 })
+    const b = client.analyse(TRACKS, undefined, { timeoutMs: 1_000 })
+    const c = client.analyse(TRACKS, undefined, { timeoutMs: 1_000 })
+    workers()[0].start(workers()[0].posted[0].id)
+    vi.advanceTimersByTime(1_000)
+    await expect(a).rejects.toMatchObject({ name: 'TimeoutError' })
+    workers()[1].start(workers()[1].posted[0].id)
+    vi.advanceTimersByTime(1_000)
+    await expect(b).rejects.toMatchObject({ name: 'TimeoutError' })
+    await expect(c).rejects.toMatchObject({ name: 'InterruptedError' })
+    expect(workers()).toHaveLength(2)
+    expect(workers()[1].terminated).toBe(true)
   })
 
   it('stops the worker after the idle period and starts a new one on demand', async () => {
