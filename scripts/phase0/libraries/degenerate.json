@@ -1,0 +1,551 @@
+[
+ {
+  "track_id": "degenerate-001",
+  "track_name": "Song 1",
+  "artist_name": "Artist 01",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz rap"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-002",
+  "track_name": "Song 2",
+  "artist_name": "Artist 02",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-003",
+  "track_name": "Song 3",
+  "artist_name": "Artist 03",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "french house"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-004",
+  "track_name": "Song 4",
+  "artist_name": "Artist 04",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "dubstep"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-005",
+  "track_name": "Song 5",
+  "artist_name": "Artist 05",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "modal jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-006",
+  "track_name": "Song 6",
+  "artist_name": "Artist 06",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "heavy metal"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-007",
+  "track_name": "Song 7",
+  "artist_name": "Artist 07",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hard rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-008",
+  "track_name": "Song 8",
+  "artist_name": "Artist 08",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "synth pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-009",
+  "track_name": "Song 9",
+  "artist_name": "Artist 09",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative metal"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-010",
+  "track_name": "Song 10",
+  "artist_name": "Artist 10",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "garage rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-011",
+  "track_name": "Song 11",
+  "artist_name": "Artist 11",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-012",
+  "track_name": "Song 12",
+  "artist_name": "Artist 12",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-013",
+  "track_name": "Song 13",
+  "artist_name": "Artist 13",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "doom metal"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-014",
+  "track_name": "Song 14",
+  "artist_name": "Artist 14",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "bebop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-015",
+  "track_name": "Song 15",
+  "artist_name": "Artist 15",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz fusion"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-016",
+  "track_name": "Song 16",
+  "artist_name": "Artist 16",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "downtempo"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-017",
+  "track_name": "Song 17",
+  "artist_name": "Artist 17",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "boom bap"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-018",
+  "track_name": "Song 18",
+  "artist_name": "Artist 18",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "deep house"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-019",
+  "track_name": "Song 19",
+  "artist_name": "Artist 19",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-020",
+  "track_name": "Song 20",
+  "artist_name": "Artist 20",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jangle pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-021",
+  "track_name": "Song 21",
+  "artist_name": "Artist 21",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hyperpop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-022",
+  "track_name": "Song 22",
+  "artist_name": "Artist 22",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "hip hop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-023",
+  "track_name": "Song 23",
+  "artist_name": "Artist 23",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative r&b"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-024",
+  "track_name": "Song 24",
+  "artist_name": "Artist 24",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "art rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-025",
+  "track_name": "Song 25",
+  "artist_name": "Artist 25",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "motown"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-026",
+  "track_name": "Song 26",
+  "artist_name": "Artist 26",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "noise pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-027",
+  "track_name": "Song 27",
+  "artist_name": "Artist 27",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "shoegaze"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-028",
+  "track_name": "Song 28",
+  "artist_name": "Artist 28",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "folk rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-029",
+  "track_name": "Song 29",
+  "artist_name": "Artist 29",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco pop"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-030",
+  "track_name": "Song 30",
+  "artist_name": "Artist 30",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "cool jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-031",
+  "track_name": "Song 31",
+  "artist_name": "Artist 31",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-032",
+  "track_name": "Song 32",
+  "artist_name": "Artist 32",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-033",
+  "track_name": "Song 33",
+  "artist_name": "Artist 33",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-034",
+  "track_name": "Song 34",
+  "artist_name": "Artist 34",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "baroque pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-035",
+  "track_name": "Song 35",
+  "artist_name": "Artist 35",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "southern hip hop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-036",
+  "track_name": "Song 36",
+  "artist_name": "Artist 36",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "soft rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-037",
+  "track_name": "Song 37",
+  "artist_name": "Artist 37",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "neo-psychedelia"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-038",
+  "track_name": "Song 38",
+  "artist_name": "Artist 38",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-039",
+  "track_name": "Song 39",
+  "artist_name": "Artist 39",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "psychedelic rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "degenerate-040",
+  "track_name": "Song 40",
+  "artist_name": "Artist 40",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "chamber folk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ }
+]

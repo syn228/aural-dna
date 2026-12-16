@@ -1,0 +1,2440 @@
+[
+ {
+  "track_id": "ties-001",
+  "track_name": "Song 1",
+  "artist_name": "Artist 001",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "funk",
+   "grunge",
+   "house",
+   "punk",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-002",
+  "track_name": "Song 2",
+  "artist_name": "Artist 002",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "country",
+   "grunge",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-003",
+  "track_name": "Song 3",
+  "artist_name": "Artist 003",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "funk",
+   "punk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-004",
+  "track_name": "Song 4",
+  "artist_name": "Artist 004",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "grunge",
+   "jazz"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-005",
+  "track_name": "Song 5",
+  "artist_name": "Artist 005",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "grunge",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-006",
+  "track_name": "Song 6",
+  "artist_name": "Artist 006",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "funk",
+   "grunge",
+   "jazz",
+   "punk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-007",
+  "track_name": "Song 7",
+  "artist_name": "Artist 007",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-008",
+  "track_name": "Song 8",
+  "artist_name": "Artist 008",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-009",
+  "track_name": "Song 9",
+  "artist_name": "Artist 009",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-010",
+  "track_name": "Song 10",
+  "artist_name": "Artist 010",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "disco",
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-011",
+  "track_name": "Song 11",
+  "artist_name": "Artist 011",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "disco",
+   "house",
+   "punk",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-012",
+  "track_name": "Song 12",
+  "artist_name": "Artist 012",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "grunge",
+   "reggae",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-013",
+  "track_name": "Song 13",
+  "artist_name": "Artist 013",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "disco",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-014",
+  "track_name": "Song 14",
+  "artist_name": "Artist 014",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "house",
+   "reggae"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-015",
+  "track_name": "Song 15",
+  "artist_name": "Artist 015",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-016",
+  "track_name": "Song 16",
+  "artist_name": "Artist 016",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-017",
+  "track_name": "Song 17",
+  "artist_name": "Artist 017",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country",
+   "punk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-018",
+  "track_name": "Song 18",
+  "artist_name": "Artist 018",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country",
+   "house",
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-019",
+  "track_name": "Song 19",
+  "artist_name": "Artist 019",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-020",
+  "track_name": "Song 20",
+  "artist_name": "Artist 020",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "grunge",
+   "house",
+   "soul"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-021",
+  "track_name": "Song 21",
+  "artist_name": "Artist 021",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-022",
+  "track_name": "Song 22",
+  "artist_name": "Artist 022",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "jazz",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-023",
+  "track_name": "Song 23",
+  "artist_name": "Artist 023",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "funk",
+   "house"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-024",
+  "track_name": "Song 24",
+  "artist_name": "Artist 024",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "country",
+   "disco",
+   "jazz",
+   "punk",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-025",
+  "track_name": "Song 25",
+  "artist_name": "Artist 025",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "disco",
+   "funk",
+   "grunge",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-026",
+  "track_name": "Song 26",
+  "artist_name": "Artist 026",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-027",
+  "track_name": "Song 27",
+  "artist_name": "Artist 027",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "disco",
+   "house",
+   "reggae"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-028",
+  "track_name": "Song 28",
+  "artist_name": "Artist 028",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-029",
+  "track_name": "Song 29",
+  "artist_name": "Artist 029",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "disco",
+   "punk",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-030",
+  "track_name": "Song 30",
+  "artist_name": "Artist 030",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "grunge",
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-031",
+  "track_name": "Song 31",
+  "artist_name": "Artist 031",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "house",
+   "jazz",
+   "punk",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-032",
+  "track_name": "Song 32",
+  "artist_name": "Artist 032",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "country",
+   "disco",
+   "house",
+   "jazz",
+   "punk",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-033",
+  "track_name": "Song 33",
+  "artist_name": "Artist 033",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-034",
+  "track_name": "Song 34",
+  "artist_name": "Artist 034",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "punk",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-035",
+  "track_name": "Song 35",
+  "artist_name": "Artist 035",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-036",
+  "track_name": "Song 36",
+  "artist_name": "Artist 036",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "country",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-037",
+  "track_name": "Song 37",
+  "artist_name": "Artist 037",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-038",
+  "track_name": "Song 38",
+  "artist_name": "Artist 038",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "soul"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-039",
+  "track_name": "Song 39",
+  "artist_name": "Artist 039",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house",
+   "punk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-040",
+  "track_name": "Song 40",
+  "artist_name": "Artist 040",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-041",
+  "track_name": "Song 41",
+  "artist_name": "Artist 041",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "punk",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-042",
+  "track_name": "Song 42",
+  "artist_name": "Artist 042",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "house",
+   "jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-043",
+  "track_name": "Song 43",
+  "artist_name": "Artist 043",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "grunge",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-044",
+  "track_name": "Song 44",
+  "artist_name": "Artist 044",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "jazz",
+   "punk",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-045",
+  "track_name": "Song 45",
+  "artist_name": "Artist 045",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "grunge",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-046",
+  "track_name": "Song 46",
+  "artist_name": "Artist 046",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "jazz",
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-047",
+  "track_name": "Song 47",
+  "artist_name": "Artist 047",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-048",
+  "track_name": "Song 48",
+  "artist_name": "Artist 048",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-049",
+  "track_name": "Song 49",
+  "artist_name": "Artist 049",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-050",
+  "track_name": "Song 50",
+  "artist_name": "Artist 050",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-051",
+  "track_name": "Song 51",
+  "artist_name": "Artist 051",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country",
+   "funk",
+   "grunge",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-052",
+  "track_name": "Song 52",
+  "artist_name": "Artist 052",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "country",
+   "disco",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-053",
+  "track_name": "Song 53",
+  "artist_name": "Artist 053",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "disco",
+   "house",
+   "jazz",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-054",
+  "track_name": "Song 54",
+  "artist_name": "Artist 054",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "country",
+   "disco",
+   "house",
+   "jazz",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-055",
+  "track_name": "Song 55",
+  "artist_name": "Artist 055",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "soul"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-056",
+  "track_name": "Song 56",
+  "artist_name": "Artist 056",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "house"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-057",
+  "track_name": "Song 57",
+  "artist_name": "Artist 057",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "house"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-058",
+  "track_name": "Song 58",
+  "artist_name": "Artist 058",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "funk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-059",
+  "track_name": "Song 59",
+  "artist_name": "Artist 059",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country",
+   "disco",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-060",
+  "track_name": "Song 60",
+  "artist_name": "Artist 060",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "funk",
+   "grunge",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-061",
+  "track_name": "Song 61",
+  "artist_name": "Artist 061",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "house",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-062",
+  "track_name": "Song 62",
+  "artist_name": "Artist 062",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-063",
+  "track_name": "Song 63",
+  "artist_name": "Artist 063",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country",
+   "disco",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-064",
+  "track_name": "Song 64",
+  "artist_name": "Artist 064",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "grunge",
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-065",
+  "track_name": "Song 65",
+  "artist_name": "Artist 065",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "house",
+   "jazz",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-066",
+  "track_name": "Song 66",
+  "artist_name": "Artist 066",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "disco",
+   "funk",
+   "grunge",
+   "jazz",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-067",
+  "track_name": "Song 67",
+  "artist_name": "Artist 067",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-068",
+  "track_name": "Song 68",
+  "artist_name": "Artist 068",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-069",
+  "track_name": "Song 69",
+  "artist_name": "Artist 069",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "grunge",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-070",
+  "track_name": "Song 70",
+  "artist_name": "Artist 070",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-071",
+  "track_name": "Song 71",
+  "artist_name": "Artist 071",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-072",
+  "track_name": "Song 72",
+  "artist_name": "Artist 072",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "funk",
+   "grunge",
+   "punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-073",
+  "track_name": "Song 73",
+  "artist_name": "Artist 073",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "funk",
+   "grunge",
+   "house",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-074",
+  "track_name": "Song 74",
+  "artist_name": "Artist 074",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "disco",
+   "jazz",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-075",
+  "track_name": "Song 75",
+  "artist_name": "Artist 075",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-076",
+  "track_name": "Song 76",
+  "artist_name": "Artist 076",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "disco",
+   "jazz",
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-077",
+  "track_name": "Song 77",
+  "artist_name": "Artist 077",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-078",
+  "track_name": "Song 78",
+  "artist_name": "Artist 078",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "punk",
+   "techno"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-079",
+  "track_name": "Song 79",
+  "artist_name": "Artist 079",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "house"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-080",
+  "track_name": "Song 80",
+  "artist_name": "Artist 080",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "house",
+   "jazz",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-081",
+  "track_name": "Song 81",
+  "artist_name": "Artist 081",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country",
+   "grunge",
+   "jazz",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-082",
+  "track_name": "Song 82",
+  "artist_name": "Artist 082",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-083",
+  "track_name": "Song 83",
+  "artist_name": "Artist 083",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "house",
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-084",
+  "track_name": "Song 84",
+  "artist_name": "Artist 084",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-085",
+  "track_name": "Song 85",
+  "artist_name": "Artist 085",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "house",
+   "punk",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-086",
+  "track_name": "Song 86",
+  "artist_name": "Artist 086",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-087",
+  "track_name": "Song 87",
+  "artist_name": "Artist 087",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "disco",
+   "funk",
+   "house",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-088",
+  "track_name": "Song 88",
+  "artist_name": "Artist 088",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "disco",
+   "grunge"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-089",
+  "track_name": "Song 89",
+  "artist_name": "Artist 089",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "house"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-090",
+  "track_name": "Song 90",
+  "artist_name": "Artist 090",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "grunge",
+   "house",
+   "jazz",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-091",
+  "track_name": "Song 91",
+  "artist_name": "Artist 091",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-092",
+  "track_name": "Song 92",
+  "artist_name": "Artist 092",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "house",
+   "reggae"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-093",
+  "track_name": "Song 93",
+  "artist_name": "Artist 093",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-094",
+  "track_name": "Song 94",
+  "artist_name": "Artist 094",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-095",
+  "track_name": "Song 95",
+  "artist_name": "Artist 095",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country",
+   "grunge",
+   "house",
+   "reggae",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-096",
+  "track_name": "Song 96",
+  "artist_name": "Artist 096",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "grunge",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-097",
+  "track_name": "Song 97",
+  "artist_name": "Artist 097",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "funk",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-098",
+  "track_name": "Song 98",
+  "artist_name": "Artist 098",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "house",
+   "punk"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-099",
+  "track_name": "Song 99",
+  "artist_name": "Artist 099",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "disco",
+   "house",
+   "jazz",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-100",
+  "track_name": "Song 100",
+  "artist_name": "Artist 100",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-101",
+  "track_name": "Song 101",
+  "artist_name": "Artist 101",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country",
+   "funk",
+   "house",
+   "jazz",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-102",
+  "track_name": "Song 102",
+  "artist_name": "Artist 102",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-103",
+  "track_name": "Song 103",
+  "artist_name": "Artist 103",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "house",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-104",
+  "track_name": "Song 104",
+  "artist_name": "Artist 104",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "disco",
+   "punk",
+   "reggae",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-105",
+  "track_name": "Song 105",
+  "artist_name": "Artist 105",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "grunge",
+   "house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-106",
+  "track_name": "Song 106",
+  "artist_name": "Artist 106",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-107",
+  "track_name": "Song 107",
+  "artist_name": "Artist 107",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-108",
+  "track_name": "Song 108",
+  "artist_name": "Artist 108",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-109",
+  "track_name": "Song 109",
+  "artist_name": "Artist 109",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "jazz",
+   "punk",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-110",
+  "track_name": "Song 110",
+  "artist_name": "Artist 110",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country",
+   "disco",
+   "house",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-111",
+  "track_name": "Song 111",
+  "artist_name": "Artist 111",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "house",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-112",
+  "track_name": "Song 112",
+  "artist_name": "Artist 112",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "disco",
+   "funk"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-113",
+  "track_name": "Song 113",
+  "artist_name": "Artist 113",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-114",
+  "track_name": "Song 114",
+  "artist_name": "Artist 114",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-115",
+  "track_name": "Song 115",
+  "artist_name": "Artist 115",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "funk",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-116",
+  "track_name": "Song 116",
+  "artist_name": "Artist 116",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "house",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-117",
+  "track_name": "Song 117",
+  "artist_name": "Artist 117",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "jazz",
+   "reggae",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-118",
+  "track_name": "Song 118",
+  "artist_name": "Artist 118",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-119",
+  "track_name": "Song 119",
+  "artist_name": "Artist 119",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-120",
+  "track_name": "Song 120",
+  "artist_name": "Artist 120",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-121",
+  "track_name": "Song 121",
+  "artist_name": "Artist 121",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "jazz",
+   "punk",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-122",
+  "track_name": "Song 122",
+  "artist_name": "Artist 122",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "punk",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-123",
+  "track_name": "Song 123",
+  "artist_name": "Artist 123",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country",
+   "grunge"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-124",
+  "track_name": "Song 124",
+  "artist_name": "Artist 124",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "jazz",
+   "reggae",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-125",
+  "track_name": "Song 125",
+  "artist_name": "Artist 125",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "grunge",
+   "house",
+   "jazz"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-126",
+  "track_name": "Song 126",
+  "artist_name": "Artist 126",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "house",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-127",
+  "track_name": "Song 127",
+  "artist_name": "Artist 127",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "country",
+   "disco",
+   "funk",
+   "grunge",
+   "house",
+   "jazz",
+   "reggae"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-128",
+  "track_name": "Song 128",
+  "artist_name": "Artist 128",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "country",
+   "disco",
+   "jazz",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-129",
+  "track_name": "Song 129",
+  "artist_name": "Artist 129",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "house",
+   "jazz",
+   "punk",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-130",
+  "track_name": "Song 130",
+  "artist_name": "Artist 130",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-131",
+  "track_name": "Song 131",
+  "artist_name": "Artist 131",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "grunge",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-132",
+  "track_name": "Song 132",
+  "artist_name": "Artist 132",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-133",
+  "track_name": "Song 133",
+  "artist_name": "Artist 133",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-134",
+  "track_name": "Song 134",
+  "artist_name": "Artist 134",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-135",
+  "track_name": "Song 135",
+  "artist_name": "Artist 135",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "disco",
+   "funk",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-136",
+  "track_name": "Song 136",
+  "artist_name": "Artist 136",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues",
+   "house"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-137",
+  "track_name": "Song 137",
+  "artist_name": "Artist 137",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-138",
+  "track_name": "Song 138",
+  "artist_name": "Artist 138",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "house",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-139",
+  "track_name": "Song 139",
+  "artist_name": "Artist 139",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "punk",
+   "reggae"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-140",
+  "track_name": "Song 140",
+  "artist_name": "Artist 140",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "jazz",
+   "reggae",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-141",
+  "track_name": "Song 141",
+  "artist_name": "Artist 141",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "reggae",
+   "soul",
+   "techno"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-142",
+  "track_name": "Song 142",
+  "artist_name": "Artist 142",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "soul"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-143",
+  "track_name": "Song 143",
+  "artist_name": "Artist 143",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "grunge",
+   "house",
+   "jazz",
+   "reggae",
+   "techno"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-144",
+  "track_name": "Song 144",
+  "artist_name": "Artist 144",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "funk",
+   "jazz",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-145",
+  "track_name": "Song 145",
+  "artist_name": "Artist 145",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "blues",
+   "punk"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-146",
+  "track_name": "Song 146",
+  "artist_name": "Artist 146",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "country",
+   "house",
+   "jazz"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-147",
+  "track_name": "Song 147",
+  "artist_name": "Artist 147",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "funk",
+   "techno"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "ties-148",
+  "track_name": "Song 148",
+  "artist_name": "Artist 148",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "disco",
+   "punk",
+   "soul"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "ties-149",
+  "track_name": "Song 149",
+  "artist_name": "Artist 149",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "ambient",
+   "house",
+   "jazz"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "ties-150",
+  "track_name": "Song 150",
+  "artist_name": "Artist 150",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "blues"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term",
+   "long_term"
+  ]
+ }
+]

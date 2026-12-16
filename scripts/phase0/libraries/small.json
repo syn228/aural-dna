@@ -1,0 +1,194 @@
+[
+ {
+  "track_id": "small-001",
+  "track_name": "Master of Puppets",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-002",
+  "track_name": "Enter Sandman",
+  "artist_name": "Metallica",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "thrash metal",
+   "heavy metal",
+   "hard rock"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-003",
+  "track_name": "Cruel Summer",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-004",
+  "track_name": "All Too Well",
+  "artist_name": "Taylor Swift",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "pop",
+   "synth pop",
+   "country pop",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "small-005",
+  "track_name": "Weird Fishes/Arpeggi",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-006",
+  "track_name": "Paranoid Android",
+  "artist_name": "Radiohead",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "alternative rock",
+   "art rock",
+   "experimental rock"
+  ],
+  "time_ranges": [
+   "short_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-007",
+  "track_name": "Good Days",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop"
+  ],
+  "time_ranges": [
+   "medium_term",
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-008",
+  "track_name": "Kill Bill",
+  "artist_name": "SZA",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "r&b",
+   "alternative r&b",
+   "neo soul",
+   "pop"
+  ],
+  "time_ranges": [
+   "short_term",
+   "medium_term"
+  ]
+ },
+ {
+  "track_id": "small-009",
+  "track_name": "Archangel",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "short_term"
+  ]
+ },
+ {
+  "track_id": "small-010",
+  "track_name": "Near Dark",
+  "artist_name": "Burial",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "uk garage",
+   "dubstep",
+   "ambient",
+   "electronic"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-011",
+  "track_name": "Motion Sickness",
+  "artist_name": "Phoebe Bridgers",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "indie folk",
+   "indie rock",
+   "singer-songwriter"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ },
+ {
+  "track_id": "small-012",
+  "track_name": "Waltz for Debby",
+  "artist_name": "Bill Evans",
+  "album_art_url": null,
+  "spotify_url": null,
+  "genres": [
+   "jazz",
+   "cool jazz",
+   "jazz piano"
+  ],
+  "time_ranges": [
+   "long_term"
+  ]
+ }
+]

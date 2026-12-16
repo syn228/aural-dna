@@ -8,7 +8,8 @@
  * laptop). DevTools CPU throttling does not reach dedicated workers, so the
  * throttled figures come from running the same engine on the page's main
  * thread (unthrottled main-thread runs show the throttle's actual factor).
- * The throttled run is repeated with 200 UMAP epochs instead of 500.
+ * The engine runs with its defaults (200 UMAP epochs); the throttled run is
+ * repeated with 500 epochs (umap-learn's count) for comparison.
  *
  *   node scripts/phase0/browser_bench.mjs [--reps 7] [--throttle 4]
  *
@@ -101,14 +102,14 @@ for (const file of libraries) {
   const workerThrottled = await measure(tracks, 'worker', throttle)
   const main = await measure(tracks, 'mainThread', 1)
   const mainThrottled = await measure(tracks, 'mainThread', throttle)
-  const mainThrottled200 = await measure(tracks, 'mainThread', throttle, { umap: { nEpochs: 200 } })
+  const mainThrottled500 = await measure(tracks, 'mainThread', throttle, { umap: { nEpochs: 500 } })
   results.libraries[name] = {
     n_tracks: tracks.length,
     worker: summary(worker.runs),
     worker_throttled: summary(workerThrottled.runs),
     main_thread: summary(main.runs),
     main_thread_throttled: summary(mainThrottled.runs),
-    main_thread_throttled_200_epochs: summary(mainThrottled200.runs),
+    main_thread_throttled_500_epochs: summary(mainThrottled500.runs),
     labels: worker.labels,
     coords_k5: worker.coords,
   }
@@ -117,7 +118,7 @@ for (const file of libraries) {
   console.log(
     `    cold/warm — worker ${ms(r.worker)}, worker@${throttle}x ${ms(r.worker_throttled)}, ` +
     `main ${ms(r.main_thread)}, main@${throttle}x ${ms(r.main_thread_throttled)}, ` +
-    `main@${throttle}x 200 epochs ${ms(r.main_thread_throttled_200_epochs)}`,
+    `main@${throttle}x 500 epochs ${ms(r.main_thread_throttled_500_epochs)}`,
   )
 }
 const page = await browser.newPage()

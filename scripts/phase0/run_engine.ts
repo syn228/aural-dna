@@ -4,7 +4,7 @@
  *
  *   node scripts/phase0/run_engine.ts <library.json> <out.json> [--reps N]
  *        [--projection umap|pca] [--init spectral|random] [--knn exact|nndescent]
- *        [--epochs N]
+ *        [--epochs N]   (default: the engine's, 200)
  *
  * Needs Node >= 22.18 (runs .ts directly) and `npm ci` in frontend/ (umap-js).
  */
@@ -14,7 +14,7 @@ import type { EngineOptions, EngineTrack } from '../../frontend/src/engine/types
 
 const [input, output, ...rest] = process.argv.slice(2)
 if (!input || !output) {
-  console.error('usage: node run_engine.ts <library.json> <out.json> [--reps N] [--projection P] [--init I] [--knn K]')
+  console.error('usage: node run_engine.ts <library.json> <out.json> [--reps N] [--projection P] [--init I] [--knn K] [--epochs N]')
   process.exit(2)
 }
 const flag = (name: string, fallback: string) => {

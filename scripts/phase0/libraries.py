@@ -13,6 +13,17 @@ spotify_url, genres, time_ranges):
 * ``lib150``  — ~150 tracks: every build_demo artist (some with a third song),
   plus crossover artists that straddle two families, also with noisy tags.
 
+Stress libraries, built to break exact agreement rather than to look real:
+
+* ``ties``    — 150 tracks tagged from a 12-genre vocabulary (each genre with
+  probability 0.3), so the multi-hot rows are binary-like and many distances
+  tie exactly: KMeans' tie-breaking (rounding) decides labels.
+* ``small``   — 12 tracks by 7 build_demo artists, the smallest library the
+  UI would analyse with k up to 6.
+* ``degenerate`` — 40 tracks with one unique genre each: every non-zero PCA
+  eigenvalue is equal, so the 15 kept components are an arbitrary basis of a
+  39-dimensional eigenspace in either implementation.
+
 Usage (from the repo root):  python scripts/phase0/libraries.py
 """
 
@@ -124,7 +135,53 @@ def lib150(seed: int = 23) -> list[dict]:
     return tracks
 
 
-LIBRARIES = {"sample": sample_library, "lib60": lib60, "lib150": lib150}
+def _track(prefix: str, i: int, title: str, artist: str, genres: list[str], ranges: list[str]) -> dict:
+    return {
+        "track_id": f"{prefix}-{i:03d}",
+        "track_name": title,
+        "artist_name": artist,
+        "album_art_url": None,
+        "spotify_url": None,
+        "genres": genres,
+        "time_ranges": ranges,
+    }
+
+
+def ties(seed: int = 31, n: int = 150) -> list[dict]:
+    rng = random.Random(seed)
+    vocab = ["ambient", "blues", "country", "disco", "funk", "grunge",
+             "house", "jazz", "punk", "reggae", "soul", "techno"]
+    tracks = []
+    for i in range(1, n + 1):
+        tags = [g for g in vocab if rng.random() < 0.3] or [rng.choice(vocab)]
+        tracks.append(_track("ties", i, f"Song {i}", f"Artist {i:03d}", tags,
+                             _ranges(rng, (0.5, 0.5, 0.5))))
+    return tracks
+
+
+def small(seed: int = 5) -> list[dict]:
+    rng = random.Random(seed)
+    families = rng.sample(sorted(FAMILIES), k=7)
+    tracks = []
+    for f, family in enumerate(families):
+        spec = FAMILIES[family]
+        artist, genres, titles = rng.choice(spec["artists"])
+        for title in titles[: 2 if f < 5 else 1]:  # 5 x 2 + 2 x 1 = 12 tracks
+            tracks.append(_track("small", len(tracks) + 1, title, artist, list(genres),
+                                 _ranges(rng, spec["odds"])))
+    return tracks
+
+
+def degenerate(n: int = 40) -> list[dict]:
+    rng = random.Random(41)
+    pool = sorted({g for spec in FAMILIES.values() for _, genres, _ in spec["artists"] for g in genres})
+    return [_track("degenerate", i + 1, f"Song {i + 1}", f"Artist {i + 1:02d}", [genre],
+                   _ranges(rng, (0.5, 0.5, 0.5)))
+            for i, genre in enumerate(rng.sample(pool, k=n))]
+
+
+LIBRARIES = {"sample": sample_library, "lib60": lib60, "lib150": lib150,
+             "ties": ties, "small": small, "degenerate": degenerate}
 
 
 def write_all() -> dict[str, Path]:
@@ -136,7 +193,9 @@ def write_all() -> dict[str, Path]:
         path.write_text(json.dumps(tracks, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         n_artists = len({t["artist_name"] for t in tracks})
         n_genres = len({g for t in tracks for g in t["genres"]})
-        print(f"  {name}: {len(tracks)} tracks, {n_artists} artists, {n_genres} genres -> {path.name}")
+        n_profiles = len({tuple(sorted(t["genres"])) for t in tracks})
+        print(f"  {name}: {len(tracks)} tracks, {n_artists} artists, {n_genres} genres, "
+              f"{n_profiles} distinct genre profiles -> {path.name}")
         paths[name] = path
     return paths
 

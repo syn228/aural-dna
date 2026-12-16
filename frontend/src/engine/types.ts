@@ -63,7 +63,7 @@ export interface UmapSettings {
    * SGD epochs. Defaults to 200. umap-learn (and umap-js's own heuristic) use
    * 500 for libraries of this size; in the Phase 0 harness that improved
    * trustworthiness by less than two umap-learn seeds differ, while the whole
-   * analysis took about 1.3–2.4 times as long.
+   * analysis took about 1.3–2.2 times as long (warm, Node and throttled Chrome).
    */
   nEpochs?: number
 }
