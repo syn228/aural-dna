@@ -85,7 +85,10 @@ export interface EngineTimings {
 }
 
 export interface EngineMeta {
+  /** Tracks analysed (those with genre data). */
   n_tracks: number
+  /** Input tracks left out because they have no genre data (as ingest drops them). */
+  n_dropped: number
   n_features: number
   n_components: number
   /** The projection actually used (UMAP falls back to PCA for tiny libraries). */
