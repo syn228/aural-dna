@@ -1,0 +1,209 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS } from '../client.ts'
+import type { EngineRequest, EngineResponse, EngineResult, EngineTrack } from '../types.ts'
+
+/** Stand-in for a dedicated Worker: records messages, replies on demand. */
+class MockWorker {
+  static instances: MockWorker[] = []
+  onmessage: ((event: { data: EngineResponse }) => void) | null = null
+  onmessageerror: ((event: unknown) => void) | null = null
+  onerror: ((event: { message: string; preventDefault(): void }) => void) | null = null
+  posted: EngineRequest[] = []
+  terminated = false
+  url: URL
+
+  constructor(url: URL) {
+    this.url = url
+    MockWorker.instances.push(this)
+  }
+
+  postMessage(message: EngineRequest) {
+    if (this.terminated) throw new Error('posted to a terminated worker')
+    this.posted.push(message)
+  }
+
+  terminate() {
+    this.terminated = true
+  }
+
+  /** Answer the request with the given id (or the latest one). */
+  reply(id = this.posted.at(-1)!.id, result: EngineResult = fakeResult(id)) {
+    this.onmessage?.({ data: { id, type: 'result', result } })
+  }
+
+  fail(id: number, message: string) {
+    this.onmessage?.({ data: { id, type: 'error', message } })
+  }
+}
+
+function fakeResult(id: number): EngineResult {
+  return {
+    by_k: {},
+    timings: { encode: 0, pca: 0, projection: 0, kmeans: 0, summarise: 0, total: id },
+    meta: { n_tracks: id, n_dropped: 0, n_features: 1, n_components: 1, projection: 'pca' },
+  }
+}
+
+const TRACKS: EngineTrack[] = [
+  { track_id: 'a', track_name: 'A', artist_name: 'X', genres: ['rock'], time_ranges: ['short_term'] },
+]
+
+const workers = () => MockWorker.instances
+
+beforeEach(() => {
+  MockWorker.instances = []
+  vi.stubGlobal('Worker', MockWorker)
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+describe('createEngineClient', () => {
+  it('starts the worker on first use and resolves each request with its own result', async () => {
+    const client = createEngineClient()
+    expect(workers()).toHaveLength(0)
+
+    const first = client.analyse(TRACKS, { kValues: [3] })
+    const second = client.analyse(TRACKS)
+    expect(workers()).toHaveLength(1)
+    const [w] = workers()
+    expect(w.url.pathname).toMatch(/worker\.ts$/)
+    expect(w.posted.map(m => [m.type, m.options])).toEqual([['analyse', { kValues: [3] }], ['analyse', undefined]])
+
+    const [id1, id2] = w.posted.map(m => m.id)
+    w.reply(id2) // out of order
+    w.reply(id1)
+    const [r1, r2] = await Promise.all([first, second])
+    expect(r1.timings.total).toBe(id1)
+    expect(r2.timings.total).toBe(id2)
+    expect(typeof r1.wallMs).toBe('number')
+    expect(workers()).toHaveLength(1) // reused
+  })
+
+  it('rejects a request the engine reports as failed, and only that one', async () => {
+    const client = createEngineClient()
+    const bad = client.analyse(TRACKS)
+    const good = client.analyse(TRACKS)
+    const [w] = workers()
+    w.fail(w.posted[0].id, 'None of the tracks has genre data.')
+    await expect(bad).rejects.toThrow('None of the tracks has genre data.')
+    w.reply(w.posted[1].id)
+    await expect(good).resolves.toMatchObject({ meta: { n_tracks: w.posted[1].id } })
+  })
+
+  it('fails every request in flight when the worker crashes, then starts a new worker', async () => {
+    const client = createEngineClient()
+    const a = client.analyse(TRACKS)
+    const b = client.analyse(TRACKS)
+    const preventDefault = vi.fn()
+    workers()[0].onerror!({ message: 'boom', preventDefault })
+    await expect(a).rejects.toThrow('boom')
+    await expect(b).rejects.toThrow('boom')
+    expect(preventDefault).toHaveBeenCalled()
+    expect(workers()[0].terminated).toBe(true)
+
+    const c = client.analyse(TRACKS)
+    expect(workers()).toHaveLength(2)
+    workers()[1].reply()
+    await expect(c).resolves.toBeDefined()
+  })
+
+  it('fails every request in flight on a messageerror', async () => {
+    const client = createEngineClient()
+    const a = client.analyse(TRACKS)
+    const b = client.analyse(TRACKS)
+    workers()[0].onmessageerror!({})
+    await expect(a).rejects.toThrow('could not be read')
+    await expect(b).rejects.toThrow('could not be read')
+    expect(workers()[0].terminated).toBe(true)
+
+    const c = client.analyse(TRACKS)
+    expect(workers()).toHaveLength(2)
+    workers()[1].reply()
+    await expect(c).resolves.toBeDefined()
+  })
+
+  it('times a request out, terminates the busy worker and re-sends the others to a new one', async () => {
+    const client = createEngineClient()
+    const slow = client.analyse(TRACKS, undefined, { timeoutMs: 5_000 })
+    const queued = client.analyse(TRACKS)
+    const [old] = workers()
+    const queuedId = old.posted[1].id
+
+    vi.advanceTimersByTime(4_999)
+    expect(old.terminated).toBe(false)
+    vi.advanceTimersByTime(1)
+    await expect(slow).rejects.toMatchObject({ name: 'TimeoutError' })
+    expect(old.terminated).toBe(true)
+
+    expect(workers()).toHaveLength(2)
+    const fresh = workers()[1]
+    expect(fresh.posted.map(m => m.id)).toEqual([queuedId])
+    old.reply(queuedId) // a late answer from the terminated worker is ignored
+    fresh.reply(queuedId)
+    await expect(queued).resolves.toMatchObject({ meta: { n_tracks: queuedId } })
+  })
+
+  it('applies the client-wide default timeout and clears it when the answer comes', async () => {
+    const client = createEngineClient({ timeoutMs: 1_000 })
+    const fast = client.analyse(TRACKS)
+    workers()[0].reply()
+    await expect(fast).resolves.toBeDefined()
+    vi.advanceTimersByTime(10_000)
+    expect(workers()[0].terminated).toBe(false)
+
+    const slow = client.analyse(TRACKS)
+    vi.advanceTimersByTime(1_000)
+    await expect(slow).rejects.toMatchObject({ name: 'TimeoutError' })
+    expect(workers()[0].terminated).toBe(true)
+    expect(workers()).toHaveLength(1) // nothing else in flight: the next request starts one
+  })
+
+  it('stops the worker after the idle period and starts a new one on demand', async () => {
+    const client = createEngineClient()
+    const a = client.analyse(TRACKS)
+    vi.advanceTimersByTime(DEFAULT_IDLE_TIMEOUT_MS * 2) // busy, not idle
+    expect(workers()[0].terminated).toBe(false)
+    workers()[0].reply()
+    await a
+
+    vi.advanceTimersByTime(DEFAULT_IDLE_TIMEOUT_MS - 1)
+    expect(workers()[0].terminated).toBe(false)
+    const b = client.analyse(TRACKS) // a new request cancels the idle stop
+    workers()[0].reply()
+    await b
+    vi.advanceTimersByTime(DEFAULT_IDLE_TIMEOUT_MS - 1)
+    expect(workers()[0].terminated).toBe(false)
+    vi.advanceTimersByTime(1)
+    expect(workers()[0].terminated).toBe(true)
+
+    const c = client.analyse(TRACKS)
+    expect(workers()).toHaveLength(2)
+    workers()[1].reply()
+    await expect(c).resolves.toBeDefined()
+  })
+
+  it('rejects requests in flight when terminated', async () => {
+    const client = createEngineClient()
+    const a = client.analyse(TRACKS)
+    client.terminate()
+    await expect(a).rejects.toThrow('stopped')
+    expect(workers()[0].terminated).toBe(true)
+  })
+})
+
+describe('analyseTracks', () => {
+  it('shares one lazily started worker between calls', async () => {
+    const a = analyseTracks(TRACKS)
+    const b = analyseTracks(TRACKS)
+    expect(workers()).toHaveLength(1)
+    workers()[0].reply(workers()[0].posted[0].id)
+    workers()[0].reply(workers()[0].posted[1].id)
+    await Promise.all([a, b])
+    vi.advanceTimersByTime(DEFAULT_IDLE_TIMEOUT_MS)
+    expect(workers()[0].terminated).toBe(true)
+  })
+})
