@@ -1,0 +1,236 @@
+import { describe, expect, it } from 'vitest'
+import { getConfig } from '../../api/_lib/config.ts'
+import { LIMITS } from '../../api/_lib/limits.ts'
+import { ownerKey } from '../../api/_lib/session.ts'
+import { DELETE as removeOne, GET as getOne, PATCH as patchOne, PUT as putOne } from '../../api/analyses/[id].ts'
+import { DELETE as removeMine, POST as create } from '../../api/analyses/index.ts'
+import { GET as latest } from '../../api/analyses/latest.ts'
+import { makeSession, req, sessionCookie, useApiTestContext } from './helpers.ts'
+
+const ctx = useApiTestContext()
+const DAY = 24 * 3600 * 1000
+
+function makePayload(n = 6) {
+  const tracks = Array.from({ length: n }, (_, i) => ({
+    track_id: `track${i}`,
+    track_name: `Song ${i}`,
+    artist_name: `Artist ${i % 3}`,
+    album_art_url: `https://i.scdn.co/image/ab67616d00001e02${i}`,
+    spotify_url: `https://open.spotify.com/track/track${i}`,
+    genres: i % 2 ? ['jazz', 'bebop'] : ['techno'],
+    time_ranges: ['short_term', 'long_term'],
+    x: i * 1.5,
+    y: -i,
+  }))
+  const assign = (k: number) => tracks.map((_, i) => i % Math.min(k, 3))
+  return {
+    version: 1,
+    tracks,
+    clusters_by_k: Object.fromEntries([3, 4, 5, 6, 7, 8].map(k => [String(k), { n_clusters: Math.min(k, 3), assignments: assign(k) }])),
+    explained_variance_pca: 0.873,
+    ingest: { total_fetched: 9, total_after_dedup: n + 1, total_after_drop: n },
+    meta: { n_dropped: 1, projection: 'umap' },
+  }
+}
+
+const alice = () => sessionCookie(ctx, { uid: 'alice' })
+const bob = () => sessionCookie(ctx, { uid: 'bob' })
+
+async function save(cookie = alice(), payload: unknown = makePayload()) {
+  const res = await create(req('POST', '/api/analyses', { cookie, json: payload }))
+  return { res, body: await res.json() }
+}
+
+const get = (id: string, cookie?: string) => getOne(req('GET', `/api/analyses/${id}`, { cookie }))
+const patch = (id: string, labels: unknown, cookie = alice(), handler = patchOne) =>
+  handler(req('PATCH', `/api/analyses/${id}`, { cookie, json: { labels } }))
+
+describe('POST /api/analyses', () => {
+  it('saves an analysis for 30 days under a random id', async () => {
+    const { res, body } = await save()
+    expect(res.status).toBe(201)
+    expect(body.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(Date.parse(body.expires_at) - Date.parse(body.created_at)).toBe(30 * DAY)
+    expect(Object.keys(body).sort()).toEqual(['created_at', 'expires_at', 'id'])
+    const stored = ctx.repo.analyses.get(body.id)!
+    expect(stored.source).toBe('spotify')
+    expect(stored.owner_hmac).toBe(ownerKey(getConfig(), makeSession(ctx, { uid: 'alice' })))
+  })
+
+  it('stores only known fields', async () => {
+    const payload = makePayload() as Record<string, unknown>
+    payload.evil = '<script>'
+    ;(payload.tracks as Record<string, unknown>[])[0].email = 'x@example.com'
+    ;(payload.meta as Record<string, unknown>).owner_hmac = 'forged'
+    const { body } = await save(alice(), payload)
+    const stored = JSON.stringify(ctx.repo.analyses.get(body.id)!.payload)
+    expect(stored).not.toMatch(/evil|email|forged/)
+  })
+
+  it.each([
+    ['no version', (p: any) => delete p.version],
+    ['one track', (p: any) => (p.tracks = p.tracks.slice(0, 1))],
+    ['too many tracks', (p: any) => (p.tracks = Array.from({ length: 301 }, (_, i) => ({ ...p.tracks[0], track_id: `t${i}` })))],
+    ['a duplicate track id', (p: any) => (p.tracks[1].track_id = p.tracks[0].track_id)],
+    ['an odd track id', (p: any) => (p.tracks[0].track_id = '../x')],
+    ['a non-Spotify image', (p: any) => (p.tracks[0].album_art_url = 'https://evil.example/x.png')],
+    ['a javascript: link', (p: any) => (p.tracks[0].spotify_url = 'javascript:alert(1)')],
+    ['a track without genres', (p: any) => (p.tracks[0].genres = [])],
+    ['too many genres', (p: any) => (p.tracks[0].genres = Array.from({ length: 13 }, (_, i) => `g${i}`))],
+    ['an unknown time range', (p: any) => (p.tracks[0].time_ranges = ['forever'])],
+    ['a non-numeric coordinate', (p: any) => (p.tracks[0].x = '1')],
+    ['a huge coordinate', (p: any) => (p.tracks[0].y = 1e9)],
+    ['a long name', (p: any) => (p.tracks[0].track_name = 'x'.repeat(301))],
+    ['k outside 3..8', (p: any) => (p.clusters_by_k['9'] = p.clusters_by_k['8'])],
+    ['k written oddly', (p: any) => (p.clusters_by_k['05'] = p.clusters_by_k['5'])],
+    ['more clusters than k', (p: any) => (p.clusters_by_k['3'].n_clusters = 4)],
+    ['a cluster id out of range', (p: any) => (p.clusters_by_k['3'].assignments[0] = 3)],
+    ['assignments of the wrong length', (p: any) => p.clusters_by_k['3'].assignments.pop()],
+    ['no clusters', (p: any) => (p.clusters_by_k = {})],
+    ['explained variance above 1', (p: any) => (p.explained_variance_pca = 1.2)],
+    ['bad ingest stats', (p: any) => (p.ingest.total_fetched = -1)],
+    ['an unknown projection', (p: any) => (p.meta.projection = 'tsne')],
+  ])('rejects a payload with %s', async (_name, mutate) => {
+    const payload = makePayload()
+    mutate(payload)
+    const { res, body } = await save(alice(), payload)
+    expect(res.status).toBe(400)
+    expect(body.detail).toMatch(/^Invalid analysis/)
+    expect(ctx.repo.analyses.size).toBe(0)
+  })
+
+  it('rejects oversized bodies, non-JSON, cross-site requests and requests without a session', async () => {
+    const big = makePayload()
+    ;(big as any).padding = 'x'.repeat(600 * 1024)
+    expect((await save(alice(), big)).res.status).toBe(413)
+    expect((await create(req('POST', '/api/analyses', { cookie: alice(), body: '{}', headers: { 'content-type': 'text/plain' } }))).status).toBe(415)
+    expect((await create(req('POST', '/api/analyses', { cookie: alice(), json: makePayload(), headers: { 'sec-fetch-site': 'cross-site' } }))).status).toBe(403)
+    expect((await create(req('POST', '/api/analyses', { json: makePayload() }))).status).toBe(401)
+    expect(ctx.repo.analyses.size).toBe(0)
+  })
+
+  it('keeps one analysis per user: saving a new one deletes the older ones', async () => {
+    const first = (await save()).body.id
+    const bobs = (await save(bob())).body.id
+    ctx.clock.now += 1000
+    const second = (await save()).body.id
+    expect([...ctx.repo.analyses.keys()].sort()).toEqual([bobs, second].sort())
+    expect((await get(first, alice())).status).toBe(404)
+  })
+
+  it('is rate-limited per user', async () => {
+    for (let i = 0; i < LIMITS.analyses.perOwner; i++) expect((await save()).res.status).toBe(201)
+    const { res } = await save()
+    expect(res.status).toBe(429)
+    expect(Number(res.headers.get('retry-after'))).toBeGreaterThan(0)
+  })
+})
+
+describe('GET /api/analyses/<id> and /api/analyses/latest', () => {
+  it('returns the analysis to its owner, never the owner HMAC', async () => {
+    const { body } = await save()
+    const res = await get(body.id, alice())
+    expect(res.status).toBe(200)
+    const record = await res.json()
+    expect(Object.keys(record).sort()).toEqual(['created_at', 'expires_at', 'id', 'labels', 'payload', 'source', 'updated_at'])
+    expect(record.payload).toEqual(JSON.parse(JSON.stringify(makePayload())))
+    expect(record.labels).toEqual({})
+    const hmac = ctx.repo.analyses.get(body.id)!.owner_hmac!
+    expect(JSON.stringify(record)).not.toContain(hmac)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('is 404 for other users, for no session, and for unknown or malformed ids', async () => {
+    const { body } = await save()
+    for (const res of [
+      await get(body.id, bob()),
+      await get(body.id),
+      await get('00000000-0000-4000-8000-000000000000', alice()),
+      await get('not-a-uuid', alice()),
+      await getOne(req('GET', `/api/analyses/x?id=${body.id}%27`, { cookie: alice() })),
+    ]) {
+      expect(res.status).toBe(404)
+      expect(JSON.stringify(await res.json())).not.toContain('track')
+    }
+  })
+
+  it('accepts the id as Vercel passes dynamic segments (?id=)', async () => {
+    const { body } = await save()
+    expect((await getOne(req('GET', `/api/analyses/[id]?id=${body.id}`, { cookie: alice() }))).status).toBe(200)
+  })
+
+  it('finds the latest analysis for the session user only', async () => {
+    expect((await latest(req('GET', '/api/analyses/latest', { cookie: alice() }))).status).toBe(404)
+    expect((await latest(req('GET', '/api/analyses/latest'))).status).toBe(401)
+    const { body } = await save()
+    await save(bob())
+    const res = await latest(req('GET', '/api/analyses/latest', { cookie: alice() }))
+    expect(res.status).toBe(200)
+    const record = await res.json()
+    expect(record.id).toBe(body.id)
+    expect(JSON.stringify(record)).not.toContain(ctx.repo.analyses.get(body.id)!.owner_hmac!)
+  })
+
+  it('expires after 30 days, even before any purge', async () => {
+    const { body } = await save()
+    ctx.clock.now += 30 * DAY + 1
+    expect((await get(body.id, alice())).status).toBe(404)
+    expect((await latest(req('GET', '/api/analyses/latest', { cookie: alice() }))).status).toBe(404)
+    expect((await patch(body.id, { 5: { 0: { label: 'L', description: 'D' } } })).status).toBe(404)
+    expect(ctx.repo.analyses.has(body.id)).toBe(true) // still stored until purged, but invisible
+  })
+})
+
+describe('PATCH/PUT /api/analyses/<id> (labels)', () => {
+  it('merges labels per k and cluster as they arrive', async () => {
+    const { body } = await save()
+    expect((await patch(body.id, { 5: { 0: { label: ' Night Owls ', description: 'Two sentences. Here.' } } })).status).toBe(200)
+    expect((await patch(body.id, { 5: { 1: { label: 'B', description: '' } }, 3: { 2: { label: 'C', description: 'c' } } }, alice(), putOne)).status).toBe(200)
+    const record = await (await get(body.id, alice())).json()
+    expect(record.labels).toEqual({
+      5: { 0: { label: 'Night Owls', description: 'Two sentences. Here.' }, 1: { label: 'B', description: '' } },
+      3: { 2: { label: 'C', description: 'c' } },
+    })
+  })
+
+  it.each([
+    ['no labels', {}],
+    ['a k that was not computed', { 9: { 0: { label: 'L', description: '' } } }],
+    ['a cluster beyond n_clusters', { 5: { 3: { label: 'L', description: '' } } }],
+    ['an empty name', { 5: { 0: { label: '  ', description: '' } } }],
+    ['a long name', { 5: { 0: { label: 'x'.repeat(81), description: '' } } }],
+    ['a long description', { 5: { 0: { label: 'L', description: 'x'.repeat(601) } } }],
+    ['a missing description', { 5: { 0: { label: 'L' } } }],
+  ])('rejects %s', async (_name, labels) => {
+    const { body } = await save()
+    expect((await patch(body.id, labels)).status).toBe(400)
+  })
+
+  it('only lets the owner change labels', async () => {
+    const { body } = await save()
+    expect((await patch(body.id, { 5: { 0: { label: 'Mine now', description: '' } } }, bob())).status).toBe(404)
+    expect(ctx.repo.analyses.get(body.id)!.labels).toEqual({})
+  })
+})
+
+describe('DELETE', () => {
+  it('/api/analyses/<id> deletes one analysis, for its owner only', async () => {
+    const { body } = await save()
+    expect((await removeOne(req('DELETE', `/api/analyses/${body.id}`, { cookie: bob() }))).status).toBe(404)
+    const res = await removeOne(req('DELETE', `/api/analyses/${body.id}`, { cookie: alice() }))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ deleted: 1 })
+    expect(ctx.repo.analyses.size).toBe(0)
+  })
+
+  it('/api/analyses deletes all of the session user’s analyses, and nobody else’s', async () => {
+    await save()
+    const bobs = (await save(bob())).body.id
+    // an older analysis of alice that predates the one-per-user rule
+    await ctx.repo.createAnalysis({ source: 'spotify', owner_hmac: ctx.repo.analyses.values().next().value!.owner_hmac, payload: {} })
+    const res = await removeMine(req('DELETE', '/api/analyses', { cookie: alice() }))
+    expect(await res.json()).toEqual({ deleted: 2 })
+    expect([...ctx.repo.analyses.keys()]).toEqual([bobs])
+    expect((await removeMine(req('DELETE', '/api/analyses'))).status).toBe(401)
+  })
+})
