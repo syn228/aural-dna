@@ -2,7 +2,7 @@
  * A card representing one sonic archetype (KMeans cluster).
  *
  * Props:
- *   cluster   — cluster object from the API
+ *   cluster   — cluster object from the API (label_pending: its name is on its way)
  *   color     — hex colour string for this cluster
  *   isActive  — whether this card is currently selected/highlighted
  *   onClick   — toggle selection
@@ -33,9 +33,15 @@ export default function ArchetypeCard({ cluster, color, isActive, onClick }) {
               boxShadow: isActive ? `0 0 10px ${color}` : `0 0 4px ${color}66`,
             }}
           />
-          <span className="text-sm font-semibold text-white leading-tight">
-            {cluster.label || `Aural Archetype ${cluster.cluster_id}`}
-          </span>
+          {cluster.label_pending && !cluster.label ? (
+            <span className="text-sm font-semibold text-slate-500 leading-tight animate-pulse">
+              Naming this archetype…
+            </span>
+          ) : (
+            <span className="text-sm font-semibold text-white leading-tight">
+              {cluster.label || `Aural Archetype ${cluster.cluster_id}`}
+            </span>
+          )}
         </div>
         <span className="text-xs text-slate-500 shrink-0 mt-0.5 font-medium">
           {total} {total === 1 ? 'track' : 'tracks'}

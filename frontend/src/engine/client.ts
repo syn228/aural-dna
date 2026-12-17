@@ -247,3 +247,27 @@ export function analyseTracks(
   shared ??= createEngineClient({ timeoutMs: SHARED_TIMEOUT_MS })
   return shared.analyse(tracks, options, request)
 }
+
+/**
+ * A small library that exercises every stage (PCA, the UMAP path, KMeans):
+ * analysing it once compiles the engine's hot code in the worker.
+ */
+export const WARM_UP_TRACKS: EngineTrack[] = Array.from({ length: 12 }, (_, i) => ({
+  track_id: `warm-up-${i}`,
+  track_name: `Warm-up ${i}`,
+  artist_name: `Warm-up ${i % 4}`,
+  genres: [['rock', 'indie rock'], ['jazz', 'bebop'], ['house', 'techno'], ['folk', 'rock']][i % 4],
+  time_ranges: ['short_term'],
+}))
+
+/**
+ * Start the shared worker now and run a tiny analysis in it, so the worker
+ * script is loaded and its code compiled by the time a real analysis
+ * arrives (e.g. while the page waits for Spotify and the tags). Never fails.
+ */
+export function warmUpEngine(): Promise<void> {
+  return analyseTracks(WARM_UP_TRACKS, { kValues: [3] }).then(
+    () => undefined,
+    () => undefined,
+  )
+}

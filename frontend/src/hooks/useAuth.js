@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 
-// The backend runs on Render's free tier, which sleeps when idle and can take
-// up to a minute to wake. Be honest about that instead of spinning forever.
-const SLOW_AFTER_MS = 3000      // show the "waking up" message after this long
-const GIVE_UP_AFTER_MS = 90000  // treat as logged out after this long
-const RETRY_DELAY_MS = 3000     // while waking, proxies may answer 502/503/504
+// /api/auth/me only reads the session cookie, so it answers quickly; be
+// honest if it doesn't instead of spinning forever.
+const SLOW_AFTER_MS = 3000      // show the "still connecting" message after this long
+const GIVE_UP_AFTER_MS = 30000  // treat as logged out after this long
+const RETRY_DELAY_MS = 2000     // gateways may answer 502/503/504 now and then
 
 function sleep(ms, signal) {
   return new Promise((resolve, reject) => {
@@ -23,7 +23,7 @@ async function fetchCurrentUser(signal) {
       r = await fetch('/api/auth/me', { credentials: 'include', signal })
     } catch (err) {
       if (signal.aborted) throw err
-      // Network error while the server boots — retry below
+      // Network error — retry below
     }
     if (r) {
       if (r.ok) return r.json()
@@ -38,8 +38,8 @@ async function fetchCurrentUser(signal) {
 
 /**
  * Checks /api/auth/me on mount to determine if the user has an active session.
- * The backend sets an HttpOnly session_id cookie after the OAuth callback,
- * so we can't read it from JS — we just ping /me and see if it succeeds.
+ * The OAuth callback sets an HttpOnly, encrypted session cookie, so we
+ * can't read it from JS — we just ping /me and see if it succeeds.
  *
  * Returns:
  *   user    — Spotify profile ({ id, display_name }) or null
@@ -76,7 +76,7 @@ export function useAuth() {
         setUser(null)
         setError(
           timedOut
-            ? "The server didn't wake up within 90 seconds."
+            ? "The server didn't answer within 30 seconds."
             : err.message || "Couldn't reach the server."
         )
       })

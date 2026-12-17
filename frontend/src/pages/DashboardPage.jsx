@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useAnalysis } from '../hooks/useAnalysis'
+import { useLiveAnalysis } from '../hooks/useLiveAnalysis'
 import UMAPScatterPlot from '../components/UMAPScatterPlot'
 import ArchetypeCard from '../components/ArchetypeCard'
 import TrackDetailPanel from '../components/TrackDetailPanel'
@@ -86,23 +86,50 @@ function SampleProfileBanner({ description }) {
   )
 }
 
+function ProgressSteps({ steps }) {
+  return (
+    <ol className="mt-3 inline-flex flex-col gap-1.5 text-xs text-left" aria-live="polite">
+      {steps.map(step => (
+        <li key={step.key} className={`flex items-center gap-2 ${step.done ? 'text-slate-500' : 'text-slate-300'}`}>
+          <span
+            className={`w-1.5 h-1.5 rounded-full shrink-0 ${step.done ? 'bg-emerald-500' : 'bg-violet-400 animate-pulse'}`}
+          />
+          {step.text}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+const DELETE_CONFIRMATION =
+  'Delete your saved analysis?\n\nThis removes your track and artist names, genres and taste map ' +
+  "from Aural DNA's server and from this browser. It can't be undone."
+
 /**
- * The dashboard UI. `useData` is the data-source hook — `useAnalysis` (live
- * API, default) or `useDemoAnalysis` (static sample profile). Both take the
- * archetype count and return { data, loading, error, refetch } where `data`
- * has the /api/analysis/clusters shape; a `sample` field marks demo data.
+ * The dashboard UI. `useData` is the data-source hook — `useLiveAnalysis`
+ * (the logged-in user's Spotify library, default) or `useDemoAnalysis`
+ * (static sample profile). Both take the archetype count (and the user) and
+ * return { data, loading, error, refetch } where `data` has the
+ * /api/analysis/clusters shape; a `sample` field marks demo data. The live
+ * hook adds progress steps, refresh, "delete my data" and notices.
  */
 export default function DashboardPage({
-  useData = useAnalysis,
+  useData = useLiveAnalysis,
   user,
   onLogout,
   loadingTitle = 'Analysing your aural DNA…',
-  loadingHint = 'Fetching your top tracks from Spotify, tagging genres and mapping your taste. ' +
-    'This can take up to a minute if the server has just woken up; changing the ' +
-    'archetype count afterwards is instant.',
+  loadingHint = 'Looking for your saved map…',
 }) {
   const [nClusters, setNClusters] = useState(5)
-  const { data, loading, error, refetch, sample } = useData(nClusters)
+  const {
+    data, loading, error, refetch, sample,
+    progress, refreshing, onRefresh, onDeleteData, deleted, notice, onDismissNotice,
+  } = useData(nClusters, user)
+  const activeStep = progress?.find(s => !s.done)
+
+  const handleDelete = () => {
+    if (window.confirm(DELETE_CONFIRMATION)) onDeleteData()
+  }
 
   const [activeCluster, setActiveCluster] = useState(null)
   const [selectedTrack, setSelectedTrack] = useState(null)
@@ -134,6 +161,30 @@ export default function DashboardPage({
         <div className="flex items-center gap-4">
           {loading && data && (
             <span className="text-[11px] text-slate-500 animate-pulse">Re-clustering…</span>
+          )}
+
+          {refreshing && (
+            <span className="text-[11px] text-slate-500 animate-pulse">
+              {activeStep?.text ?? 'Refreshing from Spotify…'}
+            </span>
+          )}
+
+          {onRefresh && data && !refreshing && (
+            <button
+              onClick={onRefresh}
+              className="hidden md:block text-xs text-slate-600 hover:text-slate-300 transition-colors"
+            >
+              Refresh from Spotify
+            </button>
+          )}
+
+          {onDeleteData && !deleted && !loading && (
+            <button
+              onClick={handleDelete}
+              className="text-xs text-slate-600 hover:text-red-300 transition-colors"
+            >
+              Delete my data
+            </button>
           )}
 
           {/* Cluster count selector */}
@@ -177,6 +228,19 @@ export default function DashboardPage({
 
       {sample && <SampleProfileBanner description={sample.description} />}
 
+      {notice && (
+        <div className="shrink-0 border-b border-border bg-card/60 px-6 py-2 flex items-start justify-between gap-4 text-xs text-slate-400">
+          <p role="status">{notice}</p>
+          <button
+            onClick={onDismissNotice}
+            className="text-slate-600 hover:text-slate-300 leading-none text-sm"
+            aria-label="Dismiss"
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       {/* ── Main content ── */}
       <div className="flex-1 flex overflow-hidden min-h-0">
 
@@ -189,9 +253,32 @@ export default function DashboardPage({
             />
             <div className="text-center">
               <p className="text-slate-300 text-sm font-medium">{loadingTitle}</p>
-              {loadingHint && (
-                <p className="text-slate-600 text-xs mt-1 max-w-sm leading-relaxed">{loadingHint}</p>
+              {progress?.length > 0 ? (
+                <ProgressSteps steps={progress} />
+              ) : (
+                loadingHint && (
+                  <p className="text-slate-600 text-xs mt-1 max-w-sm leading-relaxed">{loadingHint}</p>
+                )
               )}
+            </div>
+          </div>
+        )}
+
+        {/* Deleted ("Delete my data") */}
+        {deleted && (
+          <div className="flex-1 flex items-center justify-center p-8">
+            <div className="text-center max-w-sm">
+              <p className="text-slate-200 font-semibold">Your data has been deleted</p>
+              <p className="text-slate-500 text-sm mt-1 leading-relaxed">
+                Your saved analysis is gone from Aural DNA's server and from this browser.
+                You're still signed in with Spotify — log out to end the session.
+              </p>
+              <button
+                onClick={refetch}
+                className="mt-4 px-4 py-2 bg-card border border-border rounded-lg text-sm text-slate-300 hover:border-slate-500 transition-colors"
+              >
+                Analyse my Spotify again
+              </button>
             </div>
           </div>
         )}
@@ -248,7 +335,7 @@ export default function DashboardPage({
                 return (
                   <TrackDetailPanel
                     track={selectedTrack}
-                    clusterLabel={cluster?.label ?? `Archetype ${selectedTrack.cluster}`}
+                    clusterLabel={cluster?.label ?? (cluster?.label_pending ? 'Naming…' : `Archetype ${selectedTrack.cluster}`)}
                     color={color}
                     onClose={() => setSelectedTrack(null)}
                   />

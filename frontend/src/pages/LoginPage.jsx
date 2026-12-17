@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 
-// Friendly copy for the ?auth_error= codes the backend's OAuth callback sends
+// Friendly copy for the ?auth_error= codes the OAuth callback (api/auth/callback) sends
 const AUTH_ERRORS = {
   not_allowlisted: {
     title: "This Spotify account isn't on the guest list",
@@ -26,7 +26,7 @@ const AUTH_ERRORS = {
 }
 
 export default function LoginPage({ serverError, onRetry }) {
-  // Navigating directly to /api/auth/login triggers the backend redirect
+  // Navigating directly to /api/auth/login triggers the server's redirect
   // to Spotify, which is the simplest approach — no fetch needed.
   const handleLogin = () => {
     window.location.href = '/api/auth/login'
@@ -64,12 +64,12 @@ export default function LoginPage({ serverError, onRetry }) {
         </p>
       </div>
 
-      {/* Server unreachable (e.g. still waking up) */}
+      {/* Server unreachable */}
       {serverError && (
         <div className="relative w-full max-w-sm bg-amber-950/40 border border-amber-800/50 rounded-xl px-4 py-3 text-sm text-amber-200">
           <p className="font-medium">Couldn't reach the server</p>
           <p className="mt-1 text-xs text-amber-200/70 leading-relaxed">
-            {serverError} It may still be waking up — you can retry, or explore the sample profile.
+            {serverError} You can retry, or explore the sample profile.
           </p>
           <div className="mt-2 flex gap-4 text-xs">
             <button onClick={onRetry} className="underline underline-offset-4 hover:text-amber-100">
@@ -103,7 +103,7 @@ export default function LoginPage({ serverError, onRetry }) {
           <code className="font-mono text-xs">{authError}</code>
           {authError === 'server_error' && (
             <p className="mt-1 text-xs text-red-400/80">
-              This usually means the redirect URI isn't registered in your Spotify app settings, or the backend .env hasn't been restarted yet.
+              This usually means the redirect URI isn't registered in your Spotify app settings, or the server's environment variables aren't set.
             </p>
           )}
         </div>
@@ -149,7 +149,8 @@ export default function LoginPage({ serverError, onRetry }) {
         <p className="text-slate-600 text-xs text-center leading-relaxed">
           Read-only access to your listening history.
           <br />
-          Nothing is stored beyond your session.
+          Your track and artist names, genres and taste map are kept for 30 days
+          (delete them any time); your Spotify tokens and email never are.
           <br />
           Live analysis is limited to a few invited Spotify accounts — the demo works for everyone.
         </p>

@@ -31,14 +31,32 @@ export default function UMAPScatterPlot({
   // Memoised so hover/tooltip re-renders don't trigger a full D3 redraw
   const labelMap = useMemo(
     () => Object.fromEntries(
-      (clusters || []).map(c => [c.cluster_id, c.label || `Aural Archetype ${c.cluster_id}`])
+      (clusters || []).map(c => [
+        c.cluster_id,
+        c.label || (c.label_pending ? 'Naming…' : `Aural Archetype ${c.cluster_id}`),
+      ])
     ),
     [clusters]
   )
+  // Names arrive after the map is drawn: the D3 render reads them from this
+  // ref, and the effect below only updates the label texts (no redraw, so
+  // the zoom and pan the user has are kept).
+  const labelMapRef = useRef(labelMap)
 
   useEffect(() => {
     onClickTrackRef.current = onClickTrack
+    labelMapRef.current = labelMap
   })
+
+  useEffect(() => {
+    if (!svgRef.current) return
+    d3.select(svgRef.current)
+      .selectAll('g.centroid-labels text')
+      .text(function () {
+        const cid = +this.getAttribute('data-cluster')
+        return labelMap[cid] || `Aural Archetype ${cid}`
+      })
+  }, [labelMap])
 
   // Watch container size
   useEffect(() => {
@@ -184,8 +202,9 @@ export default function UMAPScatterPlot({
         const cx = d3.mean(xs)
         const cy = d3.mean(ys)
         const color = clusterColors[+cid % clusterColors.length]
-        const label = labelMap[+cid] || `Aural Archetype ${cid}`
+        const label = labelMapRef.current[+cid] || `Aural Archetype ${cid}`
         labelLayer.append('text')
+          .attr('data-cluster', cid)
           .attr('x', xSc(cx))
           .attr('y', ySc(cy) - 13)
           .attr('text-anchor', 'middle')
@@ -272,7 +291,7 @@ export default function UMAPScatterPlot({
     svg.call(zoom)
     // prevent double-click zoom (we use it for nothing)
     svg.on('dblclick.zoom', null)
-  }, [dimensions, points, activeCluster, clusterColors, labelMap, onHoverTrack])
+  }, [dimensions, points, activeCluster, clusterColors, onHoverTrack])
 
   return (
     <div

@@ -1,14 +1,25 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, Link } from 'react-router'
 import { useAuth } from './hooks/useAuth'
 import LoginPage from './pages/LoginPage'
-import DashboardPage from './pages/DashboardPage'
-import DemoPage from './pages/DemoPage'
+
+// The dashboard (D3 and the archetype UI) loads on demand, so the login page
+// stays light. On /dashboard and /demo it starts loading right away, in
+// parallel with the session check.
+const loadDashboard = () => import('./pages/DashboardPage')
+const loadDemo = () => import('./pages/DemoPage')
+if (/^\/(dashboard|demo)\b/.test(window.location.pathname)) {
+  loadDashboard()
+  if (window.location.pathname.startsWith('/demo')) loadDemo()
+}
+const DashboardPage = lazy(loadDashboard)
+const DemoPage = lazy(loadDemo)
 
 export default function App() {
   return (
     <Routes>
       {/* The sample profile is static: it never waits on (or calls) the backend */}
-      <Route path="/demo" element={<DemoPage />} />
+      <Route path="/demo" element={<Suspense fallback={<Splash />}><DemoPage /></Suspense>} />
       <Route path="*" element={<LiveApp />} />
     </Routes>
   )
@@ -33,7 +44,7 @@ function LiveApp() {
         path="/dashboard"
         element={
           user
-            ? <DashboardPage user={user} onLogout={logout} />
+            ? <Suspense fallback={<Splash />}><DashboardPage user={user} onLogout={logout} /></Suspense>
             : <Navigate to="/" replace />
         }
       />
@@ -50,10 +61,10 @@ function Splash({ slow }) {
       {slow && (
         <div className="max-w-xs flex flex-col items-center gap-3">
           <p className="text-slate-300 text-sm">
-            Waking up the server — this can take up to a minute.
+            Still connecting to the server…
           </p>
           <p className="text-slate-600 text-xs leading-relaxed">
-            The backend runs on a free instance that goes to sleep when nobody is using it.
+            This is taking longer than usual.
           </p>
           <Link
             to="/demo"

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS, MAX_RESENDS, SHARED_TIMEOUT_MS } from '../client.ts'
+import { analyseTracks, createEngineClient, DEFAULT_IDLE_TIMEOUT_MS, MAX_RESENDS, SHARED_TIMEOUT_MS, WARM_UP_TRACKS, warmUpEngine } from '../client.ts'
 import type { EngineRequest, EngineResponse, EngineResult, EngineTrack } from '../types.ts'
 
 /** Stand-in for a dedicated Worker: records messages, replies on demand. */
@@ -332,5 +332,16 @@ describe('analyseTracks', () => {
     w2.start()
     vi.advanceTimersByTime(1_000)
     await expect(b).rejects.toMatchObject({ name: 'TimeoutError' })
+  })
+
+  it('warms up the shared worker with a small analysis that never fails', async () => {
+    const warm = warmUpEngine()
+    const [w] = workers()
+    expect(w.posted[0]).toMatchObject({ type: 'analyse', tracks: WARM_UP_TRACKS, options: { kValues: [3] } })
+    w.fail(w.posted[0].id, 'boom')
+    await expect(warm).resolves.toBeUndefined()
+    // the real analysis then goes to the same worker
+    void analyseTracks(TRACKS)
+    expect(workers()).toHaveLength(1)
   })
 })
