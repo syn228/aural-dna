@@ -197,12 +197,13 @@ export default function DashboardPage({
             <span>Archetypes:</span>
             <select
               value={nClusters}
+              disabled={deleting}
               onChange={e => {
                 setNClusters(+e.target.value)
                 setActiveCluster(null)
                 setSelectedTrack(null)
               }}
-              className="bg-card border border-border rounded px-2 py-1 text-slate-300 text-xs focus:outline-none focus:border-slate-500"
+              className="bg-card border border-border rounded px-2 py-1 text-slate-300 text-xs focus:outline-none focus:border-slate-500 disabled:opacity-50"
             >
               {[3, 4, 5, 6, 7, 8].map(n => (
                 <option key={n} value={n}>{n}</option>

@@ -38,7 +38,10 @@ function payload(tag) {
       x: i,
       y: -i,
     })),
-    clusters_by_k: { 5: { n_clusters: 5, assignments: [0, 1, 2, 3, 4, 0] } },
+    clusters_by_k: {
+      3: { n_clusters: 3, assignments: [0, 1, 2, 0, 1, 2] },
+      5: { n_clusters: 5, assignments: [0, 1, 2, 3, 4, 0] },
+    },
     explained_variance_pca: 0.5,
     ingest: { total_fetched: 6, total_after_dedup: 6, total_after_drop: 6 },
     meta: { n_dropped: 0, projection: 'pca' },
@@ -171,6 +174,85 @@ describe('useLiveAnalysis: "Delete my data" while work is in flight', () => {
     expect(deleted).toBe(false)
     expect(result.current.data).not.toBeNull()
     expect(result.current.notice).toBe("Couldn't delete your data: The server is busy.")
+    expect(result.current).toMatchObject({ deleted: false, deleting: false, busy: false })
+  })
+
+  it('starts no name stream while the delete runs; after a failed delete the names for the count on screen are fetched again', async () => {
+    rememberAnalysis({ id: 'saved-1', user: USER.id, expires_at: FUTURE })
+    routes.set('GET /api/analyses/saved-1', async () => ({ id: 'saved-1', payload: payload('a'), labels: {}, expires_at: FUTURE }))
+    const deleting = deferred()
+    routes.set('DELETE /api/analyses', () => deleting.promise)
+    routes.set('PATCH /api/analyses/saved-1', async () => ({ ok: true }))
+
+    const { result, rerender } = render()
+    await waitFor(() => expect(streams).toHaveLength(1))
+    let deletion
+    act(() => {
+      deletion = result.current.onDeleteData()
+    })
+    await settle()
+    expect(result.current.deleting).toBe(true)
+    expect(streams[0].signal.aborted).toBe(true)
+
+    // Another archetype count while the delete is under way: no stream for it
+    rerender({ n: 3, user: USER })
+    await settle()
+    expect(streams).toHaveLength(1)
+
+    await act(async () => {
+      deleting.reject(Object.assign(new Error('The server is busy.'), { status: 503 }))
+      expect(await deletion).toBe(false)
+    })
+    await settle()
+    expect(streams).toHaveLength(2)
+    expect(streams[1].signal.aborted).toBe(false)
+    expect(streams[1].body.clusters).toHaveLength(3) // for k=3, the count on screen
+    await act(async () => {
+      for (const c of streams[1].body.clusters) {
+        streams[1].onLabel({ cluster_id: c.cluster_id, label: `Name ${c.cluster_id}`, description: 'D.', source: 'llm' })
+      }
+      streams[1].finish()
+    })
+    await settle()
+    expect(result.current.data.clusters.map(c => c.label)).toEqual(['Name 0', 'Name 1', 'Name 2'])
+    expect(requests).toContain('PATCH /api/analyses/saved-1')
+  })
+
+  it('after a failed delete, keeps the id of a first save that landed meanwhile, so names are saved onto it', async () => {
+    routes.set('GET /api/analyses/latest', async () => Promise.reject(notFound()))
+    const posting = deferred()
+    routes.set('POST /api/analyses', () => posting.promise)
+    routes.set('DELETE /api/analyses', async () => Promise.reject(Object.assign(new Error('The server is busy.'), { status: 503 })))
+    routes.set('PATCH /api/analyses/new-1', async () => ({ ok: true }))
+    computeAnalysis.mockResolvedValue({ payload: payload('a'), notice: null })
+
+    const { result } = render()
+    await waitFor(() => expect(requests).toContain('POST /api/analyses'))
+    expect(streams).toHaveLength(1)
+    let deletion
+    act(() => {
+      deletion = result.current.onDeleteData()
+    })
+    await settle()
+    await act(async () => {
+      posting.resolve({ id: 'new-1', expires_at: FUTURE })
+      expect(await deletion).toBe(false)
+    })
+    await settle()
+    expect(result.current.notice).toBe("Couldn't delete your data: The server is busy.")
+    expect(result.current.data).not.toBeNull()
+    expect(savedAnalysisFor(USER.id)?.id).toBe('new-1')
+
+    // The names stream again, and are saved onto the analysis that exists
+    expect(streams).toHaveLength(2)
+    await act(async () => {
+      for (const c of streams[1].body.clusters) {
+        streams[1].onLabel({ cluster_id: c.cluster_id, label: `Name ${c.cluster_id}`, description: 'D.', source: 'llm' })
+      }
+      streams[1].finish()
+    })
+    await settle()
+    expect(requests.filter(r => r.startsWith('PATCH'))).toEqual(['PATCH /api/analyses/new-1'])
     expect(result.current).toMatchObject({ deleted: false, deleting: false, busy: false })
   })
 

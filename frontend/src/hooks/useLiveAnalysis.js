@@ -29,7 +29,10 @@ function warmUpEngine() {
  * "Delete my data" wins over everything in flight: it cancels the running
  * load and the name streams, waits for saves already on their way (so the
  * DELETE reaches the server after them, and removes them too), and nothing
- * started before it may show, save or remember an analysis afterwards.
+ * started before it may show, save or remember an analysis afterwards; no
+ * name stream starts while it runs. If the DELETE fails, the map stays:
+ * its name streams start again, and a first save that reached the server
+ * meanwhile is remembered after all, so names can still be saved onto it.
  * Name streams are also cancelled on logout, unmount and when another
  * analysis replaces the one they were for.
  */
@@ -44,6 +47,8 @@ export function useLiveAnalysis(nClusters, user) {
   const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState(null)
   const [run, setRun] = useState({ mode: 'restore', n: 0 })
+  /** Bumped to start the name streams again (after a failed delete). */
+  const [labelsRetry, setLabelsRetry] = useState(0)
   const analysisRef = useRef(null)
   analysisRef.current = analysis
   /** Bumped by "Delete my data", logout and unmount: work started before may no longer change anything. */
@@ -54,6 +59,8 @@ export function useLiveAnalysis(nClusters, user) {
   const labelStreams = useRef(new Map())
   /** Saves (POST and PATCH) on their way to the server. */
   const pendingSaves = useRef(new Set())
+  /** The last save (POST) the server confirmed, even one made moot by "Delete my data": { key, id, expires_at } */
+  const lastSave = useRef(null)
   const deletingRef = useRef(false)
 
   const stopLabelStreams = useCallback((keep = () => false) => {
@@ -104,6 +111,7 @@ export function useLiveAnalysis(nClusters, user) {
       setSaving(true)
       try {
         const saved = await trackSave(apiJson('/api/analyses', { method: 'POST', json: payload }))
+        lastSave.current = { key, id: saved.id, expires_at: saved.expires_at }
         if (!alive()) return null
         rememberAnalysis({ id: saved.id, user: userId, expires_at: saved.expires_at })
         setAnalysis(prev => (prev?.key === key ? { ...prev, id: saved.id } : prev))
@@ -178,6 +186,7 @@ export function useLiveAnalysis(nClusters, user) {
   // Archetype names for the count on screen
   const fetchLabels = useCallback(
     async k => {
+      if (deletingRef.current) return // "Delete my data" is under way: no new names
       const current = analysisRef.current
       const data = current?.byK[k]
       if (!data) return
@@ -233,7 +242,7 @@ export function useLiveAnalysis(nClusters, user) {
     const data = analysis?.byK[k]
     if (!data || analysis.fallback[k] || hasAllLabels(data, analysis.labels[k])) return
     fetchLabels(k)
-  }, [analysis, k, fetchLabels])
+  }, [analysis, k, fetchLabels, labelsRetry])
 
   const data = useMemo(() => {
     const body = analysis?.byK[k]
@@ -257,9 +266,18 @@ export function useLiveAnalysis(nClusters, user) {
       await apiFetch('/api/analyses', { method: 'DELETE' })
     } catch (err) {
       const message = `Couldn't delete your data: ${err.message}`
-      if (analysisRef.current) {
+      const current = analysisRef.current
+      if (current) {
+        // The first save landed while we waited for it (and its result was set
+        // aside for the delete): the analysis is on the server, so keep its id
+        const saved = lastSave.current
+        if (!current.id && saved?.key === current.key) {
+          rememberAnalysis({ id: saved.id, user: userId, expires_at: saved.expires_at })
+          setAnalysis(prev => (prev?.key === saved.key ? { ...prev, id: saved.id, idPromise: Promise.resolve(saved.id) } : prev))
+        }
         setNotice(message)
         setStatus('ready')
+        setLabelsRetry(n => n + 1) // the name streams the delete stopped start again
       } else {
         // The load that was running is gone: say so rather than spin forever
         setError({ message, status: err.status })
@@ -276,7 +294,7 @@ export function useLiveAnalysis(nClusters, user) {
     setError(null)
     setStatus('deleted')
     return true
-  }, [stopLabelStreams])
+  }, [stopLabelStreams, userId])
 
   const loading = status === 'loading'
   return {
