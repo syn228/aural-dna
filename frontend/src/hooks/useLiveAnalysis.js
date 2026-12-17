@@ -25,6 +25,13 @@ function warmUpEngine() {
  *    screen, and are saved onto the analysis (PATCH) so they are fetched
  *    once per count. Changing the count re-renders from the computed
  *    clusters at once and asks for that count's names if needed.
+ *
+ * "Delete my data" wins over everything in flight: it cancels the running
+ * load and the name streams, waits for saves already on their way (so the
+ * DELETE reaches the server after them, and removes them too), and nothing
+ * started before it may show, save or remember an analysis afterwards.
+ * Name streams are also cancelled on logout, unmount and when another
+ * analysis replaces the one they were for.
  */
 export function useLiveAnalysis(nClusters, user) {
   const userId = user?.id
@@ -33,45 +40,95 @@ export function useLiveAnalysis(nClusters, user) {
   const [steps, setSteps] = useState([])
   const [error, setError] = useState(null)
   const [refreshing, setRefreshing] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [notice, setNotice] = useState(null)
   const [run, setRun] = useState({ mode: 'restore', n: 0 })
   const analysisRef = useRef(null)
-  const inflight = useRef(new Set())
   analysisRef.current = analysis
+  /** Bumped by "Delete my data", logout and unmount: work started before may no longer change anything. */
+  const epoch = useRef(0)
+  /** The running load's AbortController. */
+  const runController = useRef(null)
+  /** Name streams in flight: `${analysis key}:${k}` → { key, controller } */
+  const labelStreams = useRef(new Map())
+  /** Saves (POST and PATCH) on their way to the server. */
+  const pendingSaves = useRef(new Set())
+  const deletingRef = useRef(false)
 
-  const show = useCallback((record, extra = {}) => {
-    const next = {
-      key: nextKey++,
-      id: record.id ?? null,
-      byK: byKFromPayload(record.payload),
-      labels: record.labels ?? {},
-      fallback: {},
-      idPromise: Promise.resolve(record.id ?? null),
-      ...extra,
+  const stopLabelStreams = useCallback((keep = () => false) => {
+    for (const [flight, stream] of labelStreams.current) {
+      if (keep(stream.key)) continue
+      stream.controller.abort()
+      labelStreams.current.delete(flight)
     }
-    setAnalysis(next)
-    setStatus('ready')
-    return next
   }, [])
 
-  const save = useCallback(async (payload, key) => {
-    try {
-      const saved = await apiJson('/api/analyses', { method: 'POST', json: payload })
-      rememberAnalysis({ id: saved.id, user: userId, expires_at: saved.expires_at })
-      setAnalysis(prev => (prev?.key === key ? { ...prev, id: saved.id } : prev))
-      return saved.id
-    } catch (err) {
-      setNotice(`This map couldn't be saved (${err.message.replace(/\.$/, '')}), so it will be computed again on your next visit.`)
-      return null
-    }
-  }, [userId])
+  const trackSave = useCallback(promise => {
+    pendingSaves.current.add(promise)
+    const done = () => pendingSaves.current.delete(promise)
+    promise.then(done, done)
+    return promise
+  }, [])
+
+  // Logout or unmount: stop everything that would still write into this hook
+  useEffect(
+    () => () => {
+      epoch.current += 1
+      stopLabelStreams()
+    },
+    [userId, stopLabelStreams],
+  )
+
+  const show = useCallback(
+    (record, extra = {}) => {
+      const next = {
+        key: nextKey++,
+        id: record.id ?? null,
+        byK: byKFromPayload(record.payload),
+        labels: record.labels ?? {},
+        fallback: {},
+        idPromise: Promise.resolve(record.id ?? null),
+        ...extra,
+      }
+      stopLabelStreams() // names for the analysis being replaced are no longer needed
+      setAnalysis(next)
+      setStatus('ready')
+      return next
+    },
+    [stopLabelStreams],
+  )
+
+  const save = useCallback(
+    async (payload, key, alive) => {
+      setSaving(true)
+      try {
+        const saved = await trackSave(apiJson('/api/analyses', { method: 'POST', json: payload }))
+        if (!alive()) return null
+        rememberAnalysis({ id: saved.id, user: userId, expires_at: saved.expires_at })
+        setAnalysis(prev => (prev?.key === key ? { ...prev, id: saved.id } : prev))
+        return saved.id
+      } catch (err) {
+        if (alive()) {
+          setNotice(`This map couldn't be saved (${err.message.replace(/\.$/, '')}), so it will be computed again on your next visit.`)
+        }
+        return null
+      } finally {
+        if (alive()) setSaving(false)
+      }
+    },
+    [userId, trackSave],
+  )
 
   // Load: restore a saved analysis, or compute a new one
   useEffect(() => {
     if (!userId) return undefined
     const controller = new AbortController()
     const { signal } = controller
+    runController.current = controller
+    const startedIn = epoch.current
     let active = true
+    const alive = () => active && epoch.current === startedIn && !signal.aborted
     const { mode } = run
 
     ;(async () => {
@@ -81,22 +138,22 @@ export function useLiveAnalysis(nClusters, user) {
       else setStatus('loading')
       try {
         if (mode === 'restore') {
-          const record = await restore(userId, signal)
-          if (!active) return
+          const record = await restore(userId, signal, alive)
+          if (!alive()) return
           if (record) {
             show(record)
             return
           }
         }
         warmUpEngine()
-        const computed = await computeAnalysis(s => active && setSteps(s), signal)
-        if (!active) return
+        const computed = await computeAnalysis(s => alive() && setSteps(s), signal)
+        if (!alive()) return
         let resolveId
         const shown = show({ id: null, payload: computed.payload, labels: {} }, { idPromise: new Promise(r => (resolveId = r)) })
         setNotice(computed.notice)
-        resolveId(await save(computed.payload, shown.key))
+        resolveId(await save(computed.payload, shown.key, () => epoch.current === startedIn))
       } catch (err) {
-        if (!active || signal.aborted) return
+        if (!alive()) return
         if (mode === 'refresh' && analysisRef.current) {
           setNotice(`Couldn't refresh from Spotify: ${err.message}`)
         } else {
@@ -104,7 +161,7 @@ export function useLiveAnalysis(nClusters, user) {
           setStatus('error')
         }
       } finally {
-        if (active) {
+        if (active && epoch.current === startedIn) {
           setRefreshing(false)
           setSteps([])
         }
@@ -114,46 +171,62 @@ export function useLiveAnalysis(nClusters, user) {
     return () => {
       active = false
       controller.abort()
+      if (runController.current === controller) runController.current = null
     }
   }, [run, userId, show, save])
 
   // Archetype names for the count on screen
-  const fetchLabels = useCallback(async k => {
-    const current = analysisRef.current
-    const data = current?.byK[k]
-    if (!data) return
-    const flight = `${current.key}:${k}`
-    if (inflight.current.has(flight)) return
-    inflight.current.add(flight)
-    const key = current.key
-    const update = fn => setAnalysis(prev => (prev?.key === key ? fn(prev) : prev))
-    const toSave = {}
-    try {
-      await streamLabels(labelRequest(data), line => {
-        const entry = { label: line.label, description: line.description }
-        if (line.source !== 'fallback') toSave[line.cluster_id] = entry
-        update(prev => ({ ...prev, labels: { ...prev.labels, [k]: { ...prev.labels[k], [line.cluster_id]: entry } } }))
-      })
-      // A cut-short stream: generic names for the rest (not saved, so asked for again next visit)
-      update(prev =>
-        hasAllLabels(data, prev.labels[k]) ? prev : { ...prev, labels: { ...prev.labels, [k]: { ...fallbackLabels(data), ...prev.labels[k] } } },
-      )
-      if (Object.keys(toSave).length) {
-        const id = await current.idPromise
-        if (id) await apiFetch(`/api/analyses/${id}`, { method: 'PATCH', json: { labels: { [k]: toSave } } }).catch(() => {})
+  const fetchLabels = useCallback(
+    async k => {
+      const current = analysisRef.current
+      const data = current?.byK[k]
+      if (!data) return
+      const flight = `${current.key}:${k}`
+      if (labelStreams.current.has(flight)) return
+      const controller = new AbortController()
+      labelStreams.current.set(flight, { key: current.key, controller })
+      const startedIn = epoch.current
+      const alive = () => epoch.current === startedIn && !controller.signal.aborted
+      const key = current.key
+      const update = fn => alive() && setAnalysis(prev => (prev?.key === key ? fn(prev) : prev))
+      const toSave = {}
+      try {
+        await streamLabels(
+          labelRequest(data),
+          line => {
+            const entry = { label: line.label, description: line.description }
+            if (line.source !== 'fallback') toSave[line.cluster_id] = entry
+            update(prev => ({ ...prev, labels: { ...prev.labels, [k]: { ...prev.labels[k], [line.cluster_id]: entry } } }))
+          },
+          controller.signal,
+        )
+        // A cut-short stream: generic names for the rest (not saved, so asked for again next visit)
+        update(prev =>
+          hasAllLabels(data, prev.labels[k]) ? prev : { ...prev, labels: { ...prev.labels, [k]: { ...fallbackLabels(data), ...prev.labels[k] } } },
+        )
+        if (Object.keys(toSave).length) {
+          const id = await current.idPromise
+          // Names that arrived in full are still worth keeping after a logout
+          // or a newer analysis, but never after "Delete my data"
+          if (id && epoch.current === startedIn) {
+            await trackSave(apiFetch(`/api/analyses/${id}`, { method: 'PATCH', json: { labels: { [k]: toSave } } })).catch(() => {})
+          }
+        }
+      } catch (err) {
+        if (!alive()) return
+        // e.g. today's AI budget is used up: show generic names, don't save them
+        setNotice(err.message)
+        update(prev => ({
+          ...prev,
+          labels: { ...prev.labels, [k]: { ...fallbackLabels(data), ...prev.labels[k] } },
+          fallback: { ...prev.fallback, [k]: true },
+        }))
+      } finally {
+        if (labelStreams.current.get(flight)?.controller === controller) labelStreams.current.delete(flight)
       }
-    } catch (err) {
-      // e.g. today's AI budget is used up: show generic names, don't save them
-      setNotice(err.message)
-      update(prev => ({
-        ...prev,
-        labels: { ...prev.labels, [k]: { ...fallbackLabels(data), ...prev.labels[k] } },
-        fallback: { ...prev.fallback, [k]: true },
-      }))
-    } finally {
-      inflight.current.delete(flight)
-    }
-  }, [])
+    },
+    [trackSave],
+  )
 
   const k = String(nClusters)
   useEffect(() => {
@@ -168,22 +241,47 @@ export function useLiveAnalysis(nClusters, user) {
   }, [analysis, k])
 
   const deleteData = useCallback(async () => {
+    if (deletingRef.current) return false
+    deletingRef.current = true
+    setDeleting(true)
+    // Nothing started before this may show, save or remember an analysis
+    epoch.current += 1
+    runController.current?.abort()
+    stopLabelStreams()
+    setRefreshing(false)
+    setSaving(false)
+    setSteps([])
     try {
+      // A save already sent must reach the server first, or it would outlive the DELETE
+      await Promise.allSettled([...pendingSaves.current])
       await apiFetch('/api/analyses', { method: 'DELETE' })
     } catch (err) {
-      setNotice(`Couldn't delete your data: ${err.message}`)
+      const message = `Couldn't delete your data: ${err.message}`
+      if (analysisRef.current) {
+        setNotice(message)
+        setStatus('ready')
+      } else {
+        // The load that was running is gone: say so rather than spin forever
+        setError({ message, status: err.status })
+        setStatus('error')
+      }
       return false
+    } finally {
+      deletingRef.current = false
+      setDeleting(false)
     }
     forgetAllAnalyses()
     setAnalysis(null)
     setNotice(null)
+    setError(null)
     setStatus('deleted')
     return true
-  }, [])
+  }, [stopLabelStreams])
 
+  const loading = status === 'loading'
   return {
     data,
-    loading: status === 'loading',
+    loading,
     error,
     refetch: () => setRun(r => ({ mode: 'compute', n: r.n + 1 })),
     progress: steps,
@@ -191,27 +289,30 @@ export function useLiveAnalysis(nClusters, user) {
     onRefresh: () => setRun(r => ({ mode: 'refresh', n: r.n + 1 })),
     onDeleteData: deleteData,
     deleted: status === 'deleted',
+    deleting,
+    /** A load, save or delete is under way: "Delete my data" waits until it is done. */
+    busy: loading || refreshing || saving || deleting,
     notice,
     onDismissNotice: () => setNotice(null),
   }
 }
 
 /** The saved analysis to show: this browser's id first, then the account's latest. */
-async function restore(userId, signal) {
+async function restore(userId, signal, alive) {
   const saved = savedAnalysisFor(userId)
   if (saved) {
     try {
       return usable(await apiJson(`/api/analyses/${saved.id}`, { signal }))
     } catch (err) {
       if (err.status === 401) throw err
-      if (err.status === 404) forgetAnalysis(saved.id)
+      if (err.status === 404 && alive()) forgetAnalysis(saved.id)
     }
   } else {
     warmUpEngine() // likely a new analysis: start the worker while we ask
   }
   try {
     const record = usable(await apiJson('/api/analyses/latest', { signal }))
-    if (record) rememberAnalysis({ id: record.id, user: userId, expires_at: record.expires_at })
+    if (record && alive()) rememberAnalysis({ id: record.id, user: userId, expires_at: record.expires_at })
     return record
   } catch (err) {
     if (err.status === 401) throw err

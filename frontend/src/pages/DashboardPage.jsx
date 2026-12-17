@@ -123,12 +123,12 @@ export default function DashboardPage({
   const [nClusters, setNClusters] = useState(5)
   const {
     data, loading, error, refetch, sample,
-    progress, refreshing, onRefresh, onDeleteData, deleted, notice, onDismissNotice,
+    progress, refreshing, onRefresh, onDeleteData, deleted, deleting, busy, notice, onDismissNotice,
   } = useData(nClusters, user)
   const activeStep = progress?.find(s => !s.done)
 
   const handleDelete = () => {
-    if (window.confirm(DELETE_CONFIRMATION)) onDeleteData()
+    if (!busy && window.confirm(DELETE_CONFIRMATION)) onDeleteData()
   }
 
   const [activeCluster, setActiveCluster] = useState(null)
@@ -181,9 +181,11 @@ export default function DashboardPage({
           {onDeleteData && !deleted && !loading && (
             <button
               onClick={handleDelete}
-              className="text-xs text-slate-600 hover:text-red-300 transition-colors"
+              disabled={busy}
+              title={busy && !deleting ? 'Available once the current update has finished' : undefined}
+              className="text-xs text-slate-600 hover:text-red-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-slate-600"
             >
-              Delete my data
+              {deleting ? 'Deleting…' : 'Delete my data'}
             </button>
           )}
 
