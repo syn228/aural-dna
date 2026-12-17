@@ -9,12 +9,12 @@ Aural DNA analyses your Spotify listening history and clusters your top tracks i
 Connect your Spotify account and Aural DNA will:
 
 1. Fetch your top tracks across three time windows (recent, 6 months, all-time)
-2. Enrich each track with genre data via OpenAI
-3. Run a **PCA → K-Means → UMAP** pipeline to find clusters of tracks with similar genre fingerprints
-4. Ask an LLM to name each cluster with a creative archetype label (*"Metallic Emotional Architects"*, *"Conscious Lyricists Collective"*, etc.)
+2. Tag each artist with genres — from a shared cache, then Last.fm, then OpenAI for the rest
+3. Run a **PCA → K-Means → UMAP** pipeline, in your browser, to find clusters of tracks with similar genre fingerprints
+4. Ask an LLM to name each cluster with a creative archetype label (*"Metallic Emotional Architects"*, *"Conscious Lyricists Collective"*, etc.), streamed in as they are written
 5. Plot everything on an interactive 2D taste map you can zoom, pan, and explore
 
-The result is a surprisingly honest mirror of how your taste actually breaks down — including outliers you didn't know were outliers.
+The result is a surprisingly honest mirror of how your taste actually breaks down — including outliers you didn't know were outliers. It is saved for 30 days, so coming back shows your map at once; "Delete my data" removes it.
 
 ## Try it
 
@@ -23,14 +23,16 @@ The result is a surprisingly honest mirror of how your taste actually breaks dow
 
 ## Tech stack
 
-**Backend** — Python / FastAPI
-- Spotify OAuth2 authorization code flow
-- OpenAI `gpt-4o-mini` for genre enrichment and archetype labelling
-- scikit-learn (PCA + K-Means), umap-learn, numpy
-
-**Frontend** — React + Vite + Tailwind CSS
+**Frontend** — React 19 + React Router 7 + Vite + Tailwind CSS
+- The taste engine (`frontend/src/engine`, TypeScript: PCA, K-Means, umap-js) runs in a Web Worker
 - D3.js for the interactive UMAP scatter plot (zoom, pan, hover tooltips)
-- Fully dark UI
+
+**API** — Vercel Functions in TypeScript (`frontend/api`, Node.js runtime)
+- Spotify OAuth2 authorization code flow; the session is an encrypted cookie (AES-256-GCM), no server-side session store
+- OpenAI `gpt-4o-mini` for genre tags and archetype names, Last.fm for genre tags
+- Supabase Postgres (`supabase/migrations`) for the artist-tag cache, saved analyses, rate limits and the daily AI budget
+
+The Python/FastAPI backend in `backend/` is the previous architecture; it stays deployed on Render until the cutover.
 
 ## Why this approach
 
@@ -39,78 +41,59 @@ Spotify deprecated audio feature access (danceability, energy, tempo, etc.) for 
 ## Running locally
 
 ### Prerequisites
-- Python 3.12+
-- Node.js 18+
+- Node.js 22.18+ (the scripts run TypeScript directly)
 - A [Spotify Developer app](https://developer.spotify.com/dashboard) with `http://127.0.0.1:5173/api/auth/callback` as a redirect URI
-- An [OpenAI API key](https://platform.openai.com/api-keys)
+- Optional: an [OpenAI API key](https://platform.openai.com/api-keys) (without one, archetypes get generic names and only Last.fm tags genres) and a [Last.fm API key](https://www.last.fm/api/account/create)
 
-### Backend
-
-```bash
-cd backend
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt   # runtime deps + pytest/ruff (Render installs requirements.txt only)
-
-cp .env.example .env
-# Fill in SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, OPENAI_API_KEY
-
-uvicorn app.main:app --reload
-```
-
-The server answers immediately; scikit-learn/umap-learn are imported and UMAP is JIT-compiled in a background thread at startup (set `WARM_ML_ON_STARTUP=false` to skip). Compiled kernels are cached in `NUMBA_CACHE_DIR` (default: `$TMPDIR/numba_cache`).
-
-### Tests and lint
-
-```bash
-cd backend
-python -m pytest        # no network: Spotify/OpenAI are mocked
-ruff check .
-```
-
-### Frontend
+### App and API
 
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local   # fill in SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SESSION_SECRET, …
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173**, connect your Spotify account, and wait ~15 seconds for the first analysis to run. After that, results are cached for 30 minutes per session, so changing the number of archetypes is instant. The sample profile is at **http://127.0.0.1:5173/demo** and needs no backend.
+Open **http://127.0.0.1:5173**. `npm run dev` serves the API functions too (`dev/vitePluginApi.ts`), so the Vercel CLI isn't needed. Without `SUPABASE_URL`/`SUPABASE_SECRET_KEY` the API keeps everything in memory until the dev server restarts. `frontend/.env.example` lists every variable and what it is for. The sample profile is at **http://127.0.0.1:5173/demo** and needs no API at all.
+
+### Tests
+
+```bash
+cd frontend
+npm test              # engine, API routes and browser modules; no network (Spotify, Last.fm, OpenAI are faked)
+npm run typecheck
+npm run e2e           # production build in headless Chromium, upstreams faked at realistic latencies
+```
+
+The migration test starts a throwaway Postgres from `PG_BIN` or `/usr/lib/postgresql/<version>/bin` and is skipped when there is none. `npm run e2e` uses `/usr/bin/google-chrome` or `CHROME_PATH`.
+
+The legacy backend's tests: `cd backend && python -m pytest`.
 
 ### Regenerating the sample profile
 
-`frontend/public/sample-data/analysis.json` (served at `/sample-data/analysis.json`, separate from the `/demo` page route) holds the exact `/api/analysis/clusters` response for every archetype count (3–8) under `by_k`. It is generated with the real pipeline:
+`frontend/public/sample-data/analysis.json` (served at `/sample-data/analysis.json`, separate from the `/demo` page route) holds the dashboard data for every archetype count (3–8) under `by_k`. It is built with the same taste engine as live analyses, from the synthetic library and hand-written archetype names in `frontend/scripts/sample-library.json` (no OpenAI calls):
 
 ```bash
-cd backend
-python scripts/build_demo.py        # synthetic library, hardcoded archetype labels, no OpenAI calls
+cd frontend
+npm run build:sample
 ```
 
-To build it from a real analysis instead, save the JSON response of `/api/analysis/clusters` (e.g. from the browser's network tab while logged in) — ideally once per archetype count so every cluster keeps its AI label — and run:
-
-```bash
-python scripts/build_demo.py --from-dump k5.json k3.json k4.json k6.json k7.json k8.json \
-    --description "a real listening history, shared with permission."
-```
-
-Tracks come from the first file and the pipeline is re-run, so the clusters and map match what the API returns. Clusters without a matching label in any dump get a generic one. The banner always reads "Sample profile — <description>", so `--description` is required with `--from-dump` — only say "shared with permission" if it was. The dumps contain track names and links, so keep them out of git.
+`/demo?engine=browser` recomputes the sample in the Web Worker instead of loading it — a quick, no-login check that the engine runs in a browser.
 
 ## Deployment
 
-- **Frontend:** Vercel, with `frontend/vercel.json` proxying `/api/*` to the Render backend and setting security headers (CSP etc.).
-- **Backend:** Render free tier (`backend/render.yaml`), 512 MB RAM. Free instances sleep after 15 minutes without traffic, and a cold start takes minutes.
-- **Keep-alive:** `.github/workflows/keepalive.yml` pings `/health` every 10 minutes (it can also be run by hand from the Actions tab). Keeping one instance awake all month uses ~730 of the 750 free instance hours Render gives a workspace, so other free services in the same workspace would run out of hours. It is best-effort:
-  - GitHub only runs scheduled workflows from the default branch, so it starts once this file is on `main`.
-  - GitHub delays scheduled runs (often by several minutes, more at busy times) and sometimes drops them, so a gap can exceed Render's 15-minute idle limit and the backend may still sometimes be asleep.
-  - In a public repository, GitHub disables scheduled workflows after 60 days without repository activity. Re-enable it from the Actions tab (or push a commit) when that happens.
-  - While Render is down or redeploying, the ping fails and GitHub sends a failure email (to whoever last changed the workflow's schedule). That is expected during Render outages; the emails can be turned off in GitHub's notification settings.
+- **Vercel** builds `frontend/` and serves `frontend/api/*` as functions (`frontend/vercel.json`: security headers incl. CSP, the SPA rewrite, 60 s for `/api/tags` and `/api/labels`, region `iad1`). Set the variables from `frontend/.env.example` for Production and Preview; `SESSION_SECRET` must be at least 32 random characters, and the Supabase secret key must never get a `VITE_` prefix.
+- **Spotify** must list the exact redirect URI of each deployment that people log in on (`https://<host>/api/auth/callback`); set `SPOTIFY_REDIRECT_URI` to it if the host differs from the one the login starts on.
+- **Supabase:** apply `supabase/migrations/*.sql` (e.g. `supabase db push`, or paste into the SQL editor). Row-level security is on with no policies and the `anon`/`authenticated` roles have no access: only the server's secret key can read or write. If `pg_cron` is enabled the migration schedules a daily purge of expired analyses; reads skip expired rows either way.
+- **Legacy backend (until the cutover):** Render free tier (`backend/render.yaml`), kept awake by `.github/workflows/keepalive.yml`, which pings `/health` every 10 minutes (best-effort: GitHub delays or drops scheduled runs and disables them after 60 days without activity in a public repository).
 
 ## Cost
 
-The OpenAI calls are minimal — roughly **$0.001–0.003 per analysis** (genre enrichment for ~100 tracks + archetype labelling for 5 clusters using `gpt-4o-mini`).
+The OpenAI calls are minimal — roughly **$0.001–0.003 per analysis** (genre tags for the artists Last.fm and the cache don't cover, ten per call, plus archetype names for the counts you look at, using `gpt-4o-mini`). `LLM_DAILY_CAP` (default 500 calls a day) bounds the total.
 
 ## Notes
 
-- Sessions are stored in memory and reset when the backend restarts. They expire after 7 days without use. A Spotify login must be finished within 10 minutes in the browser that started it (the OAuth state is kept in a short-lived cookie). Only the most recent login attempt in a browser is valid, and it must start on the same host as `SPOTIFY_REDIRECT_URI` (so not from a Vercel preview URL).
-- The first analysis for a session runs PCA + UMAP once and K-Means for every archetype count (3–8). The result is cached for 30 minutes, so the navbar dropdown never re-fetches Spotify or re-runs UMAP. Archetype names are requested from OpenAI only for the counts you actually look at, and cached per set of tracks, so one user's archetype text is never shown to another. OpenAI calls time out after 30 seconds (one retry).
-- Fresh analyses are rate-limited to 3 per minute per session; cached responses don't count.
+- **What is kept:** a saved analysis holds your top tracks' names, artists, genres, map positions and archetype names, and expires after 30 days; it is linked to your Spotify account only through a keyed hash of your user id. Spotify tokens live only in your encrypted session cookie, and your email is never requested. "Delete my data" removes the saved analysis from the server and its id from the browser. Artist genre tags are cached for everyone (90 days).
+- **Login:** a Spotify login must be finished within 10 minutes in the browser that started it, and start on the same host as the redirect URI (the OAuth state is kept in a short-lived cookie). Sessions last 30 days; access tokens are refreshed transparently.
+- **Speed:** a returning visitor's map is read back as saved (no Spotify, tagging or engine work). A new analysis fetches the three time windows in parallel, tags artists in parallel batches and runs the engine in a Web Worker that is warmed up while the requests are in flight. Changing the archetype count is instant; names are fetched once per count and saved.
+- **Limits:** per-account and per-IP rate limits on the library, tagging, labelling and saving routes, and a global daily budget of LLM calls; when one is hit the API answers 429 with `Retry-After` and the dashboard says when to try again.
