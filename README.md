@@ -9,7 +9,7 @@ Aural DNA analyses your Spotify listening history and clusters your top tracks i
 Connect your Spotify account and Aural DNA will:
 
 1. Fetch your top tracks across three time windows (recent, 6 months, all-time)
-2. Tag each artist with genres — from a shared cache, then Last.fm (paced to its rate limit, at most ~5 s a request), then OpenAI for the rest
+2. Tag each artist with genres — from a shared cache, then Last.fm (paced to its rate limit, at most ~3 s a request), then OpenAI for the rest
 3. Run a **PCA → K-Means → UMAP** pipeline, in your browser, to find clusters of tracks with similar genre fingerprints
 4. Ask an LLM to name each cluster with a creative archetype label (*"Metallic Emotional Architects"*, *"Conscious Lyricists Collective"*, etc.), streamed in as they are written
 5. Plot everything on an interactive 2D taste map you can zoom, pan, and explore

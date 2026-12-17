@@ -241,9 +241,10 @@ try {
 
   // 2. New user, cold tag cache, Last.fm on
   console.log('\nNew user (cold tag cache, Last.fm + LLM)')
-  // Last.fm gets what fits in its 5 s budget at 4 calls a second (~21 of 70
-  // artists); the rest go straight to the LLM, plus one chunk for Last.fm's misses
-  await newUserFlow(a, 'alice', 'new user, cold tag cache', 6)
+  // Last.fm gets what fits in its 3 s budget at 4 calls a second (13 of 70
+  // artists); the other 57 go straight to the LLM (6 calls), and Last.fm's 3
+  // misses in one more call as soon as the last Last.fm call has started
+  await newUserFlow(a, 'alice', 'new user, cold tag cache', 7)
   const lastfmAt = upstream.log.filter(l => l.host === 'ws.audioscrobbler.com').map(l => l.at).sort((x, y) => x - y)
   check(
     'Last.fm paced: at most 4 calls up front, then 4 a second',

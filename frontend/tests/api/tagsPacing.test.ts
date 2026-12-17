@@ -10,6 +10,7 @@ import { getConfig } from '../../api/_lib/config.ts'
 import { ownerKey } from '../../api/_lib/session.ts'
 import {
   CACHE_WRITE_GRACE_MS,
+  LASTFM_ANSWER_ALLOWANCE_MS,
   LASTFM_BREAKER_MS,
   LASTFM_BUDGET_MS,
   LASTFM_CONCURRENCY,
@@ -103,19 +104,57 @@ function serveLlm(latencyMs = 1000, hang?: (asked: string[]) => boolean) {
 }
 
 describe('Last.fm pacing', () => {
+  /** Last.fm calls that fit in a request's budget with the bucket full: burst + rate × (budget − answer allowance). */
+  const FULL_PLAN = LASTFM_RATE_PER_S + Math.floor((LASTFM_RATE_PER_S * (LASTFM_BUDGET_MS - LASTFM_ANSWER_ALLOWANCE_MS)) / 1000)
+
   it(`keeps to ${LASTFM_RATE_PER_S} calls a second and ${LASTFM_CONCURRENCY} at a time across requests, with an identifying User-Agent`, async () => {
     const log = serveLastfm(300)
     serveLlm()
     const [a, b] = await settle(Promise.all([post(names(10, 'A')), post(names(10, 'B'))]))
     expect([a.status, b.status]).toEqual([200, 200])
-    expect(log.starts).toHaveLength(20)
+    // the second request plans with what the first left: FULL_PLAN in all
+    expect(log.starts).toHaveLength(FULL_PLAN)
     expect(log.peak).toBeLessThanOrEqual(LASTFM_CONCURRENCY)
     // a full bucket at first, then the steady rate: by time t at most burst + rate * t calls
     for (const [i, at] of log.starts.entries()) expect(i + 1, `call ${i + 1} at ${at} ms`).toBeLessThanOrEqual(LASTFM_RATE_PER_S + Math.floor((LASTFM_RATE_PER_S * at) / 1000))
     expect(log.agents.every(ua => ua === LASTFM_USER_AGENT)).toBe(true)
     expect(LASTFM_USER_AGENT).toBe('AuralDNA/1.0 (+https://aural-dna.vercel.app)')
-    const body = await a.json()
-    expect(body.stats).toMatchObject({ requested: 10, lastfm: 10, llm: 0 })
+    expect((await a.json()).stats).toMatchObject({ requested: 10, lastfm: 10, llm: 0 })
+    expect((await b.json()).stats).toMatchObject({ requested: 10, lastfm: FULL_PLAN - 10, llm: 10 - (FULL_PLAN - 10), untagged: 0 })
+  })
+
+  it('lets a request that starts later plan with what earlier ones left, so every planned call fits its budget', async () => {
+    const log = serveLastfm(200)
+    const llm = serveLlm(1000)
+    const a = post(names(20, 'A'))
+    await vi.advanceTimersByTimeAsync(1000)
+    const b = post(names(20, 'B'))
+    const [ra, rb] = await settle(Promise.all([a, b]))
+    const [sa, sb] = [(await ra.json()).stats, (await rb.json()).stats]
+    // A: a full plan. B, 1 s later: the bucket's refill over its window, less A's calls still to come
+    expect(sa).toMatchObject({ lastfm: FULL_PLAN, untagged: 0 })
+    const bWindow = LASTFM_BUDGET_MS - LASTFM_ANSWER_ALLOWANCE_MS
+    const aLeft = FULL_PLAN - (LASTFM_RATE_PER_S + Math.floor((LASTFM_RATE_PER_S * 1000) / 1000))
+    expect(sb).toMatchObject({ lastfm: Math.floor((LASTFM_RATE_PER_S * bWindow) / 1000) - aLeft, untagged: 0 })
+    // every planned call was made, none given up at the end of a budget
+    expect(log.starts).toHaveLength(sa.lastfm + sb.lastfm)
+    expect(Math.max(...log.starts)).toBeLessThan(1000 + LASTFM_BUDGET_MS - LASTFM_ANSWER_ALLOWANCE_MS + 1)
+    // the LLM was only asked about what Last.fm was not planned for
+    expect(llm.flatMap(c => c.asked)).toHaveLength(40 - sa.lastfm - sb.lastfm)
+  })
+
+  it('sends Last.fm’s misses to the LLM as soon as all of the request’s Last.fm calls have started, not in a full chunk at the end', async () => {
+    const misses = new Set(['Artist 2', 'Artist 3', `Artist ${FULL_PLAN}`])
+    const log = serveLastfm(200, artist => (misses.has(artist) ? jsonResponse({ error: 6, message: 'not found' }) : undefined!))
+    const llm = serveLlm(1000)
+    const res = await settle(post(names(20)))
+    expect((await res.json()).stats).toMatchObject({ requested: 20, lastfm: FULL_PLAN - 3, llm: 20 - FULL_PLAN + 3, untagged: 0 })
+    const lastStart = Math.max(...log.starts)
+    expect(llm.map(c => ({ at: c.at, asked: c.asked }))).toEqual([
+      { at: 0, asked: names(20).slice(FULL_PLAN) }, // what Last.fm has no time for, at once
+      { at: lastStart, asked: ['Artist 2', 'Artist 3'] }, // when the last Last.fm call starts
+      { at: lastStart + 200, asked: [`Artist ${FULL_PLAN}`] }, // the last call's miss, when it is done
+    ])
   })
 
   it.each([

@@ -6,12 +6,16 @@
  *   2. Last.fm artist.getTopTags, when LASTFM_API_KEY is set, keeping
  *      genre-like tags only (no "seen live", years, nationalities…). Last.fm
  *      allows about 5 requests a second per IP, so calls are paced for the
- *      whole instance (4 a second, 4 at a time); its "rate limit exceeded"
- *      stops all calls for a minute. A request spends at most
- *      LASTFM_BUDGET_MS on it: as many artists as fit in that time go to
- *      Last.fm, the rest straight to the LLM;
+ *      whole instance (4 a second, 4 at a time, first come first served);
+ *      its "rate limit exceeded" stops all calls for a minute. A request
+ *      spends at most LASTFM_BUDGET_MS on it: as many artists as fit in that
+ *      time, after what other requests on the instance have already planned,
+ *      go to Last.fm, the rest straight to the LLM;
  *   3. the LLM (today's enrichment prompt), ten artists per call, several
- *      calls in parallel, each taken from the daily LLM budget.
+ *      calls in parallel, each taken from the daily LLM budget. Last.fm's
+ *      misses wait for a full chunk only while Last.fm calls of the request
+ *      are still waiting for their turn: once all have started, the misses
+ *      so far go at once, and the last few calls' misses when they are done.
  * Everything happens within TAGS_DEADLINE_MS (no LLM call is started, or
  * taken from the budgets, with less than LLM_MIN_TIME_MS of it left);
  * results are written back to the cache as each part completes, and those
@@ -24,7 +28,7 @@ import type OpenAI from 'openai'
 import { finishInBackground } from './background.js'
 import { deadline, settleWithin, untilAborted } from './deadline.js'
 import { deps } from './deps.js'
-import { Pacer } from './pace.js'
+import { Pacer, type Plan } from './pace.js'
 import { mapLimit } from './pool.js'
 import type { ArtistTagRow } from './repo/types.js'
 
@@ -45,7 +49,7 @@ export const LASTFM_CONCURRENCY = 4
 /** How long Last.fm is left alone after it says we are too fast (error 29 or HTTP 429). */
 export const LASTFM_BREAKER_MS = 60_000
 /** Time a request spends on Last.fm lookups. */
-export const LASTFM_BUDGET_MS = 5_000
+export const LASTFM_BUDGET_MS = 3_000
 /** Part of that budget kept for the last calls to answer (so they start in time). */
 export const LASTFM_ANSWER_ALLOWANCE_MS = 750
 export const LASTFM_TIMEOUT_MS = 4_000
@@ -222,9 +226,10 @@ export type LastfmResult =
  * Genre-like top tags for an artist, paced by lastfmPacer. Last.fm's "rate
  * limit exceeded" (error 29, or HTTP 429) opens the breaker for every request
  * of this instance for LASTFM_BREAKER_MS. Gives up when `signal` aborts.
+ * The call is one of `plan`'s (lastfmPacer.reserve), if given.
  */
-export async function lastfmTopTags(name: string, apiKey: string, signal?: AbortSignal): Promise<LastfmResult> {
-  if (!(await lastfmPacer.acquire(signal))) return { status: 'unavailable' }
+export async function lastfmTopTags(name: string, apiKey: string, signal?: AbortSignal, plan?: Plan): Promise<LastfmResult> {
+  if (!(await lastfmPacer.acquire(signal, plan))) return { status: 'unavailable' }
   const call = deadline(LASTFM_TIMEOUT_MS, signal)
   const params = new URLSearchParams({ method: 'artist.gettoptags', artist: name, autocorrect: '1', api_key: apiKey, format: 'json' })
   try {
@@ -468,27 +473,33 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
           llmCalls.push(runChunk(llmQueue.splice(0, LLM_CHUNK_SIZE)))
         }
       }
+
+      // As many artists as Last.fm can answer within its budget, at its pace
+      // and after what other requests have planned; the rest go straight to
+      // the LLM, in parallel
+      const budget = Math.min(options.lastfmBudgetMs ?? LASTFM_BUDGET_MS, Math.max(0, (options.deadlineMs ?? TAGS_DEADLINE_MS) - (Date.now() - started)))
+      const viaLastfm = options.lastfmApiKey ? missing.slice(0, lastfmPacer.capacityWithin(budget - LASTFM_ANSWER_ALLOWANCE_MS)) : []
+      const plan = lastfmPacer.reserve(viaLastfm.length)
       const toLlm = (key: string) => {
         if (!options.openai) return
         llmQueue.push(key)
         flush(false)
       }
-
-      // As many artists as Last.fm can answer within its budget, at its pace;
-      // the rest go straight to the LLM, in parallel
-      const budget = Math.min(options.lastfmBudgetMs ?? LASTFM_BUDGET_MS, Math.max(0, (options.deadlineMs ?? TAGS_DEADLINE_MS) - (Date.now() - started)))
-      const viaLastfm = options.lastfmApiKey ? missing.slice(0, lastfmPacer.capacityWithin(budget - LASTFM_ANSWER_ALLOWANCE_MS)) : []
       for (const key of missing.slice(viaLastfm.length)) toLlm(key)
       flush(true)
 
       if (viaLastfm.length) {
         const apiKey = options.lastfmApiKey!
         const phase = deadline(budget, overall.signal)
+        // Last.fm's misses go in full chunks; the partial chunk as soon as
+        // every Last.fm call of this request has started (or won't), and what
+        // the last calls in flight miss when they are done (below)
+        plan.whenDrained(() => flush(true))
         const hits: Omit<ArtistTagRow, 'updated_at'>[] = []
         try {
           await mapLimit(viaLastfm, LASTFM_CONCURRENCY, async key => {
-            const result = phase.signal.aborted ? null : await lastfmTopTags(names.get(key)!, apiKey, phase.signal)
-            if (result?.status === 'tags') {
+            const result = await lastfmTopTags(names.get(key)!, apiKey, phase.signal, plan)
+            if (result.status === 'tags') {
               found.set(key, { tags: result.tags, source: 'lastfm' })
               hits.push({ artist_key: key, tags: result.tags, source: 'lastfm' })
             } else {
@@ -496,10 +507,13 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
             }
           })
         } finally {
+          plan.release()
           phase.clear()
         }
         write(hits)
         flush(true)
+      } else {
+        plan.release()
       }
       await Promise.all(llmCalls)
     }
