@@ -51,10 +51,18 @@ describe('MemoryRepository', () => {
     now = Date.parse('2026-12-17T12:00:10Z')
     expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: true, hits: 1, retryAfter: 50 })
     expect((await repo.hitRateLimit('k', 60, 2)).allowed).toBe(true)
-    expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: false, hits: 3, retryAfter: 50 })
+    // refused hits are not counted
+    expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: false, hits: 2, retryAfter: 50 })
     expect((await repo.hitRateLimit('other', 60, 2)).allowed).toBe(true)
     now += 50_000
     expect((await repo.hitRateLimit('k', 60, 2)).hits).toBe(1)
+  })
+
+  it('counts weighted rate-limit hits all or nothing', async () => {
+    expect(await repo.hitRateLimit('w', 600, 10, 6)).toMatchObject({ allowed: true, hits: 6 })
+    expect(await repo.hitRateLimit('w', 600, 10, 5)).toMatchObject({ allowed: false, hits: 6 })
+    expect(await repo.hitRateLimit('w', 600, 10, 4)).toMatchObject({ allowed: true, hits: 10 })
+    expect(await repo.hitRateLimit('w2', 600, 10, 11)).toMatchObject({ allowed: false, hits: 0 })
   })
 
   it('takes LLM calls from a daily budget, all or nothing', async () => {
@@ -136,11 +144,11 @@ describe('SupabaseRepository (against a fake PostgREST)', () => {
       .on('POST', `${URL_}/rest/v1/rpc/rate_limit_hit`, () => jsonResponse([{ allowed: false, hit_count: 7, retry_after_s: 12 }]))
       .on('POST', `${URL_}/rest/v1/rpc/llm_consume`, () => jsonResponse([{ allowed: true, used_calls: 3 }]))
       .on('POST', `${URL_}/rest/v1/rpc/merge_analysis_labels`, () => jsonResponse(true))
-    expect(await repo.hitRateLimit('k', 60, 5)).toEqual({ allowed: false, hits: 7, retryAfter: 12 })
+    expect(await repo.hitRateLimit('k', 60, 5, 3)).toEqual({ allowed: false, hits: 7, retryAfter: 12 })
     expect(await repo.consumeLlmCalls(1, 500)).toEqual({ allowed: true, used: 3 })
     expect(await repo.mergeAnalysisLabels('id', '5', { 0: { label: 'L', description: 'D' } })).toBe(true)
     expect(upstream.calls.map(c => JSON.parse(c.body!))).toEqual([
-      { p_key: 'k', p_window_seconds: 60, p_limit: 5 },
+      { p_key: 'k', p_window_seconds: 60, p_limit: 5, p_cost: 3 },
       { p_calls: 1, p_cap: 500 },
       { p_id: 'id', p_k: '5', p_labels: { 0: { label: 'L', description: 'D' } } },
     ])

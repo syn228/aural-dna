@@ -8,10 +8,12 @@
  * someone else's token, is a 400 before any lookup.
  *
  * Genre tags per artist: shared cache → Last.fm (if LASTFM_API_KEY is set)
- * → LLM in parallel chunks; see _lib/tags.ts. Needs a session. Only the LLM
- * part is rate-limited and taken from the daily LLM budget; when either
- * stops it, the answer is partial (`partial: true`, with a `detail` to show)
- * or, if nothing at all could be tagged, 429 with Retry-After.
+ * → LLM in parallel chunks, within a deadline; see _lib/tags.ts. Needs a
+ * session. Every name not in the cache counts against the per-user and
+ * per-IP rate limits (cache hits are free); each LLM call is taken from the
+ * daily LLM budget. When a limit or the deadline stops part of the work,
+ * the answer is partial (`partial: true`, with a `detail` to show) or, if a
+ * limit left nothing at all tagged, 429 with Retry-After.
  */
 import { verifyArtistSet } from './_lib/artistSet.js'
 import { getConfig, sessionSecret } from './_lib/config.js'
@@ -22,6 +24,7 @@ import { openaiClient } from './_lib/llm.js'
 import { ownerKey, requireSession } from './_lib/session.js'
 import { MAX_ARTISTS, MAX_ARTIST_NAME_LENGTH, artistKey, isTaggableName, lookupTags } from './_lib/tags.js'
 
+const TIMED_OUT = 'Some artists took too long to tag, so their tracks are left out this time.'
 // 200 names of up to 200 characters, plus the token
 const MAX_BODY_BYTES = 160 * 1024
 
@@ -69,7 +72,7 @@ export const POST = route(async ctx => {
     lastfmApiKey: config.lastfmApiKey,
     openai: openaiClient(config),
     model: config.openaiModel,
-    allowLlmRequest: () => checkLimit('tags', ctx.request, config, owner),
+    chargeUncached: count => checkLimit('tags', ctx.request, config, owner, count),
     takeLlmCall: () => takeLlmBudget(config),
     budgetRetryAfter: () => secondsUntilUtcMidnight(deps().now()),
   })
@@ -80,5 +83,6 @@ export const POST = route(async ctx => {
     if (tagged === 0) throw tooManyRequests(detail, result.retryAfter)
     return json({ tags: result.tags, stats: result.stats, partial: true, detail })
   }
+  if (result.timedOut > 0) return json({ tags: result.tags, stats: result.stats, partial: true, detail: TIMED_OUT })
   return json({ tags: result.tags, stats: result.stats })
 })

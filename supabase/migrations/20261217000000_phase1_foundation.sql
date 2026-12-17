@@ -107,8 +107,11 @@ as $$
   select exists (select 1 from updated);
 $$;
 
--- Count one hit for p_key in the current fixed window; atomic under concurrency.
-create or replace function public.rate_limit_hit(p_key text, p_window_seconds integer, p_limit integer)
+-- Count p_cost hits for p_key in the current fixed window, all or nothing:
+-- hits that would go over p_limit are refused and not counted. Atomic under
+-- concurrency. (An earlier draft had no p_cost: drop that signature.)
+drop function if exists public.rate_limit_hit(text, integer, integer);
+create or replace function public.rate_limit_hit(p_key text, p_window_seconds integer, p_limit integer, p_cost integer default 1)
 returns table (allowed boolean, hit_count integer, retry_after_s integer)
 language plpgsql
 set search_path = ''
@@ -118,18 +121,21 @@ declare
   v_window timestamptz;
   v_hits   integer;
 begin
-  if p_window_seconds is null or p_window_seconds < 1 or p_limit is null or p_limit < 0 then
+  if p_window_seconds is null or p_window_seconds < 1 or p_limit is null or p_limit < 0 or p_cost is null or p_cost < 1 then
     raise exception 'invalid rate limit arguments';
   end if;
   v_window := to_timestamp(floor(extract(epoch from v_now) / p_window_seconds) * p_window_seconds);
 
-  insert into public.rate_limits as r (key, window_start, hits)
-  values (p_key, v_window, 1)
-  on conflict (key, window_start) do update set hits = r.hits + 1
-  returning r.hits into v_hits;
+  if p_cost <= p_limit then
+    insert into public.rate_limits as r (key, window_start, hits)
+    values (p_key, v_window, p_cost)
+    on conflict (key, window_start) do update set hits = r.hits + excluded.hits
+      where r.hits + excluded.hits <= p_limit
+    returning r.hits into v_hits;
+  end if;
 
-  allowed := v_hits <= p_limit;
-  hit_count := v_hits;
+  allowed := v_hits is not null;
+  hit_count := coalesce(v_hits, (select r.hits from public.rate_limits r where r.key = p_key and r.window_start = v_window), 0);
   retry_after_s := greatest(1, ceil(extract(epoch from (v_window + make_interval(secs => p_window_seconds) - v_now)))::integer);
   return next;
 end;
@@ -205,7 +211,7 @@ $$;
 
 revoke all on function public.get_artist_tags(text[]) from public;
 revoke all on function public.merge_analysis_labels(uuid, text, jsonb) from public;
-revoke all on function public.rate_limit_hit(text, integer, integer) from public;
+revoke all on function public.rate_limit_hit(text, integer, integer, integer) from public;
 revoke all on function public.llm_consume(integer, integer) from public;
 revoke all on function public.purge_expired() from public;
 
@@ -217,7 +223,7 @@ begin
     if exists (select 1 from pg_roles where rolname = r) then
       execute format('revoke all on function public.get_artist_tags(text[]) from %I', r);
       execute format('revoke all on function public.merge_analysis_labels(uuid, text, jsonb) from %I', r);
-      execute format('revoke all on function public.rate_limit_hit(text, integer, integer) from %I', r);
+      execute format('revoke all on function public.rate_limit_hit(text, integer, integer, integer) from %I', r);
       execute format('revoke all on function public.llm_consume(integer, integer) from %I', r);
       execute format('revoke all on function public.purge_expired() from %I', r);
     end if;
@@ -228,7 +234,7 @@ begin
     grant select, insert, update, delete on table public.artist_tags, public.analyses, public.rate_limits, public.llm_usage to service_role;
     grant execute on function public.get_artist_tags(text[]) to service_role;
     grant execute on function public.merge_analysis_labels(uuid, text, jsonb) to service_role;
-    grant execute on function public.rate_limit_hit(text, integer, integer) to service_role;
+    grant execute on function public.rate_limit_hit(text, integer, integer, integer) to service_role;
     grant execute on function public.llm_consume(integer, integer) to service_role;
     grant execute on function public.purge_expired() to service_role;
   end if;

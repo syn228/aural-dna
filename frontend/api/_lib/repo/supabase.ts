@@ -121,10 +121,10 @@ export class SupabaseRepository implements Repository {
     return data?.length ?? 0
   }
 
-  async hitRateLimit(key: string, windowSeconds: number, limit: number): Promise<RateLimitResult> {
+  async hitRateLimit(key: string, windowSeconds: number, limit: number, cost = 1): Promise<RateLimitResult> {
     const data = check(
       'rate_limit_hit',
-      await this.db.rpc('rate_limit_hit', { p_key: key, p_window_seconds: windowSeconds, p_limit: limit }),
+      await this.db.rpc('rate_limit_hit', { p_key: key, p_window_seconds: windowSeconds, p_limit: limit, p_cost: cost }),
     ) as { allowed: boolean; hit_count: number; retry_after_s: number }[] | null
     const row = data?.[0]
     if (!row) throw new RepositoryError('rate_limit_hit', { message: 'no row returned' })

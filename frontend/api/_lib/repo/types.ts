@@ -36,6 +36,7 @@ export interface NewAnalysis {
 
 export interface RateLimitResult {
   allowed: boolean
+  /** Hits counted in this window so far (including these if allowed). */
   hits: number
   /** Seconds until the window resets. */
   retryAfter: number
@@ -69,8 +70,12 @@ export interface Repository {
    */
   deleteOwnerAnalyses(ownerHmac: string, options?: { createdBefore?: string }): Promise<number>
 
-  /** Count one hit for key in the current fixed window of windowSeconds. */
-  hitRateLimit(key: string, windowSeconds: number, limit: number): Promise<RateLimitResult>
+  /**
+   * Count `cost` hits (default 1) for key in the current fixed window of
+   * windowSeconds, atomically and all or nothing: hits that would go over
+   * the limit are refused and not counted.
+   */
+  hitRateLimit(key: string, windowSeconds: number, limit: number, cost?: number): Promise<RateLimitResult>
   /** Atomically take `calls` LLM calls from today's (UTC) budget of `cap`, or none. */
   consumeLlmCalls(calls: number, cap: number): Promise<LlmBudgetResult>
 }

@@ -254,17 +254,45 @@ describe('POST /api/tags', () => {
     expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(1)
   })
 
-  it('rate-limits requests that need the LLM, per user; cache hits are free', async () => {
+  it('counts every uncached name against the per-user limit; cache hits are free', async () => {
     serveLlm()
-    for (let i = 0; i < LIMITS.tags.perOwner; i++) expect((await post([`New ${i}`])).status).toBe(200)
-    const limited = await post(['One more'])
+    const perOwner = LIMITS.tags.perOwner
+    // two full requests of new names
+    expect((await post(names(200, 'First'))).status).toBe(200)
+    expect((await post(names(200, 'Second'))).status).toBe(200)
+    // one that would go over is refused as a whole, and not counted
+    const over = perOwner - 400 + 1
+    const limited = await post(names(over, 'Third'))
     expect(limited.status).toBe(429)
     expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(40) // nothing asked for the refused names
+    // what fits still goes through
+    expect((await post(names(over - 1, 'Third'))).status).toBe(200)
     // already-tagged artists still work
-    expect((await post(['New 0', 'New 1'])).status).toBe(200)
+    expect((await post(names(200, 'First'))).status).toBe(200)
     // a mix: the cached ones come back, marked partial
-    const mixed = await (await post(['New 0', 'Not cached'])).json()
-    expect(mixed).toMatchObject({ partial: true, tags: { 'New 0': ['new 0 core', 'hip hop'], 'Not cached': [] } })
+    const mixed = await (await post(['First 1', 'Not cached'])).json()
+    expect(mixed).toMatchObject({ partial: true, tags: { 'First 1': ['first 1 core', 'hip hop'], 'Not cached': [] } })
+    expect(mixed.detail).toBe(LIMITS.tags.message)
+  })
+
+  it('does not cache a name whose normalised key is too long for the database, and still caches the rest', async () => {
+    // 12 characters that NFKC expands to 18 each: 216 > the column's 200
+    const long = '\uFDFA'.repeat(12)
+    expect(artistKey(long).length).toBeGreaterThan(200)
+    serveLlm()
+    const res = await post([long, 'Short Name'])
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.tags[long]).toEqual(['hip hop']) // (the fake's '<name> core' tag isn't in the allowlist here)
+    expect(ctx.repo.artistTags.has('short name')).toBe(true)
+    expect([...ctx.repo.artistTags.keys()]).toEqual(['short name'])
+  })
+
+  it('matches the model’s answer by own keys only (an artist called "constructor")', async () => {
+    ctx.upstream.on('POST', OPENAI_CHAT, () => chatCompletion(JSON.stringify({ Constructor: ['math rock', 'post-rock'], toString: ['x'] })))
+    const body = await (await post(['constructor', 'valueOf'])).json()
+    expect(body.tags).toEqual({ constructor: ['math rock', 'post-rock'], valueOf: [] })
   })
 
   it('drops LLM tags outside the allowlist before caching them', async () => {

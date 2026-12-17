@@ -17,7 +17,7 @@ const TABLES = ['artist_tags', 'analyses', 'rate_limits', 'llm_usage']
 const FUNCTIONS = [
   'get_artist_tags(text[])',
   'merge_analysis_labels(uuid,text,jsonb)',
-  'rate_limit_hit(text,integer,integer)',
+  'rate_limit_hit(text,integer,integer,integer)',
   'llm_consume(integer,integer)',
   'purge_expired()',
 ]
@@ -151,9 +151,21 @@ describe.skipIf(!bin)('supabase migration (real Postgres)', () => {
     const hit = (key: string) => pg.sql(`set role service_role; select allowed, hit_count, retry_after_s > 0 and retry_after_s <= 60 from public.rate_limit_hit('${key}', 60, 2);`)
     expect(hit('labels:s:one')).toBe('t|1|t')
     expect(hit('labels:s:one')).toBe('t|2|t')
-    expect(hit('labels:s:one')).toBe('f|3|t')
+    // refused hits are not counted
+    expect(hit('labels:s:one')).toBe('f|2|t')
+    expect(hit('labels:s:one')).toBe('f|2|t')
     expect(hit('labels:s:two')).toBe('t|1|t')
     expect(pg.sqlError(`select * from public.rate_limit_hit('k', 0, 1)`)).toMatch(/invalid rate limit/)
+    expect(pg.sqlError(`select * from public.rate_limit_hit('k', 60, 1, 0)`)).toMatch(/invalid rate limit/)
+  })
+
+  it('counts weighted hits all or nothing', () => {
+    const hit = (cost: number) => pg.sql(`set role service_role; select allowed, hit_count from public.rate_limit_hit('tags:o:x', 600, 10, ${cost});`)
+    expect(hit(6)).toBe('t|6')
+    expect(hit(5)).toBe('f|6') // would go over: nothing taken
+    expect(hit(4)).toBe('t|10')
+    expect(hit(1)).toBe('f|10')
+    expect(pg.sql(`set role service_role; select allowed, hit_count from public.rate_limit_hit('tags:o:y', 600, 10, 11);`)).toBe('f|0')
   })
 
   it('takes LLM calls from a daily budget, all or nothing', () => {

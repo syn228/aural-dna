@@ -26,11 +26,11 @@ export const LIMITS = {
     perIp: 30,
     message: 'Too many Spotify refreshes — please wait a minute and try again.',
   },
-  /** Tag requests that need the LLM (cache and Last.fm hits are free). */
+  /** Artist names looked up for tags (each name not in the cache counts one; cache hits are free). */
   tags: {
     windowSeconds: 10 * 60,
-    perOwner: 6,
-    perIp: 30,
+    perOwner: 500,
+    perIp: 1500,
     message: 'Too many genre-tagging requests — please wait a few minutes and try again.',
   },
   labels: {
@@ -63,21 +63,25 @@ export interface LimitDecision {
 }
 
 /**
- * Count this request against the named limit, for the session owner (if
- * any) and the client IP. Fails open (allows) if the store is unavailable:
- * these limits pace honest users; the LLM budget below is the hard stop.
+ * Count this request (as `cost` hits, default one) against the named limit,
+ * for the session owner (if any) and the client IP. A request that would
+ * go over is refused and not counted. Fails open (allows) if the store is
+ * unavailable: these limits pace honest users; the LLM budget below is the
+ * hard stop.
  */
 export async function checkLimit(
   name: LimitName,
   request: Request,
   config: Config,
   ownerHmac: string | null,
+  cost = 1,
 ): Promise<LimitDecision> {
   const limit: Limit = LIMITS[name]
+  if (cost <= 0) return { allowed: true, retryAfter: 0 }
   const repo = deps().repo()
   const ipKey = keyedHash(sessionSecret(config), PURPOSE.rateLimit, clientIp(request)).slice(0, 22)
-  const checks = [repo.hitRateLimit(`${name}:ip:${ipKey}`, limit.windowSeconds, limit.perIp)]
-  if (ownerHmac) checks.push(repo.hitRateLimit(`${name}:o:${ownerHmac.slice(0, 22)}`, limit.windowSeconds, limit.perOwner))
+  const checks = [repo.hitRateLimit(`${name}:ip:${ipKey}`, limit.windowSeconds, limit.perIp, cost)]
+  if (ownerHmac) checks.push(repo.hitRateLimit(`${name}:o:${ownerHmac.slice(0, 22)}`, limit.windowSeconds, limit.perOwner, cost))
   try {
     const results = await Promise.all(checks)
     const denied = results.filter(r => !r.allowed)

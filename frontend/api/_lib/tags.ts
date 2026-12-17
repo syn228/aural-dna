@@ -4,16 +4,24 @@
  * Lookup order, per artist:
  *   1. the shared artist_tags cache (fresh for 90 days; 7 for "unknown");
  *   2. Last.fm artist.getTopTags, when LASTFM_API_KEY is set, keeping
- *      genre-like tags only (no "seen live", years, nationalities…);
+ *      genre-like tags only (no "seen live", years, nationalities…). Last.fm
+ *      allows about 5 requests a second per IP, so calls are paced for the
+ *      whole instance (4 a second, 4 at a time); its "rate limit exceeded"
+ *      stops all calls for a minute. A request spends at most
+ *      LASTFM_BUDGET_MS on it: as many artists as fit in that time go to
+ *      Last.fm, the rest straight to the LLM;
  *   3. the LLM (today's enrichment prompt), ten artists per call, several
  *      calls in parallel, each taken from the daily LLM budget.
- * New results are written back to the cache.
+ * Everything happens within TAGS_DEADLINE_MS; results are written back to
+ * the cache as each part completes.
  *
  * Every tag, whatever its source, goes through normaliseTag so Last.fm's
  * "Hip-Hop" and the LLM's "hip hop" end up as one genre column.
  */
 import type OpenAI from 'openai'
+import { deadline, settleWithin, untilAborted } from './deadline.js'
 import { deps } from './deps.js'
+import { Pacer } from './pace.js'
 import { mapLimit } from './pool.js'
 import type { ArtistTagRow } from './repo/types.js'
 
@@ -28,9 +36,31 @@ export const LASTFM_MAX_TAGS = 5
 export const LASTFM_MIN_TAGS = 2
 /** Last.fm weights tags 0..100 relative to the artist's top tag. */
 export const LASTFM_MIN_COUNT = 10
-export const LASTFM_CONCURRENCY = 10
+/** Last.fm calls per second and in flight, for the whole instance (its terms: at most ~5/s per IP). */
+export const LASTFM_RATE_PER_S = 4
+export const LASTFM_CONCURRENCY = 4
+/** How long Last.fm is left alone after it says we are too fast (error 29 or HTTP 429). */
+export const LASTFM_BREAKER_MS = 60_000
+/** Time a request spends on Last.fm lookups. */
+export const LASTFM_BUDGET_MS = 5_000
+/** Part of that budget kept for the last calls to answer (so they start in time). */
+export const LASTFM_ANSWER_ALLOWANCE_MS = 750
 export const LASTFM_TIMEOUT_MS = 4_000
 export const LASTFM_API = 'https://ws.audioscrobbler.com/2.0/'
+export const LASTFM_USER_AGENT = 'AuralDNA/1.0 (+https://aural-dna.vercel.app)'
+const LASTFM_RATE_LIMIT_ERROR = 29
+const LASTFM_NOT_FOUND_ERROR = 6
+
+/** Shared by every request this instance serves. */
+export const lastfmPacer = new Pacer(LASTFM_RATE_PER_S, LASTFM_RATE_PER_S, LASTFM_CONCURRENCY)
+
+/**
+ * Every lookup of a request is done or abandoned this long after it starts;
+ * cache writes then get up to CACHE_WRITE_GRACE_MS. With the route's own work
+ * that stays under ~50 s (the function's maxDuration is 120 s).
+ */
+export const TAGS_DEADLINE_MS = 45_000
+export const CACHE_WRITE_GRACE_MS = 3_000
 export const LLM_CHUNK_SIZE = 10
 /**
  * LLM calls in flight per request. 8 rather than 6 so a typical library
@@ -172,23 +202,56 @@ export function filterLastfmTags(tags: LastfmTag[], artistName: string): string[
 }
 
 /** Genre-like top tags for an artist, or null if Last.fm has none (or can't be reached). */
-export async function lastfmTopTags(name: string, apiKey: string): Promise<string[] | null> {
+export type LastfmResult =
+  | { status: 'tags'; tags: string[] }
+  /** Last.fm answered, but without enough genre-like tags. */
+  | { status: 'none' }
+  /** Not asked or no usable answer: rate-limited, out of time, an error. */
+  | { status: 'unavailable' }
+
+/**
+ * Genre-like top tags for an artist, paced by lastfmPacer. Last.fm's "rate
+ * limit exceeded" (error 29, or HTTP 429) opens the breaker for every request
+ * of this instance for LASTFM_BREAKER_MS. Gives up when `signal` aborts.
+ */
+export async function lastfmTopTags(name: string, apiKey: string, signal?: AbortSignal): Promise<LastfmResult> {
+  if (!(await lastfmPacer.acquire(signal))) return { status: 'unavailable' }
+  const call = deadline(LASTFM_TIMEOUT_MS, signal)
   const params = new URLSearchParams({ method: 'artist.gettoptags', artist: name, autocorrect: '1', api_key: apiKey, format: 'json' })
   try {
-    const response = await deps().fetch(`${LASTFM_API}?${params}`, { signal: AbortSignal.timeout(LASTFM_TIMEOUT_MS) })
+    const response = await untilAborted(
+      deps().fetch(`${LASTFM_API}?${params}`, {
+        headers: { 'user-agent': LASTFM_USER_AGENT, accept: 'application/json' },
+        signal: call.signal,
+      }),
+      call.signal,
+    )
     if (!response.ok) {
       await response.body?.cancel().catch(() => {})
-      return null
+      if (response.status === 429) tripLastfmBreaker()
+      return { status: 'unavailable' }
     }
-    const data = (await response.json()) as { error?: unknown; toptags?: { tag?: unknown } }
-    if (data?.error || !data?.toptags) return null
+    const data = (await untilAborted(response.json(), call.signal)) as { error?: unknown; toptags?: { tag?: unknown } }
+    if (data?.error === LASTFM_RATE_LIMIT_ERROR) {
+      tripLastfmBreaker()
+      return { status: 'unavailable' }
+    }
+    if (data?.error || !data?.toptags) return { status: data?.error === LASTFM_NOT_FOUND_ERROR ? 'none' : 'unavailable' }
     const raw = data.toptags.tag
     const tags = Array.isArray(raw) ? raw : raw ? [raw] : [] // a single tag comes as an object
     const filtered = filterLastfmTags(tags as LastfmTag[], name)
-    return filtered.length >= LASTFM_MIN_TAGS ? filtered : null
+    return filtered.length >= LASTFM_MIN_TAGS ? { status: 'tags', tags: filtered } : { status: 'none' }
   } catch {
-    return null
+    return { status: 'unavailable' }
+  } finally {
+    call.clear()
+    lastfmPacer.release()
   }
+}
+
+function tripLastfmBreaker(): void {
+  if (!lastfmPacer.isOpen()) console.warn(`[api] Last.fm rate limit hit: not calling it for ${LASTFM_BREAKER_MS / 1000} s`)
+  lastfmPacer.trip(LASTFM_BREAKER_MS)
 }
 
 // ---------------------------------------------------------------------------
@@ -225,11 +288,12 @@ export async function llmTagChunk(
   const byKey = new Map(Object.entries(parsed).map(([k, v]) => [artistKey(k), v]))
   return new Map(
     names.map(name => {
-      const value = name in parsed ? parsed[name] : byKey.get(artistKey(name))
+      const value = Object.hasOwn(parsed, name) ? parsed[name] : byKey.get(artistKey(name))
       return [name, Array.isArray(value) ? uniqueTags(value, MAX_TAGS_PER_ARTIST) : []]
     }),
   )
 }
+
 
 // ---------------------------------------------------------------------------
 // The lookup
@@ -247,24 +311,31 @@ export interface TagLookupResult {
   /** Keyed by artist name as requested. */
   tags: Record<string, string[]>
   stats: TagStats
-  /** Artists that needed the LLM but were not sent (limit or budget). */
+  /** Artists that were not looked up (rate limit) or not sent to the LLM (budget). */
   denied: number
   denyReason: 'rate_limit' | 'budget' | null
   retryAfter: number
+  /** Artists left untagged because the request ran out of time. */
+  timedOut: number
 }
 
 export interface TagLookupOptions {
   lastfmApiKey: string | null
   openai: OpenAI | null
   model: string
-  /** Called once, before the first LLM call: the per-user rate limit. */
-  allowLlmRequest: () => Promise<{ allowed: boolean; retryAfter: number }>
+  /**
+   * Called once, before any lookup, with the number of names not in the
+   * cache: the per-user and per-IP rate limits (cache hits are free).
+   */
+  chargeUncached: (count: number) => Promise<{ allowed: boolean; retryAfter: number }>
   /** Called before each LLM call: the daily budget. */
   takeLlmCall: () => Promise<boolean>
   /** Retry-After for a spent daily budget. */
   budgetRetryAfter: () => number
-  /** Stop waiting for LLM calls after this (whole-request deadline). */
-  llmDeadlineMs?: number
+  /** Give up on every lookup still running this long after the start (TAGS_DEADLINE_MS). */
+  deadlineMs?: number
+  /** Time for Last.fm lookups (LASTFM_BUDGET_MS); artists that don't fit go straight to the LLM. */
+  lastfmBudgetMs?: number
 }
 
 function isFresh(row: ArtistTagRow, now: number): boolean {
@@ -272,8 +343,24 @@ function isFresh(row: ArtistTagRow, now: number): boolean {
   return now - Date.parse(row.updated_at) < ttl
 }
 
+/** artist_tags.artist_key holds at most this many characters (code points). */
+export const MAX_ARTIST_KEY_LENGTH = 200
+
+/** Rows whose key fits the database (NFKC can lengthen a name); the rest are not cached. */
+export function storableRows<T extends { artist_key: string }>(rows: T[]): T[] {
+  return rows.filter(r => Array.from(r.artist_key).length <= MAX_ARTIST_KEY_LENGTH)
+}
+
+/**
+ * Tags for these artists: cache, then Last.fm (paced, within its budget),
+ * then the LLM, all within the request's deadline. Results are written to the
+ * cache as each Last.fm round or LLM chunk completes, so work done before a
+ * deadline is kept.
+ */
 export async function lookupTags(artists: string[], options: TagLookupOptions): Promise<TagLookupResult> {
   const { now, repo } = { now: deps().now(), repo: deps().repo() }
+  const started = Date.now()
+  const overall = deadline(options.deadlineMs ?? TAGS_DEADLINE_MS)
   // One entry per normalised name; the response repeats it for every spelling asked
   const names = new Map<string, string>()
   for (const a of artists) if (!names.has(artistKey(a))) names.set(artistKey(a), a)
@@ -281,101 +368,126 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
 
   const found = new Map<string, { tags: string[]; source: 'cache' | 'lastfm' | 'llm' }>()
   const stale = new Map<string, string[]>()
-  try {
-    for (const row of await repo.getArtistTags(keys)) {
-      if (isFresh(row, now)) found.set(row.artist_key, { tags: row.tags, source: 'cache' })
-      else stale.set(row.artist_key, row.tags)
-    }
-  } catch (err) {
-    console.error(`[api] artist_tags read failed: ${err instanceof Error ? err.message : err}`)
-  }
-
-  const toWrite: Omit<ArtistTagRow, 'updated_at'>[] = []
-  const missing = keys.filter(k => !found.has(k))
-
-  // Last.fm and the LLM overlap: misses are batched into LLM chunks as they come
-  const llmQueue: string[] = []
-  const llmCalls: Promise<void>[] = []
-  let llmGate: Promise<boolean> | null = null
   let denied = 0
   let denyReason: TagLookupResult['denyReason'] = null
   let retryAfter = 0
-  let inFlight = 0
-  const waiting: (() => void)[] = []
-  const deadline = AbortSignal.timeout(options.llmDeadlineMs ?? 45_000)
+  let timedOut = 0
+  const writes: Promise<void>[] = []
+  const write = (rows: Omit<ArtistTagRow, 'updated_at'>[]) => {
+    const storable = storableRows(rows)
+    if (storable.length === 0) return
+    writes.push(
+      repo.upsertArtistTags(storable).catch(err => {
+        console.error(`[api] artist_tags write failed: ${err instanceof Error ? err.message : err}`)
+      }),
+    )
+  }
 
-  const runChunk = async (batch: string[]) => {
-    if (!(await (llmGate ??= options.allowLlmRequest().then(r => {
-      if (!r.allowed) {
-        denyReason = 'rate_limit'
-        retryAfter = r.retryAfter
-      }
-      return r.allowed
-    })))) {
-      denied += batch.length
-      return
-    }
-    while (inFlight >= LLM_CONCURRENCY) await new Promise<void>(r => waiting.push(r))
-    inFlight++
+  try {
     try {
-      if (!(await options.takeLlmCall())) {
-        denied += batch.length
-        denyReason ??= 'budget'
-        retryAfter = Math.max(retryAfter, options.budgetRetryAfter())
-        return
-      }
-      const names_ = batch.map(k => names.get(k)!)
-      const result = await llmTagChunk(options.openai!, options.model, names_, deadline)
-      for (const key of batch) {
-        const tags = result.get(names.get(key)!) ?? []
-        found.set(key, { tags, source: 'llm' })
-        toWrite.push({ artist_key: key, tags, source: 'llm' })
+      for (const row of await untilAborted(repo.getArtistTags(keys), overall.signal)) {
+        if (isFresh(row, now)) found.set(row.artist_key, { tags: row.tags, source: 'cache' })
+        else stale.set(row.artist_key, row.tags)
       }
     } catch (err) {
-      console.warn(`[api] LLM tagging failed for ${batch.length} artists: ${err instanceof Error ? err.message : err}`)
-    } finally {
-      inFlight--
-      waiting.shift()?.()
+      console.error(`[api] artist_tags read failed: ${err instanceof Error ? err.message : err}`)
     }
-  }
-  const flush = (all: boolean) => {
-    while (llmQueue.length >= LLM_CHUNK_SIZE || (all && llmQueue.length > 0)) {
-      llmCalls.push(runChunk(llmQueue.splice(0, LLM_CHUNK_SIZE)))
-    }
-  }
-  const needsLlm = (key: string) => {
-    if (!options.openai) return
-    llmQueue.push(key)
-    flush(false)
-  }
 
-  if (options.lastfmApiKey) {
-    const apiKey = options.lastfmApiKey
-    await mapLimit(missing, LASTFM_CONCURRENCY, async key => {
-      const tags = await lastfmTopTags(names.get(key)!, apiKey)
-      if (tags) {
-        found.set(key, { tags, source: 'lastfm' })
-        toWrite.push({ artist_key: key, tags, source: 'lastfm' })
-      } else {
-        needsLlm(key)
+    const missing = keys.filter(k => !found.has(k))
+    let charge = { allowed: true, retryAfter: 0 }
+    if (missing.length) {
+      try {
+        charge = await untilAborted(options.chargeUncached(missing.length), overall.signal)
+      } catch {
+        // out of time already: nothing below runs
       }
-    })
-  } else {
-    for (const key of missing) needsLlm(key)
+    }
+    if (!charge.allowed) {
+      denied = missing.length
+      denyReason = 'rate_limit'
+      retryAfter = charge.retryAfter
+    } else if (missing.length && !overall.signal.aborted) {
+      // LLM chunks start as soon as they are full; at most LLM_CONCURRENCY at a time
+      const llmQueue: string[] = []
+      const llmCalls: Promise<void>[] = []
+      let inFlight = 0
+      const waiting: (() => void)[] = []
+
+      const runChunk = async (batch: string[]) => {
+        while (inFlight >= LLM_CONCURRENCY) await new Promise<void>(r => waiting.push(r))
+        inFlight++
+        try {
+          if (overall.signal.aborted) {
+            timedOut += batch.length
+            return
+          }
+          if (!(await options.takeLlmCall())) {
+            denied += batch.length
+            denyReason ??= 'budget'
+            retryAfter = Math.max(retryAfter, options.budgetRetryAfter())
+            return
+          }
+          const asked = batch.map(k => names.get(k)!)
+          const result = await untilAborted(llmTagChunk(options.openai!, options.model, asked, overall.signal), overall.signal)
+          const rows = batch.map(key => ({ artist_key: key, tags: result.get(names.get(key)!) ?? [], source: 'llm' as const }))
+          for (const row of rows) found.set(row.artist_key, { tags: row.tags, source: 'llm' })
+          write(rows)
+        } catch (err) {
+          if (overall.signal.aborted) timedOut += batch.length
+          console.warn(`[api] LLM tagging ${overall.signal.aborted ? 'ran out of time' : 'failed'} for ${batch.length} artists: ${err instanceof Error ? err.message : err}`)
+        } finally {
+          inFlight--
+          waiting.shift()?.()
+        }
+      }
+      const flush = (all: boolean) => {
+        while (llmQueue.length >= LLM_CHUNK_SIZE || (all && llmQueue.length > 0)) {
+          llmCalls.push(runChunk(llmQueue.splice(0, LLM_CHUNK_SIZE)))
+        }
+      }
+      const toLlm = (key: string) => {
+        if (!options.openai) return
+        llmQueue.push(key)
+        flush(false)
+      }
+
+      // As many artists as Last.fm can answer within its budget, at its pace;
+      // the rest go straight to the LLM, in parallel
+      const budget = Math.min(options.lastfmBudgetMs ?? LASTFM_BUDGET_MS, Math.max(0, (options.deadlineMs ?? TAGS_DEADLINE_MS) - (Date.now() - started)))
+      const viaLastfm = options.lastfmApiKey ? missing.slice(0, lastfmPacer.capacityWithin(budget - LASTFM_ANSWER_ALLOWANCE_MS)) : []
+      for (const key of missing.slice(viaLastfm.length)) toLlm(key)
+      flush(true)
+
+      if (viaLastfm.length) {
+        const apiKey = options.lastfmApiKey!
+        const phase = deadline(budget, overall.signal)
+        const hits: Omit<ArtistTagRow, 'updated_at'>[] = []
+        try {
+          await mapLimit(viaLastfm, LASTFM_CONCURRENCY, async key => {
+            const result = phase.signal.aborted ? null : await lastfmTopTags(names.get(key)!, apiKey, phase.signal)
+            if (result?.status === 'tags') {
+              found.set(key, { tags: result.tags, source: 'lastfm' })
+              hits.push({ artist_key: key, tags: result.tags, source: 'lastfm' })
+            } else {
+              toLlm(key) // not on Last.fm, or Last.fm couldn't be asked in time
+            }
+          })
+        } finally {
+          phase.clear()
+        }
+        write(hits)
+        flush(true)
+      }
+      await Promise.all(llmCalls)
+    }
+  } finally {
+    overall.clear()
   }
-  flush(true)
-  await Promise.all(llmCalls)
+  // What was found is cached by now, unless the database is slow
+  await settleWithin(writes, CACHE_WRITE_GRACE_MS)
 
   // Last resort for anything still missing: tags that are past their refresh date
   for (const [key, tags] of stale) if (!found.has(key) && tags.length) found.set(key, { tags, source: 'cache' })
-
-  if (toWrite.length) {
-    try {
-      await repo.upsertArtistTags(toWrite)
-    } catch (err) {
-      console.error(`[api] artist_tags write failed: ${err instanceof Error ? err.message : err}`)
-    }
-  }
 
   const stats: TagStats = { requested: keys.length, cache: 0, lastfm: 0, llm: 0, untagged: 0 }
   const tags: Record<string, string[]> = {}
@@ -388,5 +500,5 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
     if (!hit || hit.tags.length === 0) stats.untagged++
     else stats[hit.source]++
   }
-  return { tags, stats, denied, denyReason, retryAfter }
+  return { tags, stats, denied, denyReason, retryAfter, timedOut }
 }

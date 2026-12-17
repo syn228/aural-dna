@@ -7,6 +7,7 @@ import { afterEach, beforeEach } from 'vitest'
 import { PURPOSE, seal } from '../../api/_lib/crypto.ts'
 import { setDeps } from '../../api/_lib/deps.ts'
 import { MemoryRepository } from '../../api/_lib/repo/memory.ts'
+import { lastfmPacer } from '../../api/_lib/tags.ts'
 import type { Session } from '../../api/_lib/session.ts'
 
 export const BASE = 'https://aural.test'
@@ -74,6 +75,7 @@ export function useApiTestContext(): TestContext {
     ctx.upstream = new FakeUpstream()
     ctx.repo = new MemoryRepository(() => ctx.clock.now)
     setDeps({ fetch: ctx.upstream.fetch, now: () => ctx.clock.now, repo: () => ctx.repo })
+    lastfmPacer.reset() // module state shared by requests: a fresh bucket, breaker closed
   })
   afterEach(() => {
     setDeps()

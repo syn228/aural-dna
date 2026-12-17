@@ -9,7 +9,7 @@ Aural DNA analyses your Spotify listening history and clusters your top tracks i
 Connect your Spotify account and Aural DNA will:
 
 1. Fetch your top tracks across three time windows (recent, 6 months, all-time)
-2. Tag each artist with genres — from a shared cache, then Last.fm, then OpenAI for the rest
+2. Tag each artist with genres — from a shared cache, then Last.fm (paced to its rate limit, at most ~5 s a request), then OpenAI for the rest
 3. Run a **PCA → K-Means → UMAP** pipeline, in your browser, to find clusters of tracks with similar genre fingerprints
 4. Ask an LLM to name each cluster with a creative archetype label (*"Metallic Emotional Architects"*, *"Conscious Lyricists Collective"*, etc.), streamed in as they are written
 5. Plot everything on an interactive 2D taste map you can zoom, pan, and explore
@@ -82,7 +82,7 @@ npm run build:sample
 
 ## Deployment
 
-- **Vercel** builds `frontend/` and serves `frontend/api/*` as functions (`frontend/vercel.json`: security headers incl. CSP, the SPA rewrite, 60 s for `/api/tags` and `/api/labels`, region `iad1`). Set the variables from `frontend/.env.example` for Production and Preview; `SESSION_SECRET` must be at least 32 random characters, and the Supabase secret key must never get a `VITE_` prefix.
+- **Vercel** builds `frontend/` and serves `frontend/api/*` as functions (`frontend/vercel.json`: security headers incl. CSP, the SPA rewrite, Fluid compute with up to 120 s for `/api/tags` and `/api/labels` (tagging gives up on lookups after 45 s), region `iad1`). Set the variables from `frontend/.env.example` for Production and Preview; `SESSION_SECRET` must be at least 32 random characters, and the Supabase secret key must never get a `VITE_` prefix.
 - **Spotify** must list the exact redirect URI of each deployment that people log in on (`https://<host>/api/auth/callback`); set `SPOTIFY_REDIRECT_URI` to it if the host differs from the one the login starts on.
 - **Supabase:** apply `supabase/migrations/*.sql` (e.g. `supabase db push`, or paste into the SQL editor). Row-level security is on with no policies and the `anon`/`authenticated` roles have no access: only the server's secret key can read or write. If `pg_cron` is enabled the migration schedules a daily purge of expired analyses; reads skip expired rows either way.
 - **Legacy backend (until the cutover):** Render free tier (`backend/render.yaml`), kept awake by `.github/workflows/keepalive.yml`, which pings `/health` every 10 minutes (best-effort: GitHub delays or drops scheduled runs and disables them after 60 days without activity in a public repository).

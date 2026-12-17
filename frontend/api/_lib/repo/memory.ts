@@ -47,6 +47,9 @@ export class MemoryRepository implements Repository {
   }
 
   async upsertArtistTags(rows: Omit<ArtistTagRow, 'updated_at'>[]): Promise<void> {
+    // As the table's check: one bad key fails the whole statement
+    const bad = rows.find(r => Array.from(r.artist_key).length < 1 || Array.from(r.artist_key).length > 200)
+    if (bad) throw new Error('artist_tags_artist_key_check: artist_key must be 1 to 200 characters')
     const updated_at = this.iso()
     for (const row of rows) this.artistTags.set(row.artist_key, { ...clone(row), updated_at })
   }
@@ -105,18 +108,20 @@ export class MemoryRepository implements Repository {
     return n
   }
 
-  async hitRateLimit(key: string, windowSeconds: number, limit: number): Promise<RateLimitResult> {
+  async hitRateLimit(key: string, windowSeconds: number, limit: number, cost = 1): Promise<RateLimitResult> {
     const now = this.now()
     const windowMs = windowSeconds * 1000
     const start = Math.floor(now / windowMs) * windowMs
     const id = `${key}@${start}`
-    const hits = (this.rateLimits.get(id) ?? 0) + 1
+    const before = this.rateLimits.get(id) ?? 0
+    const allowed = before + cost <= limit
+    const hits = allowed ? before + cost : before
     this.rateLimits.set(id, hits)
     // Forget past windows now and then
     if (this.rateLimits.size > 10_000) {
       for (const k of this.rateLimits.keys()) if (Number(k.slice(k.lastIndexOf('@') + 1)) < start) this.rateLimits.delete(k)
     }
-    return { allowed: hits <= limit, hits, retryAfter: Math.max(1, Math.ceil((start + windowMs - now) / 1000)) }
+    return { allowed, hits, retryAfter: Math.max(1, Math.ceil((start + windowMs - now) / 1000)) }
   }
 
   async consumeLlmCalls(calls: number, cap: number): Promise<LlmBudgetResult> {

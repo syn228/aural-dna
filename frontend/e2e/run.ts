@@ -241,7 +241,15 @@ try {
 
   // 2. New user, cold tag cache, Last.fm on
   console.log('\nNew user (cold tag cache, Last.fm + LLM)')
-  await newUserFlow(a, 'alice', 'new user, cold tag cache', 3)
+  // Last.fm gets what fits in its 5 s budget at 4 calls a second (~21 of 70
+  // artists); the rest go straight to the LLM, plus one chunk for Last.fm's misses
+  await newUserFlow(a, 'alice', 'new user, cold tag cache', 6)
+  const lastfmAt = upstream.log.filter(l => l.host === 'ws.audioscrobbler.com').map(l => l.at).sort((x, y) => x - y)
+  check(
+    'Last.fm paced: at most 4 calls up front, then 4 a second',
+    lastfmAt.length > 0 && lastfmAt.every((at, i) => i + 1 <= 4 + Math.floor(((at - lastfmAt[0] + 50) * 4) / 1000)),
+    lastfmAt.map(at => at - lastfmAt[0]),
+  )
   check('new user: library → tags → save → labels', ['GET /api/library/spotify', 'POST /api/tags', 'POST /api/analyses', 'POST /api/labels'].every(c => a.api.includes(c)), a.api)
   check('new user: names saved onto the analysis', await until(() => count(a.api, /^PATCH \/api\/analyses\/[0-9a-f-]{36}$/) === 1), a.api)
   const savedId = await a.page.evaluate(() => JSON.parse(localStorage.getItem('aural-dna:analyses') ?? '[]')[0]?.id)
