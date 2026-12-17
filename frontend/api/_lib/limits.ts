@@ -39,6 +39,13 @@ export const LIMITS = {
     perIp: 120,
     message: 'Too many archetype-naming requests — please wait a few minutes and try again.',
   },
+  /** Saving archetype names onto an analysis (PATCH /api/analyses/<id>). */
+  labelSaves: {
+    windowSeconds: 10 * 60,
+    perOwner: 60,
+    perIp: 180,
+    message: 'Too many updates to this analysis — please wait a few minutes and try again.',
+  },
   /** Saving analyses (POST /api/analyses). */
   analyses: {
     windowSeconds: 60 * 60,

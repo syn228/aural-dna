@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { MAX_PAYLOAD_JSON_BYTES } from '../../api/_lib/analysis.ts'
 import { type PgServer, findPostgres, startPostgres } from './pg.ts'
 
 const MIGRATIONS = join(import.meta.dirname, '../../../supabase/migrations')
@@ -107,6 +108,43 @@ describe.skipIf(!bin)('supabase migration (real Postgres)', () => {
     pg.sql(`update public.analyses set expires_at = now() - interval '1 second' where id = '${id}'`)
     expect(merge('4', { 0: { label: 'D', description: 'd' } })).toBe('f')
     expect(pg.sql(`select public.merge_analysis_labels(gen_random_uuid(), '4', '{}')`)).toBe('f')
+  })
+
+  it('caps the size of payloads and labels', () => {
+    // The largest payload the API accepts (MAX_PAYLOAD_JSON_BYTES of JSON) fits
+    const track = (i: number) => ({
+      track_id: `t${i}`, track_name: 'n'.repeat(300), artist_name: 'a'.repeat(300),
+      album_art_url: null, spotify_url: null, genres: Array.from({ length: 12 }, (_, g) => `genre ${g} `.padEnd(40, 'x')),
+      time_ranges: ['short_term', 'medium_term', 'long_term'], x: 1.2345678901234567 * i, y: -9.876543210987654 * i,
+    })
+    const tracks = Array.from({ length: 300 }, (_, i) => track(i))
+    const payload = {
+      version: 1, tracks, explained_variance_pca: 0.87, ingest: {}, meta: {},
+      clusters_by_k: Object.fromEntries([3, 4, 5, 6, 7, 8].map(k => [k, { n_clusters: k, assignments: tracks.map((_, i) => i % k) }])),
+    }
+    // Fill up to just under the API's limit with two-byte characters (300 characters still)
+    const extra = Math.floor((MAX_PAYLOAD_JSON_BYTES - 1024 - Buffer.byteLength(JSON.stringify(payload))) / tracks.length)
+    for (const t of tracks) t.artist_name = 'é'.repeat(extra) + 'a'.repeat(300 - extra)
+    const text = JSON.stringify(payload)
+    expect(Buffer.byteLength(text)).toBeGreaterThan(MAX_PAYLOAD_JSON_BYTES - 32 * 1024)
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(MAX_PAYLOAD_JSON_BYTES)
+    const id = pg.sql(`set role service_role; insert into public.analyses (source, payload) values ('spotify', $j$${text}$j$) returning id;`)
+    expect(id).toMatch(/^[0-9a-f-]{36}$/)
+    // 512 KiB of jsonb is refused, as is a payload that is not an object
+    expect(pg.sqlError(`insert into public.analyses (source, payload) values ('spotify', jsonb_build_object('x', repeat('x', 524288)))`)).toMatch(
+      /analyses_payload_size/,
+    )
+    expect(pg.sqlError(`insert into public.analyses (source, payload) values ('spotify', '[]')`)).toMatch(/analyses_payload_size/)
+
+    // Labels: merging past 64 KiB fails instead of growing without bound (here:
+    // every count at the API's longest name and description, 3 bytes a character)
+    const merge = (k: number) =>
+      pg.sqlError(`set role service_role; select public.merge_analysis_labels('${id}', '${k}',
+        (select jsonb_object_agg(i::text, jsonb_build_object('label', repeat('語', 80), 'description', repeat('語', 600)))
+           from generate_series(0, ${k - 1}) i));`)
+    for (const k of [3, 4, 5, 6, 7]) expect(merge(k), String(k)).toBeNull()
+    expect(merge(8)).toMatch(/analyses_labels_size/)
+    expect(Number(pg.sql(`select pg_column_size(labels) from public.analyses where id = '${id}'`))).toBeLessThan(65536)
   })
 
   it('counts rate-limit hits per key and window', () => {

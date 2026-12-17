@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { MAX_LABELS_JSON_BYTES, MAX_PAYLOAD_JSON_BYTES, validateLabels } from '../../api/_lib/analysis.ts'
 import { getConfig } from '../../api/_lib/config.ts'
 import { LIMITS } from '../../api/_lib/limits.ts'
 import { ownerKey } from '../../api/_lib/session.ts'
@@ -10,7 +11,7 @@ import { makeSession, req, sessionCookie, useApiTestContext } from './helpers.ts
 const ctx = useApiTestContext()
 const DAY = 24 * 3600 * 1000
 
-function makePayload(n = 6) {
+function makePayload(n = 6, clustersFor = (k: number) => Math.min(k, 3)) {
   const tracks = Array.from({ length: n }, (_, i) => ({
     track_id: `track${i}`,
     track_name: `Song ${i}`,
@@ -22,11 +23,11 @@ function makePayload(n = 6) {
     x: i * 1.5,
     y: -i,
   }))
-  const assign = (k: number) => tracks.map((_, i) => i % Math.min(k, 3))
+  const assign = (k: number) => tracks.map((_, i) => i % clustersFor(k))
   return {
     version: 1,
     tracks,
-    clusters_by_k: Object.fromEntries([3, 4, 5, 6, 7, 8].map(k => [String(k), { n_clusters: Math.min(k, 3), assignments: assign(k) }])),
+    clusters_by_k: Object.fromEntries([3, 4, 5, 6, 7, 8].map(k => [String(k), { n_clusters: clustersFor(k), assignments: assign(k) }])),
     explained_variance_pca: 0.873,
     ingest: { total_fetched: 9, total_after_dedup: n + 1, total_after_drop: n },
     meta: { n_dropped: 1, projection: 'umap' },
@@ -106,6 +107,20 @@ describe('POST /api/analyses', () => {
     expect((await create(req('POST', '/api/analyses', { cookie: alice(), body: '{}', headers: { 'content-type': 'text/plain' } }))).status).toBe(415)
     expect((await create(req('POST', '/api/analyses', { cookie: alice(), json: makePayload(), headers: { 'sec-fetch-site': 'cross-site' } }))).status).toBe(403)
     expect((await create(req('POST', '/api/analyses', { json: makePayload() }))).status).toBe(401)
+    expect(ctx.repo.analyses.size).toBe(0)
+  })
+
+  it('answers 413 for a payload that is too large to store, even under the body limit', async () => {
+    const payload = makePayload(300) as any
+    for (const t of payload.tracks) {
+      Object.assign(t, { track_name: 'é'.repeat(300), artist_name: 'é'.repeat(300), genres: Array.from({ length: 12 }, (_, g) => `genre ${g}`.padEnd(15, 'x')) })
+    }
+    const size = Buffer.byteLength(JSON.stringify(payload))
+    expect(size).toBeGreaterThan(MAX_PAYLOAD_JSON_BYTES)
+    expect(size).toBeLessThan(512 * 1024)
+    const { res, body } = await save(alice(), payload)
+    expect(res.status).toBe(413)
+    expect(body.detail).toMatch(/too large/)
     expect(ctx.repo.analyses.size).toBe(0)
   })
 
@@ -204,6 +219,65 @@ describe('PATCH/PUT /api/analyses/<id> (labels)', () => {
   ])('rejects %s', async (_name, labels) => {
     const { body } = await save()
     expect((await patch(body.id, labels)).status).toBe(400)
+  })
+
+  it.each(['constructor', 'toString', '__proto__', 'hasOwnProperty', 'valueOf', 'length'])(
+    'rejects the inherited name %j as an archetype count or a cluster id',
+    async name => {
+      const { body } = await save()
+      // as k: Object.prototype has these; the payload's clusters_by_k must not lend them
+      // (a computed key makes "__proto__" an own property, as JSON.parse does)
+      const asK = { [name]: { 0: { label: 'L', description: '' }, 999999: { label: 'L', description: '' } } }
+      expect(JSON.stringify(asK)).toContain(`"${name}"`)
+      expect((await patch(body.id, asK)).status).toBe(400)
+      // as a cluster id
+      expect((await patch(body.id, { 5: { [name]: { label: 'L', description: '' } } })).status).toBe(400)
+      expect(ctx.repo.analyses.get(body.id)!.labels).toEqual({})
+    },
+  )
+
+  it('checks n_clusters as a number and returns objects without a prototype', () => {
+    const payload = makePayload() as any
+    const labels = { labels: { 5: { 0: { label: 'A', description: '' } } } }
+    const out = validateLabels(labels, payload)
+    expect(Object.getPrototypeOf(out)).toBeNull()
+    expect(Object.getPrototypeOf(out['5'])).toBeNull()
+    expect(JSON.parse(JSON.stringify(out))).toEqual({ 5: { 0: { label: 'A', description: '' } } })
+    // A stored payload whose n_clusters is missing or not a number accepts nothing
+    for (const n of [undefined, '3', null, 0, 1.5, 9]) {
+      const odd = { ...payload, clusters_by_k: { ...payload.clusters_by_k, 5: { n_clusters: n, assignments: [] } } }
+      expect(() => validateLabels(labels, odd), String(n)).toThrow(/Invalid labels/)
+    }
+    // An inherited clusters_by_k entry is not a k
+    const inherited = { ...payload, clusters_by_k: Object.create({ 5: { n_clusters: 5, assignments: [] } }) }
+    expect(() => validateLabels(labels, inherited)).toThrow(/Invalid labels/)
+  })
+
+  it('caps the stored labels: bounded per k and cluster, and 413 past the byte cap', async () => {
+    const { body } = await save(alice(), makePayload(8, k => k))
+    // Every count and cluster at the longest allowed name and description, in CJK (3 bytes a character)
+    const long = (k: number) => Object.fromEntries(Array.from({ length: k }, (_, c) => [c, { label: '語'.repeat(80), description: '語'.repeat(600) }]))
+    const statuses = []
+    for (const k of [3, 4, 5, 6, 7, 8]) statuses.push((await patch(body.id, { [k]: long(k) })).status)
+    expect(statuses).toContain(413)
+    expect(statuses.slice(0, statuses.indexOf(413))).toEqual(statuses.slice(0, statuses.indexOf(413)).map(() => 200))
+    const stored = ctx.repo.analyses.get(body.id)!.labels
+    expect(Buffer.byteLength(JSON.stringify(stored))).toBeLessThanOrEqual(MAX_LABELS_JSON_BYTES)
+    // Re-sending the same names does not grow anything
+    const before = JSON.stringify(stored)
+    expect((await patch(body.id, { 3: long(3) })).status).toBe(200)
+    expect(JSON.stringify(ctx.repo.analyses.get(body.id)!.labels)).toBe(before)
+  })
+
+  it('is rate-limited per user', async () => {
+    const { body } = await save()
+    for (let i = 0; i < LIMITS.labelSaves.perOwner; i++) {
+      expect((await patch(body.id, { 5: { 0: { label: `L${i}`, description: '' } } })).status).toBe(200)
+    }
+    const limited = await patch(body.id, { 5: { 0: { label: 'One more', description: '' } } })
+    expect(limited.status).toBe(429)
+    expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect(ctx.repo.analyses.get(body.id)!.labels['5']['0'].label).toBe(`L${LIMITS.labelSaves.perOwner - 1}`)
   })
 
   it('only lets the owner change labels', async () => {

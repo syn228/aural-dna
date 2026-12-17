@@ -39,6 +39,22 @@ create table if not exists public.analyses (
   labels     jsonb not null default '{}'::jsonb check (jsonb_typeof(labels) = 'object')
 );
 
+-- Size caps (named, added separately so a re-run also adds them to a table
+-- created by an earlier version of this file). The API accepts at most
+-- 448 KiB of payload JSON (jsonb takes a few dozen KiB more) and keeps the
+-- merged labels under 48 KiB of JSON; these are the hard stops behind that.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conrelid = 'public.analyses'::regclass and conname = 'analyses_payload_size') then
+    alter table public.analyses add constraint analyses_payload_size
+      check (jsonb_typeof(payload) = 'object' and pg_column_size(payload) < 524288);
+  end if;
+  if not exists (select 1 from pg_constraint where conrelid = 'public.analyses'::regclass and conname = 'analyses_labels_size') then
+    alter table public.analyses add constraint analyses_labels_size check (pg_column_size(labels) < 65536);
+  end if;
+end;
+$$;
+
 create index if not exists analyses_owner_latest_idx
   on public.analyses (owner_hmac, created_at desc) where owner_hmac is not null;
 create index if not exists analyses_expires_at_idx on public.analyses (expires_at);

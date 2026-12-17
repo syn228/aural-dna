@@ -16,6 +16,12 @@ import type { AnalysisRecord } from './repo/types.js'
 export const K_RANGE = [3, 4, 5, 6, 7, 8]
 export const MAX_TRACKS = 300
 export const MAX_GENRES = 12
+/**
+ * Most JSON bytes a validated payload may take. jsonb stores 300 tracks in
+ * up to ~35 KiB more than their JSON, so this keeps every payload the API
+ * accepts under the database's 512 KiB cap (analyses_payload_size).
+ */
+export const MAX_PAYLOAD_JSON_BYTES = 448 * 1024
 const MAX_TEXT = 300
 const MAX_LABEL = 80
 const MAX_DESCRIPTION = 600
@@ -119,7 +125,7 @@ export function validatePayload(raw: unknown): AnalysisPayload {
   const meta = p.meta as Record<string, unknown> | null
   if (!meta || !isCount(meta.n_dropped) || (meta.projection !== 'umap' && meta.projection !== 'pca')) throw invalid('meta')
 
-  return {
+  const payload: AnalysisPayload = {
     version: 1,
     tracks,
     clusters_by_k,
@@ -131,28 +137,52 @@ export function validatePayload(raw: unknown): AnalysisPayload {
     },
     meta: { n_dropped: meta.n_dropped as number, projection: meta.projection },
   }
+  if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > MAX_PAYLOAD_JSON_BYTES) {
+    throw new HttpError(413, 'This analysis is too large to save.')
+  }
+  return payload
 }
 
-/** `{ labels: { "<k>": { "<cluster_id>": { label, description } } } }`, checked against the payload. */
+/** Most JSON bytes the stored labels of one analysis may take (the database caps them at 64 KiB). */
+export const MAX_LABELS_JSON_BYTES = 48 * 1024
+
+/**
+ * `{ labels: { "<k>": { "<cluster_id>": { label, description } } } }`, checked against the payload.
+ *
+ * Keys are looked up as own properties only: "constructor", "__proto__" and
+ * friends must not reach Object.prototype (where `n_clusters` would be
+ * undefined and every cluster id would pass). The result has no prototype.
+ */
 export function validateLabels(raw: unknown, payload: AnalysisPayload): LabelsByK {
   const labels = (raw as { labels?: unknown } | null)?.labels as Record<string, unknown> | undefined
   const bad = (what: string) => new HttpError(400, `Invalid labels: ${what}.`)
   if (!labels || typeof labels !== 'object' || Array.isArray(labels) || Object.keys(labels).length === 0) throw bad('send { labels: { k: { cluster_id: { label, description } } } }')
-  const out: LabelsByK = {}
+  const byK = payload?.clusters_by_k
+  const out: LabelsByK = Object.create(null)
   for (const [k, perCluster] of Object.entries(labels)) {
-    const clusters = payload.clusters_by_k[k]
-    if (!clusters || !perCluster || typeof perCluster !== 'object' || Array.isArray(perCluster)) throw bad(`k=${k.slice(0, 4)}`)
-    out[k] = {}
+    const known = K_RANGE.includes(Number(k)) && String(Number(k)) === k && !!byK && typeof byK === 'object' && Object.hasOwn(byK, k)
+    const n = known ? (byK[k] as { n_clusters?: unknown } | null)?.n_clusters : undefined
+    if (!known || !Number.isInteger(n) || (n as number) < 1 || (n as number) > Number(k)) throw bad(`k=${k.slice(0, 4)}`)
+    if (!perCluster || typeof perCluster !== 'object' || Array.isArray(perCluster)) throw bad(`k=${k}`)
+    const entries: Record<string, { label: string; description: string }> = Object.create(null)
     for (const [cid, entry] of Object.entries(perCluster as Record<string, unknown>)) {
       const id = Number(cid)
-      if (!Number.isInteger(id) || String(id) !== cid || id < 0 || id >= clusters.n_clusters) throw bad(`cluster ${cid.slice(0, 4)}`)
+      if (!Number.isInteger(id) || String(id) !== cid || id < 0 || id >= (n as number)) throw bad(`cluster ${cid.slice(0, 4)}`)
       const e = entry as Record<string, unknown> | null
-      if (!e || typeof e.label !== 'string' || !e.label.trim() || e.label.length > MAX_LABEL || !isText(e.description, MAX_DESCRIPTION)) {
+      if (!e || typeof e !== 'object' || typeof e.label !== 'string' || !e.label.trim() || e.label.length > MAX_LABEL || !isText(e.description, MAX_DESCRIPTION)) {
         throw bad(`entry for cluster ${cid}`)
       }
-      out[k][cid] = { label: e.label.trim(), description: (e.description as string).trim() }
+      entries[cid] = { label: e.label.trim(), description: (e.description as string).trim() }
     }
+    out[k] = entries
   }
+  return out
+}
+
+/** The stored labels after merging `update` in per k and cluster, as the database does. */
+export function mergedLabels(current: LabelsByK | null | undefined, update: LabelsByK): LabelsByK {
+  const out: LabelsByK = { ...(current ?? {}) }
+  for (const [k, perCluster] of Object.entries(update)) out[k] = { ...(out[k] ?? {}), ...perCluster }
   return out
 }
 
