@@ -1,0 +1,10 @@
+{
+  // Type-checks the API tests (tests/api) and the dev server helpers (dev/).
+  "extends": "../api/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true
+  },
+  "include": [".", "../api", "../dev", "../e2e", "../scripts"]
+}

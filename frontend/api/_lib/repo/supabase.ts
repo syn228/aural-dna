@@ -1,0 +1,142 @@
+/**
+ * Repository on Supabase Postgres (via PostgREST, @supabase/supabase-js),
+ * using the server-only secret key. The tables have RLS on and no policies,
+ * so only this key can use them; see supabase/migrations/.
+ *
+ * Expiry is filtered on every read, so retention holds even if the daily
+ * pg_cron purge is not running.
+ */
+import { type SupabaseClient, createClient } from '@supabase/supabase-js'
+import type {
+  AnalysisRecord,
+  ArtistTagRow,
+  LlmBudgetResult,
+  NewAnalysis,
+  RateLimitResult,
+  Repository,
+} from './types.js'
+
+const ANALYSIS_COLUMNS = 'id, created_at, updated_at, expires_at, source, owner_hmac, payload, labels'
+
+/** A failed database call (logged by the route wrapper as a 500). */
+export class RepositoryError extends Error {
+  constructor(operation: string, cause: { message?: string; code?: string } | null) {
+    super(`${operation} failed: ${cause?.code ?? ''} ${cause?.message ?? 'unknown error'}`.trim())
+    this.name = 'RepositoryError'
+  }
+}
+
+function check<T>(operation: string, result: { data: T; error: { message?: string; code?: string } | null }): T {
+  if (result.error) throw new RepositoryError(operation, result.error)
+  return result.data
+}
+
+export class SupabaseRepository implements Repository {
+  readonly kind = 'supabase' as const
+  private readonly db: SupabaseClient
+  private readonly now: () => number
+
+  constructor(url: string, secretKey: string, options: { fetch?: typeof fetch; now?: () => number } = {}) {
+    const customFetch = options.fetch
+    this.db = createClient(url, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: customFetch ? { fetch: (input, init) => customFetch(input, init) } : {},
+    })
+    this.now = options.now ?? Date.now
+  }
+
+  private nowIso(): string {
+    return new Date(this.now()).toISOString()
+  }
+
+  async getArtistTags(keys: string[]): Promise<ArtistTagRow[]> {
+    if (keys.length === 0) return []
+    // An RPC with a JSON body: names can contain any character, and 200 of them
+    // would make a long ?artist_key=in.(...) URL.
+    const data = check('get_artist_tags', await this.db.rpc('get_artist_tags', { p_keys: keys }))
+    return (data ?? []) as ArtistTagRow[]
+  }
+
+  async upsertArtistTags(rows: Omit<ArtistTagRow, 'updated_at'>[]): Promise<void> {
+    if (rows.length === 0) return
+    const updated_at = this.nowIso()
+    check(
+      'upsert artist_tags',
+      await this.db.from('artist_tags').upsert(rows.map(r => ({ ...r, updated_at })), { onConflict: 'artist_key' }),
+    )
+  }
+
+  async createAnalysis(input: NewAnalysis): Promise<AnalysisRecord> {
+    const data = check(
+      'insert analysis',
+      await this.db
+        .from('analyses')
+        .insert({ source: input.source, owner_hmac: input.owner_hmac, payload: input.payload })
+        .select(ANALYSIS_COLUMNS)
+        .single(),
+    )
+    return data as AnalysisRecord
+  }
+
+  async getAnalysis(id: string): Promise<AnalysisRecord | null> {
+    const data = check(
+      'select analysis',
+      await this.db.from('analyses').select(ANALYSIS_COLUMNS).eq('id', id).gt('expires_at', this.nowIso()).maybeSingle(),
+    )
+    return (data as AnalysisRecord | null) ?? null
+  }
+
+  async latestAnalysis(ownerHmac: string): Promise<AnalysisRecord | null> {
+    const data = check(
+      'select latest analysis',
+      await this.db
+        .from('analyses')
+        .select(ANALYSIS_COLUMNS)
+        .eq('owner_hmac', ownerHmac)
+        .gt('expires_at', this.nowIso())
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    )
+    return (data as AnalysisRecord | null) ?? null
+  }
+
+  async mergeAnalysisLabels(id: string, k: string, labels: AnalysisRecord['labels'][string]): Promise<boolean> {
+    const data = check(
+      'merge_analysis_labels',
+      await this.db.rpc('merge_analysis_labels', { p_id: id, p_k: k, p_labels: labels }),
+    )
+    return data === true
+  }
+
+  async deleteAnalysis(id: string): Promise<boolean> {
+    const data = check('delete analysis', await this.db.from('analyses').delete().eq('id', id).select('id'))
+    return (data?.length ?? 0) > 0
+  }
+
+  async deleteOwnerAnalyses(ownerHmac: string, exceptId?: string): Promise<number> {
+    let query = this.db.from('analyses').delete().eq('owner_hmac', ownerHmac)
+    if (exceptId) query = query.neq('id', exceptId)
+    const data = check('delete owner analyses', await query.select('id'))
+    return data?.length ?? 0
+  }
+
+  async hitRateLimit(key: string, windowSeconds: number, limit: number): Promise<RateLimitResult> {
+    const data = check(
+      'rate_limit_hit',
+      await this.db.rpc('rate_limit_hit', { p_key: key, p_window_seconds: windowSeconds, p_limit: limit }),
+    ) as { allowed: boolean; hit_count: number; retry_after_s: number }[] | null
+    const row = data?.[0]
+    if (!row) throw new RepositoryError('rate_limit_hit', { message: 'no row returned' })
+    return { allowed: row.allowed, hits: row.hit_count, retryAfter: row.retry_after_s }
+  }
+
+  async consumeLlmCalls(calls: number, cap: number): Promise<LlmBudgetResult> {
+    const data = check('llm_consume', await this.db.rpc('llm_consume', { p_calls: calls, p_cap: cap })) as
+      | { allowed: boolean; used_calls: number }[]
+      | null
+    const row = data?.[0]
+    if (!row) throw new RepositoryError('llm_consume', { message: 'no row returned' })
+    return { allowed: row.allowed, used: row.used_calls }
+  }
+}

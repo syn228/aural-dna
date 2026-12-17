@@ -1,0 +1,161 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { getRepository } from '../../api/_lib/repo/index.ts'
+import { MemoryRepository } from '../../api/_lib/repo/memory.ts'
+import { SupabaseRepository } from '../../api/_lib/repo/supabase.ts'
+import { FakeUpstream, jsonResponse } from './helpers.ts'
+
+const DAY = 24 * 3600 * 1000
+
+describe('MemoryRepository', () => {
+  let now: number
+  let repo: MemoryRepository
+  beforeEach(() => {
+    now = Date.parse('2026-12-17T12:00:00Z')
+    repo = new MemoryRepository(() => now)
+  })
+
+  it('expires analyses after 30 days, on read', async () => {
+    const a = await repo.createAnalysis({ source: 'spotify', owner_hmac: 'o'.repeat(43), payload: { x: 1 } })
+    expect(a.id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(Date.parse(a.expires_at) - Date.parse(a.created_at)).toBe(30 * DAY)
+    now += 30 * DAY - 1
+    expect(await repo.getAnalysis(a.id)).not.toBeNull()
+    now += 1
+    expect(await repo.getAnalysis(a.id)).toBeNull()
+    expect(await repo.latestAnalysis('o'.repeat(43))).toBeNull()
+    expect(await repo.mergeAnalysisLabels(a.id, '5', { 0: { label: 'L', description: 'D' } })).toBe(false)
+  })
+
+  it('finds the latest analysis per owner and merges labels per cluster', async () => {
+    const a = await repo.createAnalysis({ source: 'spotify', owner_hmac: 'alice', payload: {} })
+    now += 1000
+    const b = await repo.createAnalysis({ source: 'spotify', owner_hmac: 'alice', payload: {} })
+    await repo.createAnalysis({ source: 'spotify', owner_hmac: 'bob', payload: {} })
+    expect((await repo.latestAnalysis('alice'))?.id).toBe(b.id)
+    await repo.mergeAnalysisLabels(b.id, '5', { 0: { label: 'A', description: '' } })
+    await repo.mergeAnalysisLabels(b.id, '5', { 1: { label: 'B', description: '' } })
+    expect((await repo.getAnalysis(b.id))?.labels).toEqual({ 5: { 0: { label: 'A', description: '' }, 1: { label: 'B', description: '' } } })
+    expect(await repo.deleteOwnerAnalyses('alice', b.id)).toBe(1)
+    expect(await repo.getAnalysis(a.id)).toBeNull()
+    expect(await repo.deleteOwnerAnalyses('alice')).toBe(1)
+    expect(repo.analyses.size).toBe(1)
+  })
+
+  it('returns copies, not live objects', async () => {
+    const a = await repo.createAnalysis({ source: 'spotify', owner_hmac: null, payload: { list: [1] } })
+    ;((await repo.getAnalysis(a.id))!.payload as { list: number[] }).list.push(2)
+    expect((await repo.getAnalysis(a.id))!.payload).toEqual({ list: [1] })
+  })
+
+  it('counts rate-limit hits in fixed windows', async () => {
+    now = Date.parse('2026-12-17T12:00:10Z')
+    expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: true, hits: 1, retryAfter: 50 })
+    expect((await repo.hitRateLimit('k', 60, 2)).allowed).toBe(true)
+    expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: false, hits: 3, retryAfter: 50 })
+    expect((await repo.hitRateLimit('other', 60, 2)).allowed).toBe(true)
+    now += 50_000
+    expect((await repo.hitRateLimit('k', 60, 2)).hits).toBe(1)
+  })
+
+  it('takes LLM calls from a daily budget, all or nothing', async () => {
+    expect(await repo.consumeLlmCalls(3, 4)).toEqual({ allowed: true, used: 3 })
+    expect(await repo.consumeLlmCalls(2, 4)).toEqual({ allowed: false, used: 3 })
+    expect(await repo.consumeLlmCalls(1, 4)).toEqual({ allowed: true, used: 4 })
+    now += DAY
+    expect(await repo.consumeLlmCalls(4, 4)).toEqual({ allowed: true, used: 4 })
+  })
+})
+
+describe('SupabaseRepository (against a fake PostgREST)', () => {
+  const URL_ = 'https://project.supabase.co'
+  let upstream: FakeUpstream
+  let repo: SupabaseRepository
+  beforeEach(() => {
+    upstream = new FakeUpstream()
+    repo = new SupabaseRepository(URL_, 'sb_secret_test', { fetch: upstream.fetch, now: () => Date.parse('2026-12-17T12:00:00Z') })
+  })
+
+  it('sends the secret key in the apikey header', async () => {
+    upstream.on('POST', `${URL_}/rest/v1/rpc/get_artist_tags`, () => jsonResponse([]))
+    await repo.getArtistTags(['a'])
+    expect(upstream.calls[0].headers.get('apikey')).toBe('sb_secret_test')
+  })
+
+  it('reads artist tags with an RPC (JSON body, any characters)', async () => {
+    upstream.on('POST', `${URL_}/rest/v1/rpc/get_artist_tags`, () =>
+      jsonResponse([{ artist_key: 'a, "b"', tags: ['x'], source: 'llm', updated_at: '2026-01-01T00:00:00Z' }]),
+    )
+    expect(await repo.getArtistTags(['a, "b"', 'c'])).toEqual([
+      { artist_key: 'a, "b"', tags: ['x'], source: 'llm', updated_at: '2026-01-01T00:00:00Z' },
+    ])
+    expect(JSON.parse(upstream.calls[0].body!)).toEqual({ p_keys: ['a, "b"', 'c'] })
+    expect(await repo.getArtistTags([])).toEqual([])
+    expect(upstream.calls).toHaveLength(1)
+  })
+
+  it('upserts artist tags on artist_key with updated_at', async () => {
+    upstream.on('POST', `${URL_}/rest/v1/artist_tags`, () => new Response(null, { status: 201 }))
+    await repo.upsertArtistTags([{ artist_key: 'a', tags: ['x'], source: 'lastfm' }])
+    const call = upstream.calls[0]
+    expect(new URL(call.url).searchParams.get('on_conflict')).toBe('artist_key')
+    expect(call.headers.get('prefer')).toContain('resolution=merge-duplicates')
+    expect(JSON.parse(call.body!)).toEqual([{ artist_key: 'a', tags: ['x'], source: 'lastfm', updated_at: '2026-12-17T12:00:00.000Z' }])
+  })
+
+  it('filters expired analyses on read', async () => {
+    upstream.on('GET', `${URL_}/rest/v1/analyses`, () => jsonResponse([]))
+    expect(await repo.getAnalysis('00000000-0000-4000-8000-000000000000')).toBeNull()
+    const url = new URL(upstream.calls[0].url)
+    expect(url.searchParams.get('id')).toBe('eq.00000000-0000-4000-8000-000000000000')
+    expect(url.searchParams.get('expires_at')).toBe('gt.2026-12-17T12:00:00.000Z')
+  })
+
+  it('finds the latest analysis of an owner', async () => {
+    upstream.on('GET', `${URL_}/rest/v1/analyses`, () => jsonResponse([]))
+    await repo.latestAnalysis('owner')
+    const url = new URL(upstream.calls[0].url)
+    expect(url.searchParams.get('owner_hmac')).toBe('eq.owner')
+    expect(url.searchParams.get('expires_at')).toBe('gt.2026-12-17T12:00:00.000Z')
+    expect(url.searchParams.get('order')).toBe('created_at.desc')
+    expect(url.searchParams.get('limit')).toBe('1')
+  })
+
+  it('calls the SQL functions with the migration’s parameter names', async () => {
+    upstream
+      .on('POST', `${URL_}/rest/v1/rpc/rate_limit_hit`, () => jsonResponse([{ allowed: false, hit_count: 7, retry_after_s: 12 }]))
+      .on('POST', `${URL_}/rest/v1/rpc/llm_consume`, () => jsonResponse([{ allowed: true, used_calls: 3 }]))
+      .on('POST', `${URL_}/rest/v1/rpc/merge_analysis_labels`, () => jsonResponse(true))
+    expect(await repo.hitRateLimit('k', 60, 5)).toEqual({ allowed: false, hits: 7, retryAfter: 12 })
+    expect(await repo.consumeLlmCalls(1, 500)).toEqual({ allowed: true, used: 3 })
+    expect(await repo.mergeAnalysisLabels('id', '5', { 0: { label: 'L', description: 'D' } })).toBe(true)
+    expect(upstream.calls.map(c => JSON.parse(c.body!))).toEqual([
+      { p_key: 'k', p_window_seconds: 60, p_limit: 5 },
+      { p_calls: 1, p_cap: 500 },
+      { p_id: 'id', p_k: '5', p_labels: { 0: { label: 'L', description: 'D' } } },
+    ])
+  })
+
+  it('throws on database errors', async () => {
+    upstream.on('POST', `${URL_}/rest/v1/rpc/llm_consume`, () => jsonResponse({ code: 'PGRST202', message: 'not found' }, 404))
+    await expect(repo.consumeLlmCalls(1, 5)).rejects.toThrow(/llm_consume failed/)
+  })
+})
+
+describe('getRepository', () => {
+  const keys = ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'VERCEL'] as const
+  const saved: Partial<Record<(typeof keys)[number], string>> = {}
+  beforeEach(() => keys.forEach(k => ((saved[k] = process.env[k]), delete process.env[k])))
+  afterEach(() => keys.forEach(k => (saved[k] === undefined ? delete process.env[k] : (process.env[k] = saved[k]))))
+
+  it('uses memory without Supabase settings, Supabase with them (legacy key name too)', () => {
+    expect(getRepository().kind).toBe('memory')
+    process.env.SUPABASE_URL = 'https://p.supabase.co'
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'legacy-key'
+    expect(getRepository().kind).toBe('supabase')
+  })
+
+  it('refuses the in-memory store on Vercel', () => {
+    process.env.VERCEL = '1'
+    expect(() => getRepository()).toThrow(/SUPABASE_URL/)
+  })
+})

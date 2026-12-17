@@ -1,0 +1,20 @@
+{
+  // Vercel Functions (Node.js runtime). Relative imports use the .js extension
+  // of the compiled file (import './_lib/http.js' for _lib/http.ts): Vercel
+  // compiles each .ts file to .js and runs it as ESM ("type": "module"), and
+  // Vite/Vitest resolve the same specifiers back to the .ts sources.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": ["."]
+}
