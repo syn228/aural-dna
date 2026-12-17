@@ -1,6 +1,8 @@
 /**
- * Phase 0 preview (/demo?engine=browser): recompute the static sample
- * profile with the taste engine. Loaded lazily, together with client.ts.
+ * /demo?engine=browser: recompute the static sample profile with the taste
+ * engine in a Web Worker — a no-login check that the engine runs in this
+ * browser (the live dashboard uses the same worker). Loaded lazily, together
+ * with client.ts.
  */
 import { analyseTracks } from './client.ts'
 import type { ClusterSummary, EngineTrack, KResult } from './types.ts'
