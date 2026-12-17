@@ -5,17 +5,25 @@
  * stored on the server, so logout is deleting the cookie.
  *
  * Access tokens are refreshed transparently when they are within a minute of
- * expiry, and the cookie is re-set with the new tokens. A session is valid
- * for SESSION_MAX_AGE_S after it was last written (login or token refresh).
+ * expiry, and the cookie is re-set with the new tokens. A session lasts
+ * SESSION_MAX_AGE_S (7 days) from login, however often it is used; then the
+ * user logs in again. At most once every SESSION_VERIFY_INTERVAL_MS (24 h),
+ * a route that needs the session asks Spotify (/me) whether the account
+ * still has access: a 401 or 403 (access revoked, or no longer on the app's
+ * allowlist) ends the session; if Spotify can't be reached, the check is
+ * tried again on the next request.
  */
 import { type Config, sessionSecret, spotifyCredentials } from './config.js'
 import { PURPOSE, keyedHash, seal, unseal } from './crypto.js'
 import { deps } from './deps.js'
 import { type Ctx, HttpError, NOT_AUTHENTICATED, serializeCookie } from './http.js'
-import { UpstreamError, refreshAccessToken } from './spotify.js'
+import { UpstreamError, getProfile, refreshAccessToken } from './spotify.js'
 
 export const SESSION_COOKIE = 'session'
-export const SESSION_MAX_AGE_S = 30 * 24 * 3600
+/** Absolute session lifetime, from login. */
+export const SESSION_MAX_AGE_S = 7 * 24 * 3600
+/** How often Spotify is asked whether the account still has access. */
+export const SESSION_VERIFY_INTERVAL_MS = 24 * 3600 * 1000
 /** Refresh the access token when it expires within this many ms. */
 export const REFRESH_MARGIN_MS = 60_000
 const MAX_NAME_LENGTH = 100
@@ -31,6 +39,10 @@ export interface Session {
   exp: number
   /** When the cookie was written (ms since epoch). */
   iat: number
+  /** Login time (ms since epoch): the session ends SESSION_MAX_AGE_S after it. */
+  lt: number
+  /** When Spotify last confirmed the account (ms since epoch). */
+  vt: number
 }
 
 export const SESSION_EXPIRED = 'Your Spotify session expired — please log in again.'
@@ -47,7 +59,9 @@ function isSession(value: unknown): value is Session {
     typeof s.at === 'string' &&
     typeof s.rt === 'string' &&
     Number.isFinite(s.exp) &&
-    Number.isFinite(s.iat)
+    Number.isFinite(s.iat) &&
+    Number.isFinite(s.lt) &&
+    Number.isFinite(s.vt)
   )
 }
 
@@ -64,34 +78,106 @@ export function newSession(
     rt: tokens.refresh_token ?? '',
     exp: now + (tokens.expires_in ?? 3600) * 1000,
     iat: now,
+    lt: now,
+    // the login itself just read the profile
+    vt: now,
   }
 }
 
+/** Milliseconds the session has left. */
+function remainingMs(session: Session, now: number): number {
+  return session.lt + SESSION_MAX_AGE_S * 1000 - now
+}
+
 export function writeSession(ctx: Ctx, config: Config, session: Session): void {
-  const value = seal({ ...session, iat: deps().now() }, sessionSecret(config), PURPOSE.session)
-  ctx.setCookie(serializeCookie(SESSION_COOKIE, value, { maxAge: SESSION_MAX_AGE_S, secure: ctx.secureCookies }))
+  const now = deps().now()
+  const value = seal({ ...session, iat: now }, sessionSecret(config), PURPOSE.session)
+  // The cookie expires with the session (never later than 7 days after login)
+  const maxAge = Math.max(0, Math.floor(remainingMs(session, now) / 1000))
+  ctx.setCookie(serializeCookie(SESSION_COOKIE, value, { maxAge, secure: ctx.secureCookies }))
 }
 
 export function clearSession(ctx: Ctx): void {
   ctx.setCookie(serializeCookie(SESSION_COOKIE, '', { maxAge: 0, secure: ctx.secureCookies }))
 }
 
-/** The session in this request's cookie, or null (an invalid cookie is also cleared). */
+/**
+ * The session in this request's cookie, or null; an invalid cookie, or one
+ * past the session's 7 days, is also cleared. Cookie only: no Spotify check.
+ */
 export function readSession(ctx: Ctx, config: Config): Session | null {
   const raw = ctx.cookies.get(SESSION_COOKIE)
   if (!raw) return null
   const session = unseal(raw, sessionSecret(config), PURPOSE.session)
-  if (!isSession(session) || deps().now() - session.iat > SESSION_MAX_AGE_S * 1000) {
+  if (!isSession(session) || remainingMs(session, deps().now()) <= 0) {
     clearSession(ctx)
     return null
   }
   return session
 }
 
-export function requireSession(ctx: Ctx, config: Config): Session {
+/** The request's session, checked with Spotify if it is due (see verified); 401 without one. */
+export async function requireSession(ctx: Ctx, config: Config): Promise<Session> {
   const session = readSession(ctx, config)
   if (!session) throw new HttpError(401, NOT_AUTHENTICATED)
-  return session
+  return verified(ctx, config, session)
+}
+
+/** requireSession for routes that also serve visitors without a session: null instead of 401. */
+export async function optionalSession(ctx: Ctx, config: Config): Promise<Session | null> {
+  const session = readSession(ctx, config)
+  if (!session) return null
+  try {
+    return await verified(ctx, config, session)
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 401) return null
+    throw err
+  }
+}
+
+/**
+ * The session, re-checked with Spotify when the last check is
+ * SESSION_VERIFY_INTERVAL_MS old: /me with a fresh access token. 401 or 403
+ * (or another account) ends the session (401, cookie cleared); success
+ * stores the check time (and the current display name) in the cookie; if
+ * Spotify can't be reached the session is used as is, and checked again next
+ * time.
+ */
+async function verified(ctx: Ctx, config: Config, session: Session): Promise<Session> {
+  const now = deps().now()
+  if (now - session.vt < SESSION_VERIFY_INTERVAL_MS) return session
+  let current: Session
+  let profile
+  try {
+    current = await freshSession(ctx, config, session)
+  } catch (err) {
+    if (err instanceof HttpError && err.status === 401) throw err // the refresh token was refused: already ended
+    console.warn(`[api] Spotify session check skipped (token refresh failed; will retry): ${err instanceof Error ? err.message : err}`)
+    return session
+  }
+  try {
+    profile = await getProfile(current.at)
+  } catch (err) {
+    const status = err instanceof UpstreamError ? err.status : 0
+    if (status === 401 || status === 403) {
+      console.warn(`[api] Spotify no longer accepts this session (${status}): ending it`)
+      clearSession(ctx)
+      throw new HttpError(401, SESSION_EXPIRED)
+    }
+    console.warn(`[api] Spotify session check failed (will retry): ${err instanceof Error ? err.message : err}`)
+    return current
+  }
+  if (profile.id !== session.uid) {
+    clearSession(ctx)
+    throw new HttpError(401, SESSION_EXPIRED)
+  }
+  const checked: Session = {
+    ...current,
+    name: profile.display_name ? profile.display_name.slice(0, MAX_NAME_LENGTH) : null,
+    vt: now,
+  }
+  writeSession(ctx, config, checked)
+  return checked
 }
 
 /**
@@ -100,8 +186,13 @@ export function requireSession(ctx: Ctx, config: Config): Session {
  * Spotify rejects ends the session (401, cookie cleared).
  */
 export async function freshAccessToken(ctx: Ctx, config: Config, session: Session): Promise<string> {
+  return (await freshSession(ctx, config, session)).at
+}
+
+/** The session with an access token valid for at least REFRESH_MARGIN_MS (see freshAccessToken). */
+async function freshSession(ctx: Ctx, config: Config, session: Session): Promise<Session> {
   const now = deps().now()
-  if (now < session.exp - REFRESH_MARGIN_MS) return session.at
+  if (now < session.exp - REFRESH_MARGIN_MS) return session
   if (!session.rt) {
     clearSession(ctx)
     throw new HttpError(401, SESSION_EXPIRED)
@@ -128,7 +219,7 @@ export async function freshAccessToken(ctx: Ctx, config: Config, session: Sessio
     rt: tokens.refresh_token || session.rt,
   }
   writeSession(ctx, config, refreshed)
-  return refreshed.at
+  return refreshed
 }
 
 /** Stable, non-reversible id for the session's Spotify user (stored with their analyses). */

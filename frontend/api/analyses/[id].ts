@@ -23,7 +23,7 @@ import { type Config, getConfig } from '../_lib/config.js'
 import { deps } from '../_lib/deps.js'
 import { type Ctx, HttpError, assertSameSite, json, readJson, route } from '../_lib/http.js'
 import { enforceLimit } from '../_lib/limits.js'
-import { ownerKey, readSession } from '../_lib/session.js'
+import { optionalSession, ownerKey } from '../_lib/session.js'
 
 const MAX_LABELS_BYTES = 64 * 1024
 const NOT_FOUND = 'This analysis does not exist or has expired.'
@@ -31,7 +31,7 @@ const NOT_FOUND = 'This analysis does not exist or has expired.'
 async function findAccessible(ctx: Ctx, config: Config) {
   const id = analysisIdFrom(ctx.url)
   if (!id) throw new HttpError(404, NOT_FOUND)
-  const session = readSession(ctx, config)
+  const session = await optionalSession(ctx, config)
   const owner = session ? ownerKey(config, session) : null
   const record = await deps().repo().getAnalysis(id)
   if (!record || !mayAccess(record, owner)) throw new HttpError(404, NOT_FOUND)

@@ -51,7 +51,7 @@ function parseArtists(body: unknown): string[] {
 export const POST = route(async ctx => {
   assertSameSite(ctx.request)
   const config = getConfig()
-  const session = requireSession(ctx, config)
+  const session = await requireSession(ctx, config)
   const owner = ownerKey(config, session)
   const body = await readJson(ctx.request, MAX_BODY_BYTES)
   const artists = parseArtists(body)

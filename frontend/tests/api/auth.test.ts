@@ -87,7 +87,8 @@ describe('GET /api/auth/callback', () => {
     const session = unseal<Session>(cookies.session.value, SECRET, PURPOSE.session)!
     expect(session).toMatchObject({ uid: 'spotify-user', name: 'Ada', at: 'at-1', rt: 'rt-1', exp: ctx.clock.now + 3600_000 })
     // Only what the app needs: no email or other profile fields
-    expect(Object.keys(session).sort()).toEqual(['at', 'exp', 'iat', 'name', 'rt', 'uid', 'v'])
+    expect(Object.keys(session).sort()).toEqual(['at', 'exp', 'iat', 'lt', 'name', 'rt', 'uid', 'v', 'vt'])
+    expect(session).toMatchObject({ lt: ctx.clock.now, vt: ctx.clock.now })
     expect(cookies.session.value).not.toContain('at-1')
   })
 
@@ -166,8 +167,9 @@ describe('GET /api/auth/me', () => {
     const flipped = good.slice(0, 20) + (good[20] === 'A' ? 'B' : 'A') + good.slice(21)
     const foreign = seal({ v: 1, uid: 'x' }, 'another-secret-that-is-long-enough-1234567', PURPOSE.session)
     const otherPurpose = seal({ v: 1 }, SECRET, PURPOSE.owner)
-    const old = sessionCookie(ctx, { iat: ctx.clock.now - SESSION_MAX_AGE_S * 1000 - 1 }).slice('session='.length)
-    for (const value of [flipped, foreign, otherPurpose, old, 'garbage', 'v1.']) {
+    const old = sessionCookie(ctx, { lt: ctx.clock.now - SESSION_MAX_AGE_S * 1000 }).slice('session='.length)
+    const noLoginTime = seal({ v: 1, uid: 'x', name: null, at: 'a', rt: 'r', exp: 1, iat: 1, vt: 1 }, SECRET, PURPOSE.session)
+    for (const value of [flipped, foreign, otherPurpose, old, noLoginTime, 'garbage', 'v1.']) {
       const res = await me(req('GET', '/api/auth/me', { cookie: `session=${value}` }))
       expect(res.status, value).toBe(401)
       expect(setCookies(res).session.attrs).toContain('Max-Age=0')

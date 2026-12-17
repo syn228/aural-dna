@@ -67,7 +67,7 @@ function parseClusters(body: unknown): LabelCluster[] {
 export const POST = route(async ctx => {
   assertSameSite(ctx.request)
   const config = getConfig()
-  const session = requireSession(ctx, config)
+  const session = await requireSession(ctx, config)
   const clusters = parseClusters(await readJson(ctx.request, MAX_BODY_BYTES))
   const owner = ownerKey(config, session)
   await enforceLimit('labels', ctx.request, config, owner)

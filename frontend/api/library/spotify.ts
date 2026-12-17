@@ -22,7 +22,7 @@ import { artistKey, isTaggableName } from '../_lib/tags.js'
 
 export const GET = route(async ctx => {
   const config = getConfig()
-  const session = requireSession(ctx, config)
+  const session = await requireSession(ctx, config)
   const owner = ownerKey(config, session)
   await enforceLimit('library', ctx.request, config, owner)
   const accessToken = await freshAccessToken(ctx, config, session)

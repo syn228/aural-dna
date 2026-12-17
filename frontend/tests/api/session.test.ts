@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PURPOSE, deriveKey, keyedHash, seal, unseal } from '../../api/_lib/crypto.ts'
 import { getConfig } from '../../api/_lib/config.ts'
-import { ownerKey, type Session } from '../../api/_lib/session.ts'
+import { SESSION_MAX_AGE_S, ownerKey, type Session } from '../../api/_lib/session.ts'
 import { GET as library } from '../../api/library/spotify.ts'
 import { GET as me } from '../../api/auth/me.ts'
 import { SECRET, jsonResponse, makeSession, req, sessionCookie, setCookies, useApiTestContext } from './helpers.ts'
@@ -110,5 +110,116 @@ describe('token refresh', () => {
   it('needs a refresh token', async () => {
     const res = await library(req('GET', '/api/library/spotify', { cookie: sessionCookie(ctx, { exp: ctx.clock.now - 1, rt: '' }) }))
     expect(res.status).toBe(401)
+  })
+})
+
+describe('session lifetime and the daily Spotify check', () => {
+  const ME_URL = 'https://api.spotify.com/v1/me'
+  const DAY = 24 * 3600 * 1000
+  const meReq = (cookie: string) => me(req('GET', '/api/auth/me', { cookie }))
+  const sessionOf = (res: Response) => unseal<Session>(setCookies(res).session.value, SECRET, PURPOSE.session)!
+
+  it(`lasts ${SESSION_MAX_AGE_S / 86400} days from login, however recently it was used`, async () => {
+    const cookie = sessionCookie(ctx, { lt: ctx.clock.now - SESSION_MAX_AGE_S * 1000 + 1000, iat: ctx.clock.now })
+    expect((await meReq(cookie)).status).toBe(200)
+    ctx.clock.now += 1000
+    const res = await meReq(cookie)
+    expect(res.status).toBe(401)
+    expect(setCookies(res).session.attrs).toContain('Max-Age=0')
+  })
+
+  it('sets the cookie to expire with the session, not later', async () => {
+    ctx.upstream
+      .on('POST', TOKEN_URL, () => jsonResponse({ access_token: 'access-2', expires_in: 3600 }))
+      .on('GET', TOP, () => jsonResponse({ items: [] }))
+    const res = await library(req('GET', '/api/library/spotify', { cookie: sessionCookie(ctx, { lt: ctx.clock.now - 6 * DAY, exp: ctx.clock.now - 1 }) }))
+    expect(setCookies(res).session.attrs).toContain('Max-Age=86400')
+    expect(sessionOf(res)).toMatchObject({ at: 'access-2', lt: ctx.clock.now - 6 * DAY })
+  })
+
+  it('asks Spotify (/me) at most once a day, and stores when it did', async () => {
+    ctx.upstream.on('GET', ME_URL, () => jsonResponse({ id: 'user-1', display_name: 'New Name' }))
+    const res = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 }))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ id: 'user-1', display_name: 'New Name' })
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(1)
+    expect(ctx.upstream.callsTo(ME_URL)[0].headers.get('authorization')).toBe('Bearer access-1')
+    const checked = sessionOf(res)
+    expect(checked).toMatchObject({ vt: ctx.clock.now, name: 'New Name', uid: 'user-1' })
+
+    // with the re-set cookie, no more checks for a day
+    ctx.upstream.on('POST', TOKEN_URL, () => jsonResponse({ access_token: 'access-2', expires_in: 3600 }))
+    const next = `session=${setCookies(res).session.value}`
+    ctx.clock.now += DAY - 1000
+    expect((await meReq(next)).status).toBe(200)
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(1)
+    ctx.clock.now += 1000
+    await meReq(next)
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(2)
+  })
+
+  it.each([
+    [401, 'access revoked'],
+    [403, 'no longer on the allowlist'],
+  ])('ends the session when Spotify answers %i (%s), on any session route', async status => {
+    ctx.upstream.on('GET', ME_URL, () => jsonResponse({ error: { status } }, status))
+    const stale = { vt: ctx.clock.now - DAY - 1 }
+    for (const res of [await meReq(sessionCookie(ctx, stale)), await library(req('GET', '/api/library/spotify', { cookie: sessionCookie(ctx, stale) }))]) {
+      expect(res.status).toBe(401)
+      expect((await res.json()).detail).toBe('Your Spotify session expired — please log in again.')
+      expect(setCookies(res).session.attrs).toContain('Max-Age=0')
+    }
+    expect(ctx.upstream.callsTo(TOP)).toHaveLength(0)
+  })
+
+  it('ends the session when /me names another account', async () => {
+    ctx.upstream.on('GET', ME_URL, () => jsonResponse({ id: 'someone-else', display_name: null }))
+    const res = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 }))
+    expect(res.status).toBe(401)
+    expect(setCookies(res).session.attrs).toContain('Max-Age=0')
+  })
+
+  it('keeps the session when Spotify cannot be reached, and asks again next time', async () => {
+    ctx.upstream.on('GET', ME_URL, () => new Response('', { status: 503 }))
+    const cookie = sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 })
+    const res = await meReq(cookie)
+    expect(res.status).toBe(200)
+    expect(setCookies(res).session).toBeUndefined()
+    await meReq(cookie)
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(2)
+  })
+
+  it('keeps the session when the token refresh for the check fails for a reason other than a refused token', async () => {
+    ctx.upstream.on('POST', TOKEN_URL, () => new Response('', { status: 503 }))
+    const res = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1, exp: ctx.clock.now - 1 }))
+    expect(res.status).toBe(200)
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(0)
+    // a refused refresh token still ends it
+    ctx.upstream.on('POST', TOKEN_URL, () => jsonResponse({ error: 'invalid_grant' }, 400))
+    const ended = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1, exp: ctx.clock.now - 1 }))
+    expect(ended.status).toBe(401)
+    expect(setCookies(ended).session.attrs).toContain('Max-Age=0')
+  })
+
+  it('refreshes an expired access token for the check and writes the cookie once', async () => {
+    ctx.upstream
+      .on('POST', TOKEN_URL, () => jsonResponse({ access_token: 'access-2', expires_in: 3600 }))
+      .on('GET', ME_URL, () => jsonResponse({ id: 'user-1', display_name: 'Test User' }))
+      .on('GET', TOP, () => jsonResponse({ items: [] }))
+    const res = await library(req('GET', '/api/library/spotify', { cookie: sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1, exp: ctx.clock.now - 1 }) }))
+    expect(ctx.upstream.callsTo(TOKEN_URL)).toHaveLength(1)
+    expect(ctx.upstream.callsTo(ME_URL)[0].headers.get('authorization')).toBe('Bearer access-2')
+    expect(ctx.upstream.callsTo(TOP).every(c => c.headers.get('authorization') === 'Bearer access-2')).toBe(true)
+    expect(res.headers.getSetCookie().filter(c => c.startsWith('session='))).toHaveLength(1)
+    expect(sessionOf(res)).toMatchObject({ at: 'access-2', vt: ctx.clock.now })
+  })
+
+  it('treats a revoked session as none on routes that allow visitors (an owned analysis is then 404)', async () => {
+    const { GET: getOne } = await import('../../api/analyses/[id].ts')
+    const record = await ctx.repo.createAnalysis({ source: 'spotify', owner_hmac: ownerKey(getConfig(), makeSession(ctx)), payload: {} })
+    ctx.upstream.on('GET', ME_URL, () => jsonResponse({ error: { status: 403 } }, 403))
+    const res = await getOne(req('GET', `/api/analyses/${record.id}`, { cookie: sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 }) }))
+    expect(res.status).toBe(404)
+    expect(setCookies(res).session.attrs).toContain('Max-Age=0')
   })
 })

@@ -22,7 +22,7 @@ const MAX_BODY_BYTES = 512 * 1024
 export const POST = route(async ctx => {
   assertSameSite(ctx.request)
   const config = getConfig()
-  const owner = ownerKey(config, requireSession(ctx, config))
+  const owner = ownerKey(config, await requireSession(ctx, config))
   const payload = validatePayload(await readJson(ctx.request, MAX_BODY_BYTES))
   await enforceLimit('analyses', ctx.request, config, owner)
 
@@ -40,7 +40,7 @@ export const POST = route(async ctx => {
 export const DELETE = route(async ctx => {
   assertSameSite(ctx.request)
   const config = getConfig()
-  const owner = ownerKey(config, requireSession(ctx, config))
+  const owner = ownerKey(config, await requireSession(ctx, config))
   const deleted = await deps().repo().deleteOwnerAnalyses(owner)
   return json({ deleted })
 })

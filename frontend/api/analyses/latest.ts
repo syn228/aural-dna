@@ -11,7 +11,7 @@ import { ownerKey, requireSession } from '../_lib/session.js'
 
 export const GET = route(async ctx => {
   const config = getConfig()
-  const owner = ownerKey(config, requireSession(ctx, config))
+  const owner = ownerKey(config, await requireSession(ctx, config))
   const record = await deps().repo().latestAnalysis(owner)
   if (!record) throw new HttpError(404, 'No saved analysis.')
   return json(publicRecord(record))

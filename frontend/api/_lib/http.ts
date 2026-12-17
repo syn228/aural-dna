@@ -93,7 +93,10 @@ export interface Ctx {
   request: Request
   url: URL
   cookies: Map<string, string>
-  /** Queue a Set-Cookie header for whatever response this request ends with. */
+  /**
+   * Queue a Set-Cookie header for whatever response this request ends with.
+   * A later cookie with the same name and path replaces an earlier one.
+   */
   setCookie(cookie: string): void
   /** Secure cookie attribute for this request (off only for local plain HTTP). */
   secureCookies: boolean
@@ -109,12 +112,16 @@ export type Handler = (request: Request) => Promise<Response>
 export function route(fn: (ctx: Ctx) => Promise<Response>): Handler {
   return async (request: Request) => {
     const url = new URL(request.url)
-    const cookies: string[] = []
+    const queued = new Map<string, string>()
     const ctx: Ctx = {
       request,
       url,
       cookies: parseCookies(request.headers.get('cookie')),
-      setCookie: c => cookies.push(c),
+      setCookie: c => {
+        const id = `${c.slice(0, c.indexOf('='))}; ${/;\s*Path=([^;]*)/i.exec(c)?.[1] ?? '/'}`
+        queued.delete(id) // keep the order of the latest writes
+        queued.set(id, c)
+      },
       secureCookies: !isLocalHttp(url),
     }
     let response: Response
@@ -131,6 +138,7 @@ export function route(fn: (ctx: Ctx) => Promise<Response>): Handler {
         response = errorResponse(500, SERVER_ERROR)
       }
     }
+    const cookies = [...queued.values()]
     if (cookies.length === 0 && response.headers.has('cache-control')) return response
     // Responses we build ourselves have mutable headers; copy one that doesn't.
     let out = response

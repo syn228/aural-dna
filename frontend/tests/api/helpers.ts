@@ -96,6 +96,8 @@ export function makeSession(ctx: TestContext, overrides: Partial<Session> = {}):
     rt: 'refresh-1',
     exp: ctx.clock.now + 3600_000,
     iat: ctx.clock.now,
+    lt: ctx.clock.now,
+    vt: ctx.clock.now,
     ...overrides,
   }
 }
