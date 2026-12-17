@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { MAX_LABELS_JSON_BYTES, MAX_PAYLOAD_JSON_BYTES, validateLabels } from '../../api/_lib/analysis.ts'
 import { getConfig } from '../../api/_lib/config.ts'
 import { LIMITS } from '../../api/_lib/limits.ts'
-import { ownerKey } from '../../api/_lib/session.ts'
+import { SESSION_MAX_AGE_S, ownerKey } from '../../api/_lib/session.ts'
 import { DELETE as removeOne, GET as getOne, PATCH as patchOne, PUT as putOne } from '../../api/analyses/[id].ts'
 import { DELETE as removeMine, POST as create } from '../../api/analyses/index.ts'
 import { GET as latest } from '../../api/analyses/latest.ts'
@@ -370,5 +370,43 @@ describe('DELETE', () => {
     expect(await res.json()).toEqual({ deleted: 2 })
     expect([...ctx.repo.analyses.keys()]).toEqual([bobs])
     expect((await removeMine(req('DELETE', '/api/analyses'))).status).toBe(401)
+  })
+
+  describe('works for an account Spotify no longer accepts (revoked, or off the allowlist)', () => {
+    const ME_URL = 'https://api.spotify.com/v1/me'
+    // Due for the daily check, which Spotify would refuse (403)
+    const refused = () => sessionCookie(ctx, { uid: 'alice', vt: ctx.clock.now - DAY - 1 })
+    const refuseChecks = () => ctx.upstream.on('GET', ME_URL, () => new Response('{"error":{"status":403}}', { status: 403 }))
+
+    it('DELETE /api/analyses deletes with the cookie alone, without asking Spotify', async () => {
+      await save()
+      refuseChecks()
+      const res = await removeMine(req('DELETE', '/api/analyses', { cookie: refused() }))
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ deleted: 1 })
+      expect(ctx.repo.analyses.size).toBe(0)
+      expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(0)
+      // other routes still end such a session
+      expect((await latest(req('GET', '/api/analyses/latest', { cookie: refused() }))).status).toBe(401)
+    })
+
+    it('DELETE /api/analyses/<id> too, for its owner only', async () => {
+      const { body } = await save()
+      refuseChecks()
+      expect((await removeOne(req('DELETE', `/api/analyses/${body.id}`, { cookie: sessionCookie(ctx, { uid: 'bob', vt: 0 }) }))).status).toBe(404)
+      const res = await removeOne(req('DELETE', `/api/analyses/${body.id}`, { cookie: refused() }))
+      expect(res.status).toBe(200)
+      expect(ctx.repo.analyses.size).toBe(0)
+      expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(0)
+    })
+
+    it('but not with a session past its 7 days, or a forged cookie', async () => {
+      await save()
+      const expired = sessionCookie(ctx, { uid: 'alice', lt: ctx.clock.now - SESSION_MAX_AGE_S * 1000 })
+      const res = await removeMine(req('DELETE', '/api/analyses', { cookie: expired }))
+      expect(res.status).toBe(401)
+      expect((await removeMine(req('DELETE', '/api/analyses', { cookie: 'session=v1.forged' }))).status).toBe(401)
+      expect(ctx.repo.analyses.size).toBe(1)
+    })
   })
 })

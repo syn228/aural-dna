@@ -6,7 +6,8 @@
  *
  * Ids are random UUIDs. An analysis saved from a Spotify session is only
  * visible to that user's session; anyone else (or an expired or unknown id)
- * gets 404. Label updates are rate-limited per user and IP, and the merged
+ * gets 404. DELETE needs only the session cookie, not Spotify's say-so (see
+ * DELETE /api/analyses). Label updates are rate-limited per user and IP, and the merged
  * labels of one analysis are capped (MAX_LABELS_JSON_BYTES → 413; the
  * database enforces its own cap too).
  */
@@ -23,16 +24,25 @@ import { type Config, getConfig } from '../_lib/config.js'
 import { deps } from '../_lib/deps.js'
 import { type Ctx, HttpError, assertSameSite, json, readJson, route } from '../_lib/http.js'
 import { enforceLimit } from '../_lib/limits.js'
-import { optionalSession, ownerKey } from '../_lib/session.js'
+import { type Session, optionalSession, ownerKey, readSession } from '../_lib/session.js'
 
 const MAX_LABELS_BYTES = 64 * 1024
 const NOT_FOUND = 'This analysis does not exist or has expired.'
 
-async function findAccessible(ctx: Ctx, config: Config) {
+/**
+ * The analysis this request may see, and the owner key of its session.
+ * `session` picks how the session is read: checked with Spotify when due
+ * (optionalSession, the default) or from the cookie alone (readSession).
+ */
+async function findAccessible(
+  ctx: Ctx,
+  config: Config,
+  session: (ctx: Ctx, config: Config) => Promise<Session | null> | Session | null = optionalSession,
+) {
   const id = analysisIdFrom(ctx.url)
   if (!id) throw new HttpError(404, NOT_FOUND)
-  const session = await optionalSession(ctx, config)
-  const owner = session ? ownerKey(config, session) : null
+  const current = await session(ctx, config)
+  const owner = current ? ownerKey(config, current) : null
   const record = await deps().repo().getAnalysis(id)
   if (!record || !mayAccess(record, owner)) throw new HttpError(404, NOT_FOUND)
   return { record, owner }
@@ -65,7 +75,7 @@ export const PUT = updateLabels
 
 export const DELETE = route(async ctx => {
   assertSameSite(ctx.request)
-  const { record } = await findAccessible(ctx, getConfig())
+  const { record } = await findAccessible(ctx, getConfig(), readSession)
   await deps().repo().deleteAnalysis(record.id)
   return json({ deleted: 1 })
 })

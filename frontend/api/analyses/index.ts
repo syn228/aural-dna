@@ -8,14 +8,17 @@
  *   and IP.
  *
  * DELETE /api/analyses  → { deleted: n }
- *   "Delete my data": removes every analysis of the session's user.
+ *   "Delete my data": removes every analysis of the session's user. Needs
+ *   only the session cookie (still within its 7 days), not Spotify's
+ *   say-so: it works for an account that revoked the app or was dropped
+ *   from the allowlist.
  */
 import { validatePayload } from '../_lib/analysis.js'
 import { getConfig } from '../_lib/config.js'
 import { deps } from '../_lib/deps.js'
-import { assertSameSite, json, readJson, route } from '../_lib/http.js'
+import { HttpError, NOT_AUTHENTICATED, assertSameSite, json, readJson, route } from '../_lib/http.js'
 import { enforceLimit } from '../_lib/limits.js'
-import { ownerKey, requireSession } from '../_lib/session.js'
+import { ownerKey, readSession, requireSession } from '../_lib/session.js'
 
 const MAX_BODY_BYTES = 512 * 1024
 
@@ -40,7 +43,9 @@ export const POST = route(async ctx => {
 export const DELETE = route(async ctx => {
   assertSameSite(ctx.request)
   const config = getConfig()
-  const owner = ownerKey(config, await requireSession(ctx, config))
+  const session = readSession(ctx, config)
+  if (!session) throw new HttpError(401, NOT_AUTHENTICATED)
+  const owner = ownerKey(config, session)
   const deleted = await deps().repo().deleteOwnerAnalyses(owner)
   return json({ deleted })
 })
