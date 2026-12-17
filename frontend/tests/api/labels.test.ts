@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LABEL_SYSTEM_PROMPT, type LabelCluster, TopLevelEntryScanner, clearLabelCache } from '../../api/_lib/labels.ts'
 import { LIMITS } from '../../api/_lib/limits.ts'
 import { POST as labels } from '../../api/labels.ts'
@@ -16,6 +16,7 @@ import {
 
 const ctx = useApiTestContext()
 beforeEach(() => clearLabelCache())
+afterEach(() => vi.restoreAllMocks())
 
 function cluster(id: number, genres: string[], trackIds: string[]): LabelCluster {
   return {
@@ -102,6 +103,49 @@ describe('POST /api/labels', () => {
       { type: 'label', cluster_id: 2, ...MODEL_JSON[2], source: 'llm' },
       { type: 'done', fallback: false },
     ])
+  })
+
+  it('aborts the model call when the browser cancels the response, and writes nothing after', async () => {
+    const text = JSON.stringify(MODEL_JSON)
+    const parts = text.match(/[\s\S]{1,7}/g)!
+    const holdAt = Math.ceil((text.indexOf('}') + 1) / 7) + 1
+    const hold = deferred()
+    let upstream: AbortSignal | undefined
+    ctx.upstream.on('POST', OPENAI_CHAT, request => {
+      upstream = request.signal
+      const res = chatCompletionStream(parts, i => (i === holdAt ? hold.promise : Promise.resolve()))
+      // Like a real fetch: aborting the request errors the body being read
+      const reader = res.body!.getReader()
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          request.signal.addEventListener('abort', () => controller.error(new DOMException('aborted', 'AbortError')))
+        },
+        async pull(controller) {
+          const { done, value } = await reader.read()
+          if (done) controller.close()
+          else controller.enqueue(value)
+        },
+      })
+      return new Response(body, { headers: res.headers })
+    })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const enqueue = vi.spyOn(ReadableStreamDefaultController.prototype, 'enqueue')
+    const ours = () => enqueue.mock.calls.filter(([chunk]) => new TextDecoder().decode(chunk as Uint8Array).startsWith('{"type"')).length
+
+    const res = await post(CLUSTERS)
+    const reader = res.body!.getReader()
+    const first = await reader.read()
+    expect(new TextDecoder().decode(first.value)).toContain('Blue Hour Regulars')
+    expect(upstream?.aborted).toBe(false)
+    const written = ours()
+
+    await reader.cancel()
+    await vi.waitFor(() => expect(upstream?.aborted).toBe(true))
+    hold.resolve()
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(ours()).toBe(written) // no fallback names, no "done" line
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('labelling failed'))
+    expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(1) // not retried
   })
 
   it('uses the Python backend’s prompt: genres, up to 8 sample tracks, track count', async () => {

@@ -13,8 +13,12 @@
  * Needs a session. Rate-limited per user and IP; a request that needs the
  * model takes one call from the daily LLM budgets (global and per user).
  * Any of these → 429 with Retry-After before anything is streamed.
+ *
+ * Cancelling the response (the browser aborting its fetch) aborts the model
+ * call; nothing more is written after that.
  */
 import { getConfig } from './_lib/config.js'
+import { deadline } from './_lib/deadline.js'
 import { deps } from './_lib/deps.js'
 import { HttpError, assertSameSite, readJson, route } from './_lib/http.js'
 import {
@@ -87,9 +91,21 @@ export const POST = route(async ctx => {
   }
 
   const encoder = new TextEncoder()
+  // The browser cancels the response when the labels stop mattering to it
+  // (the page closed, the user logged out or started another run): stop the
+  // model call then instead of paying for an answer nobody reads.
+  const clientGone = new AbortController()
+  let closed = false
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (line: object) => controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`))
+      const send = (line: object) => {
+        if (closed) return
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`))
+        } catch {
+          closed = true // cancelled between the check and the enqueue
+        }
+      }
       const sendLabel = (cluster: LabelCluster, label: Label, source: 'cache' | 'llm' | 'fallback') =>
         send({ type: 'label', cluster_id: cluster.cluster_id, label: label.label, description: label.description, source })
 
@@ -97,7 +113,8 @@ export const POST = route(async ctx => {
       let fallback = false
       if (pending.length) {
         const labelled = new Set<number>()
-        if (client) {
+        if (client && !closed) {
+          const limit = deadline(MODEL_DEADLINE_MS, clientGone.signal)
           try {
             await streamModelLabels(
               client,
@@ -108,13 +125,16 @@ export const POST = route(async ctx => {
                 cacheLabel(cluster, label)
                 sendLabel(cluster, label, 'llm')
               },
-              AbortSignal.timeout(MODEL_DEADLINE_MS),
+              limit.signal,
             )
           } catch (err) {
             // Labelling failure is non-fatal: degrade to generic names, retry next time
-            console.warn(`[api] archetype labelling failed: ${err instanceof Error ? err.message : err}`)
+            if (!closed) console.warn(`[api] archetype labelling failed: ${err instanceof Error ? err.message : err}`)
+          } finally {
+            limit.clear()
           }
         }
+        if (closed) return
         for (const cluster of pending) {
           if (labelled.has(cluster.cluster_id)) continue
           fallback = true
@@ -122,7 +142,13 @@ export const POST = route(async ctx => {
         }
       }
       send({ type: 'done', fallback })
+      if (closed) return
+      closed = true
       controller.close()
+    },
+    cancel(reason) {
+      closed = true
+      clientGone.abort(reason ?? new DOMException('The client went away', 'AbortError'))
     },
   })
   return new Response(body, {
