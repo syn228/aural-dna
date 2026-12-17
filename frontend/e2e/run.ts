@@ -271,6 +271,11 @@ try {
   await a.page.waitForFunction(() => document.querySelectorAll('g.centroid-labels text').length === 5)
   time('k 3 → 5: map redrawn', Date.now() - t0, 'names already known')
   check('k 3 → 5: names shown at once, not fetched again', !(await isNaming(a.page)) && count(a.api, /^POST \/api\/labels$/) === labelCalls)
+  const announced = await a.page.locator('[aria-live="polite"] p').allTextContents()
+  check('names announced in an aria-live region', announced.length === 5 && announced.every(t => LABEL.test(t)), announced)
+  await a.page.setViewportSize({ width: 390, height: 844 })
+  check('phone width: "Refresh from Spotify" still reachable', await a.page.getByRole('button', { name: 'Refresh from Spotify' }).isVisible())
+  await a.page.setViewportSize({ width: 1280, height: 800 })
 
   // 4. Returning user, same browser
   console.log('\nReturning user (same browser)')
@@ -346,6 +351,8 @@ try {
   await e.page.waitForURL(`${ORIGIN}/?auth_error=not_allowlisted`)
   check('Spotify 403 → login page explains the allowlist', await e.page.getByText(/limited to a few invited Spotify accounts/).first().isVisible())
   check('not logged in afterwards', (await e.page.request.get(`${ORIGIN}/api/auth/me`)).status() === 401)
+  await e.page.goto(`${ORIGIN}/?auth_error=invalid_state`)
+  check('invalid_state: explains that only the most recent sign-in works', await e.page.getByText(/Only your most recent Spotify sign-in works/).isVisible())
   await closeBrowser(e, 'refused browser')
 
   // 10. Demo: static, no API

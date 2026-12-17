@@ -158,7 +158,7 @@ export default function DashboardPage({
           Aural DNA
         </span>
 
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
           {loading && data && (
             <span className="text-[11px] text-slate-500 animate-pulse">Re-clustering…</span>
           )}
@@ -172,9 +172,12 @@ export default function DashboardPage({
           {onRefresh && data && !refreshing && (
             <button
               onClick={onRefresh}
-              className="hidden md:block text-xs text-slate-600 hover:text-slate-300 transition-colors"
+              disabled={deleting}
+              aria-label="Refresh from Spotify"
+              className="text-xs text-slate-600 hover:text-slate-300 transition-colors disabled:opacity-50"
             >
-              Refresh from Spotify
+              <span className="md:hidden">Refresh</span>
+              <span className="hidden md:inline">Refresh from Spotify</span>
             </button>
           )}
 
@@ -229,6 +232,15 @@ export default function DashboardPage({
       </header>
 
       {sample && <SampleProfileBanner description={sample.description} />}
+
+      {/* Screen readers hear each archetype's name as it arrives */}
+      <div className="sr-only" aria-live="polite" aria-atomic="false">
+        {data?.clusters
+          ?.filter(c => c.label)
+          .map(c => (
+            <p key={`${nClusters}:${c.cluster_id}:${c.label}`}>Archetype: {c.label}</p>
+          ))}
+      </div>
 
       {notice && (
         <div className="shrink-0 border-b border-border bg-card/60 px-6 py-2 flex items-start justify-between gap-4 text-xs text-slate-400">
