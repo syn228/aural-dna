@@ -338,6 +338,11 @@ export interface TagLookupOptions {
   deadlineMs?: number
   /** Time for Last.fm lookups (LASTFM_BUDGET_MS); artists that don't fit go straight to the LLM. */
   lastfmBudgetMs?: number
+  /**
+   * The client went away (request.signal): stop every lookup at once. Nothing
+   * more is charged or taken from the LLM budgets after it aborts.
+   */
+  signal?: AbortSignal
 }
 
 function isFresh(row: ArtistTagRow, now: number): boolean {
@@ -362,7 +367,8 @@ export function storableRows<T extends { artist_key: string }>(rows: T[]): T[] {
 export async function lookupTags(artists: string[], options: TagLookupOptions): Promise<TagLookupResult> {
   const { now, repo } = { now: deps().now(), repo: deps().repo() }
   const started = Date.now()
-  const overall = deadline(options.deadlineMs ?? TAGS_DEADLINE_MS)
+  const overall = deadline(options.deadlineMs ?? TAGS_DEADLINE_MS, options.signal)
+  const stopped = () => (options.signal?.aborted ? 'was cancelled' : 'ran out of time')
   // One entry per normalised name; the response repeats it for every spelling asked
   const names = new Map<string, string>()
   for (const a of artists) if (!names.has(artistKey(a))) names.set(artistKey(a), a)
@@ -387,6 +393,7 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
   }
 
   try {
+    if (overall.signal.aborted) throw overall.signal.reason // gone before we started: no reads, no charges
     try {
       for (const row of await untilAborted(repo.getArtistTags(keys), overall.signal)) {
         if (isFresh(row, now)) found.set(row.artist_key, { tags: row.tags, source: 'cache' })
@@ -398,7 +405,7 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
 
     const missing = keys.filter(k => !found.has(k))
     let charge = { allowed: true, retryAfter: 0 }
-    if (missing.length) {
+    if (missing.length && !overall.signal.aborted) {
       try {
         charge = await untilAborted(options.chargeUncached(missing.length), overall.signal)
       } catch {
@@ -439,7 +446,7 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
           write(rows)
         } catch (err) {
           if (overall.signal.aborted) timedOut += batch.length
-          console.warn(`[api] LLM tagging ${overall.signal.aborted ? 'ran out of time' : 'failed'} for ${batch.length} artists: ${err instanceof Error ? err.message : err}`)
+          console.warn(`[api] LLM tagging ${overall.signal.aborted ? stopped() : 'failed'} for ${batch.length} artists: ${err instanceof Error ? err.message : err}`)
         } finally {
           inFlight--
           waiting.shift()?.()
@@ -485,6 +492,8 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
       }
       await Promise.all(llmCalls)
     }
+  } catch (err) {
+    if (!overall.signal.aborted) throw err
   } finally {
     overall.clear()
   }

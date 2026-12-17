@@ -221,3 +221,48 @@ describe('the request deadline', () => {
     await settle(pending)
   })
 })
+
+describe('the browser going away (request.signal)', () => {
+  const postWith = (artists: string[], signal: AbortSignal) =>
+    tags(req('POST', '/api/tags', { cookie: sessionCookie(ctx), json: { artists, artists_token: signed(artists) }, signal }))
+  const llmCallsTaken = () => [...ctx.repo.llmUsage.values()].reduce((a, b) => a + b, 0)
+
+  it('aborts the Last.fm and LLM calls under way, and starts and takes no more', async () => {
+    const log = serveLastfm(200)
+    // An LLM that answers only when aborted
+    const signals: AbortSignal[] = []
+    ctx.upstream.on('POST', OPENAI_CHAT, async request => {
+      signals.push(request.signal)
+      return aborted(request)
+    })
+    const client = new AbortController()
+    const pending = postWith(names(60), client.signal)
+    await vi.advanceTimersByTimeAsync(500)
+    const started = { lastfm: log.starts.length, llm: signals.length }
+    expect(started.lastfm).toBeGreaterThan(0)
+    expect(started.llm).toBeGreaterThan(0)
+    expect(llmCallsTaken()).toBe(started.llm)
+
+    client.abort()
+    const abortedAt = elapsed()
+    const res = await settle(pending, 10)
+    expect(elapsed() - abortedAt).toBeLessThan(100) // nothing waited for
+    expect(signals.every(s => s.aborted)).toBe(true)
+    expect(log.starts).toHaveLength(started.lastfm)
+    expect(signals).toHaveLength(started.llm)
+    expect(llmCallsTaken()).toBe(started.llm)
+    expect(res.status).toBe(200) // nobody reads it
+  })
+
+  it('does nothing at all for a request that is already aborted: no lookups, no charges', async () => {
+    const log = serveLastfm(200)
+    const llm = serveLlm(100)
+    const client = new AbortController()
+    client.abort()
+    await settle(postWith(names(30), client.signal))
+    expect(log.starts).toHaveLength(0)
+    expect(llm).toHaveLength(0)
+    expect(llmCallsTaken()).toBe(0)
+    expect([...ctx.repo.rateLimits.keys()].some(k => k.startsWith('tags:'))).toBe(false)
+  })
+})

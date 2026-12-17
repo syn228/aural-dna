@@ -2,8 +2,8 @@
   "regions": ["iad1"],
   "fluid": true,
   "functions": {
-    "api/tags.ts": { "maxDuration": 120 },
-    "api/labels.ts": { "maxDuration": 120 }
+    "api/tags.ts": { "maxDuration": 120, "supportsCancellation": true },
+    "api/labels.ts": { "maxDuration": 120, "supportsCancellation": true }
   },
   "rewrites": [
     {

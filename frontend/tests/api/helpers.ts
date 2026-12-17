@@ -109,7 +109,7 @@ export function sessionCookie(ctx: TestContext, overrides: Partial<Session> = {}
 export function req(
   method: string,
   path: string,
-  options: { cookie?: string; json?: unknown; body?: string; headers?: Record<string, string> } = {},
+  options: { cookie?: string; json?: unknown; body?: string; headers?: Record<string, string>; signal?: AbortSignal } = {},
 ): Request {
   const headers = new Headers(options.headers)
   if (options.cookie) headers.set('cookie', options.cookie)
@@ -119,7 +119,7 @@ export function req(
     if (!headers.has('content-type')) headers.set('content-type', 'application/json')
   }
   if (!headers.has('x-forwarded-for')) headers.set('x-forwarded-for', '203.0.113.7')
-  return new Request(`${BASE}${path}`, { method, headers, body })
+  return new Request(`${BASE}${path}`, { method, headers, body, signal: options.signal })
 }
 
 /** Set-Cookie headers of a response as { name: { value, attributes } }. */

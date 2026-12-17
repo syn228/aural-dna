@@ -94,6 +94,41 @@ describe('createApiMiddleware over HTTP', () => {
     expect(seen!.headers.get('x-forwarded-for')).toBe('127.0.0.1')
   })
 
+  it('aborts request.signal and cancels the response stream when the client disconnects (as Vercel does)', async () => {
+    let signal: AbortSignal | null = null
+    let cancelled: unknown = null
+    const base = await serve({
+      'labels.ts': {
+        POST: async (request: Request) => {
+          signal = request.signal
+          const stream = new ReadableStream({
+            start(c) {
+              c.enqueue(new TextEncoder().encode('{"first":true}\n'))
+            },
+            cancel(reason) {
+              cancelled = reason ?? 'cancelled'
+            },
+          })
+          return new Response(stream, { headers: { 'content-type': 'application/x-ndjson' } })
+        },
+      },
+      'auth/me.ts': { GET: async (request: Request) => ((signal = request.signal), new Response('{}')) },
+    })
+    const client = new AbortController()
+    const res = await fetch(`${base}/api/labels`, { method: 'POST', body: '{}', signal: client.signal })
+    const reader = res.body!.getReader()
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe('{"first":true}\n')
+    expect(signal!.aborted).toBe(false)
+    client.abort()
+    await expect.poll(() => signal!.aborted).toBe(true)
+    await expect.poll(() => cancelled).not.toBeNull()
+
+    // A response that was sent in full never aborts
+    await (await fetch(`${base}/api/auth/me`)).text()
+    await new Promise(r => setTimeout(r, 20))
+    expect(signal!.aborted).toBe(false)
+  })
+
   it('answers 405 with Allow for other methods, 404 for unknown API paths, and leaves other paths alone', async () => {
     const base = await serve({ 'auth/logout.ts': { POST: async () => new Response('ok') } })
     const wrong = await fetch(`${base}/api/auth/logout`)
@@ -132,5 +167,12 @@ describe('vercel.json', () => {
     expect(config.functions['api/tags.ts'].maxDuration).toBe(120)
     expect(config.functions['api/labels.ts'].maxDuration).toBe(120)
     expect(TAGS_DEADLINE_MS + CACHE_WRITE_GRACE_MS).toBeLessThanOrEqual(50_000)
+  })
+
+  it('lets the LLM routes see the browser go away (request.signal), and only them', () => {
+    // https://vercel.com/docs/functions/functions-api-reference#cancel-requests
+    for (const [path, fn] of Object.entries(config.functions as Record<string, { supportsCancellation?: boolean }>)) {
+      expect(fn.supportsCancellation ?? false, path).toBe(path === 'api/tags.ts' || path === 'api/labels.ts')
+    }
   })
 })

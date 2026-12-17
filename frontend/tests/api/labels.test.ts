@@ -148,6 +148,45 @@ describe('POST /api/labels', () => {
     expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(1) // not retried
   })
 
+  it('aborts the model call when the request is aborted (Vercel: the browser disconnected), and ends the stream', async () => {
+    const text = JSON.stringify(MODEL_JSON)
+    const parts = text.match(/[\s\S]{1,7}/g)!
+    const holdAt = Math.ceil((text.indexOf('}') + 1) / 7) + 1
+    const hold = deferred()
+    let upstream: AbortSignal | undefined
+    ctx.upstream.on('POST', OPENAI_CHAT, request => {
+      upstream = request.signal
+      return chatCompletionStream(parts, i => (i === holdAt ? hold.promise : Promise.resolve()))
+    })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const client = new AbortController()
+    const res = await labels(req('POST', '/api/labels', { cookie: sessionCookie(ctx), json: { clusters: CLUSTERS }, signal: client.signal }))
+    const lines = ndjsonLines(res)
+    expect((await lines.next()).value).toMatchObject({ cluster_id: 0, source: 'llm' })
+
+    client.abort()
+    await vi.waitFor(() => expect(upstream?.aborted).toBe(true))
+    hold.resolve()
+    const rest = []
+    for await (const line of lines) rest.push(line) // the stream ends: no fallbacks, no "done"
+    expect(rest).toEqual([])
+    expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('labelling failed'))
+  })
+
+  it('asks nothing, and takes nothing from the LLM budget, for a request already aborted', async () => {
+    serveStream()
+    process.env.LLM_USER_DAILY_CAP = '1'
+    const client = new AbortController()
+    client.abort()
+    const res = await labels(req('POST', '/api/labels', { cookie: sessionCookie(ctx), json: { clusters: CLUSTERS }, signal: client.signal }))
+    expect(await readAll(res)).toEqual([])
+    expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(0)
+    // the user's single LLM call for today is still there
+    const next = await readAll(await post(CLUSTERS))
+    expect(next.at(-1)).toEqual({ type: 'done', fallback: false })
+    expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(1)
+  })
+
   it('uses the Python backend’s prompt: genres, up to 8 sample tracks, track count', async () => {
     serveStream()
     await readAll(await post(CLUSTERS))

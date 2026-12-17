@@ -14,6 +14,10 @@
  * daily LLM budgets (global, and the user's own). When a limit or the deadline stops part of the work,
  * the answer is partial (`partial: true`, with a `detail` to show) or, if a
  * limit left nothing at all tagged, 429 with Retry-After.
+ *
+ * When the browser goes away (request.signal, which Vercel aborts on a
+ * disconnect: vercel.json "supportsCancellation"), every lookup stops and no
+ * more LLM calls are taken from the budgets.
  */
 import { verifyArtistSet } from './_lib/artistSet.js'
 import { getConfig, sessionSecret } from './_lib/config.js'
@@ -75,6 +79,7 @@ export const POST = route(async ctx => {
     chargeUncached: count => checkLimit('tags', ctx.request, config, owner, count),
     takeLlmCall: () => takeLlmBudget(config, owner),
     budgetRetryAfter: () => secondsUntilUtcMidnight(deps().now()),
+    signal: ctx.request.signal,
   })
 
   if (result.denied > 0) {

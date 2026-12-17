@@ -74,7 +74,12 @@ export function matchRoute(routes: ApiRoute[], pathname: string): { route: ApiRo
   return null
 }
 
-export function toWebRequest(req: IncomingMessage, origin: string, params: Record<string, string> = {}): Request {
+export function toWebRequest(
+  req: IncomingMessage,
+  origin: string,
+  params: Record<string, string> = {},
+  signal?: AbortSignal,
+): Request {
   const url = new URL(req.url ?? '/', origin)
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
   const headers = new Headers()
@@ -91,6 +96,7 @@ export function toWebRequest(req: IncomingMessage, origin: string, params: Recor
     body: hasBody ? (Readable.toWeb(req) as ReadableStream<Uint8Array>) : undefined,
     // @ts-expect-error Node's fetch needs this for a streamed body
     duplex: hasBody ? 'half' : undefined,
+    signal,
   })
 }
 
@@ -108,10 +114,19 @@ export async function sendWebResponse(res: ServerResponse, response: Response, m
   }
   res.flushHeaders()
   const reader = response.body.getReader()
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    res.write(value)
+  // The client went away: cancel the stream, as a browser's disconnect does on Vercel
+  const onClose = () => {
+    if (!res.writableFinished) reader.cancel(new DOMException('The client went away', 'AbortError')).catch(() => {})
+  }
+  res.once('close', onClose)
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done || res.destroyed) break
+      res.write(value)
+    }
+  } finally {
+    res.off('close', onClose)
   }
   res.end()
 }
@@ -144,7 +159,13 @@ export function createApiMiddleware(options: { apiDir: string; load: ModuleLoade
           Response.json({ detail: 'Method not allowed' }, { status: 405, headers: { allow: allowed.join(', ') } }),
         )
       }
-      const response = await handler(toWebRequest(req, originOf(req), match.params))
+      // request.signal aborts when the client disconnects before the response is
+      // done, as on Vercel with "supportsCancellation" (vercel.json)
+      const gone = new AbortController()
+      res.once('close', () => {
+        if (!res.writableFinished) gone.abort(new DOMException('The client went away', 'AbortError'))
+      })
+      const response = await handler(toWebRequest(req, originOf(req), match.params, gone.signal))
       await sendWebResponse(res, response, method)
     } catch (err) {
       next(err)
