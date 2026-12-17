@@ -7,6 +7,7 @@
 
 export const DEFAULT_OPENAI_MODEL = 'gpt-4o-mini'
 export const DEFAULT_LLM_DAILY_CAP = 500
+export const DEFAULT_LLM_USER_DAILY_CAP = 60
 /** SESSION_SECRET must be at least this long (it is the root of every key). */
 export const MIN_SESSION_SECRET_LENGTH = 32
 
@@ -23,6 +24,8 @@ export interface Config {
   supabaseSecretKey: string | null
   /** Global cap on LLM calls per UTC day (tag chunks + label requests). */
   llmDailyCap: number
+  /** Cap on LLM calls per Spotify user per UTC day, within the global one. */
+  llmUserDailyCap: number
   /** Public origin for redirects (e.g. https://aural-dna.vercel.app); relative redirects when unset. */
   appUrl: string | null
   /** Running on Vercel (production or preview): never fall back to the in-memory store. */
@@ -60,6 +63,7 @@ export function getConfig(env: NodeJS.ProcessEnv = process.env): Config {
     // SUPABASE_SERVICE_ROLE_KEY is the legacy name of the same server-only key
     supabaseSecretKey: str(env.SUPABASE_SECRET_KEY) ?? str(env.SUPABASE_SERVICE_ROLE_KEY),
     llmDailyCap: positiveInt(env.LLM_DAILY_CAP, DEFAULT_LLM_DAILY_CAP),
+    llmUserDailyCap: positiveInt(env.LLM_USER_DAILY_CAP, DEFAULT_LLM_USER_DAILY_CAP),
     appUrl: str(env.APP_URL)?.replace(/\/+$/, '') ?? null,
     onVercel: Boolean(env.VERCEL),
   }

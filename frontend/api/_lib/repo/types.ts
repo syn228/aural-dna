@@ -46,6 +46,16 @@ export interface LlmBudgetResult {
   allowed: boolean
   /** LLM calls used today (UTC), including these if allowed. */
   used: number
+  /** The owner's calls today, when an owner was given. */
+  ownerUsed?: number
+  /** Which cap refused the calls. */
+  deniedBy?: 'global' | 'owner'
+}
+
+export interface LlmOwnerCap {
+  /** Owner HMAC (or a prefix of it). */
+  key: string
+  cap: number
 }
 
 export interface Repository {
@@ -76,8 +86,11 @@ export interface Repository {
    * the limit are refused and not counted.
    */
   hitRateLimit(key: string, windowSeconds: number, limit: number, cost?: number): Promise<RateLimitResult>
-  /** Atomically take `calls` LLM calls from today's (UTC) budget of `cap`, or none. */
-  consumeLlmCalls(calls: number, cap: number): Promise<LlmBudgetResult>
+  /**
+   * Atomically take `calls` LLM calls from today's (UTC) budget of `cap` and,
+   * if given, from the owner's own daily budget too; all or nothing.
+   */
+  consumeLlmCalls(calls: number, cap: number, owner?: LlmOwnerCap): Promise<LlmBudgetResult>
 }
 
 export const ANALYSIS_TTL_DAYS = 30

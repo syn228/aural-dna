@@ -67,10 +67,20 @@ describe('MemoryRepository', () => {
 
   it('takes LLM calls from a daily budget, all or nothing', async () => {
     expect(await repo.consumeLlmCalls(3, 4)).toEqual({ allowed: true, used: 3 })
-    expect(await repo.consumeLlmCalls(2, 4)).toEqual({ allowed: false, used: 3 })
+    expect(await repo.consumeLlmCalls(2, 4)).toEqual({ allowed: false, used: 3, deniedBy: 'global' })
     expect(await repo.consumeLlmCalls(1, 4)).toEqual({ allowed: true, used: 4 })
     now += DAY
     expect(await repo.consumeLlmCalls(4, 4)).toEqual({ allowed: true, used: 4 })
+  })
+
+  it('takes LLM calls from an owner’s daily budget too, both or neither', async () => {
+    const alice = { key: 'alice', cap: 3 }
+    expect(await repo.consumeLlmCalls(2, 10, alice)).toEqual({ allowed: true, used: 2, ownerUsed: 2 })
+    expect(await repo.consumeLlmCalls(2, 10, alice)).toEqual({ allowed: false, used: 2, ownerUsed: 2, deniedBy: 'owner' })
+    expect(await repo.consumeLlmCalls(1, 10, alice)).toEqual({ allowed: true, used: 3, ownerUsed: 3 })
+    expect(await repo.consumeLlmCalls(1, 3, { key: 'bob', cap: 3 })).toEqual({ allowed: false, used: 3, ownerUsed: 0, deniedBy: 'global' })
+    now += DAY
+    expect(await repo.consumeLlmCalls(3, 10, alice)).toEqual({ allowed: true, used: 3, ownerUsed: 3 })
   })
 })
 
@@ -142,14 +152,14 @@ describe('SupabaseRepository (against a fake PostgREST)', () => {
   it('calls the SQL functions with the migration’s parameter names', async () => {
     upstream
       .on('POST', `${URL_}/rest/v1/rpc/rate_limit_hit`, () => jsonResponse([{ allowed: false, hit_count: 7, retry_after_s: 12 }]))
-      .on('POST', `${URL_}/rest/v1/rpc/llm_consume`, () => jsonResponse([{ allowed: true, used_calls: 3 }]))
+      .on('POST', `${URL_}/rest/v1/rpc/llm_consume`, () => jsonResponse([{ allowed: false, used_calls: 3, owner_calls: 60, denied_by: 'owner' }]))
       .on('POST', `${URL_}/rest/v1/rpc/merge_analysis_labels`, () => jsonResponse(true))
     expect(await repo.hitRateLimit('k', 60, 5, 3)).toEqual({ allowed: false, hits: 7, retryAfter: 12 })
-    expect(await repo.consumeLlmCalls(1, 500)).toEqual({ allowed: true, used: 3 })
+    expect(await repo.consumeLlmCalls(1, 500, { key: 'owner', cap: 60 })).toEqual({ allowed: false, used: 3, ownerUsed: 60, deniedBy: 'owner' })
     expect(await repo.mergeAnalysisLabels('id', '5', { 0: { label: 'L', description: 'D' } })).toBe(true)
     expect(upstream.calls.map(c => JSON.parse(c.body!))).toEqual([
       { p_key: 'k', p_window_seconds: 60, p_limit: 5, p_cost: 3 },
-      { p_calls: 1, p_cap: 500 },
+      { p_calls: 1, p_cap: 500, p_owner: 'owner', p_owner_cap: 60 },
       { p_id: 'id', p_k: '5', p_labels: { 0: { label: 'L', description: 'D' } } },
     ])
   })

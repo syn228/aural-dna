@@ -9,6 +9,7 @@ import {
   type AnalysisRecord,
   type ArtistTagRow,
   type LlmBudgetResult,
+  type LlmOwnerCap,
   type NewAnalysis,
   type RateLimitResult,
   type Repository,
@@ -25,6 +26,7 @@ export class MemoryRepository implements Repository {
   readonly analyses = new Map<string, AnalysisRecord>()
   readonly rateLimits = new Map<string, number>()
   readonly llmUsage = new Map<string, number>()
+  readonly llmOwnerUsage = new Map<string, number>()
   private readonly now: () => number
 
   constructor(now: () => number = Date.now) {
@@ -124,11 +126,15 @@ export class MemoryRepository implements Repository {
     return { allowed, hits, retryAfter: Math.max(1, Math.ceil((start + windowMs - now) / 1000)) }
   }
 
-  async consumeLlmCalls(calls: number, cap: number): Promise<LlmBudgetResult> {
+  async consumeLlmCalls(calls: number, cap: number, owner?: LlmOwnerCap): Promise<LlmBudgetResult> {
     const day = this.iso().slice(0, 10)
     const used = this.llmUsage.get(day) ?? 0
-    if (used + calls > cap) return { allowed: false, used }
+    const ownerId = owner ? `${day}:${owner.key}` : ''
+    const ownerUsed = owner ? (this.llmOwnerUsage.get(ownerId) ?? 0) : undefined
+    if (owner && ownerUsed! + calls > owner.cap) return { allowed: false, used, ownerUsed, deniedBy: 'owner' }
+    if (used + calls > cap) return { allowed: false, used, ownerUsed, deniedBy: 'global' }
     this.llmUsage.set(day, used + calls)
-    return { allowed: true, used: used + calls }
+    if (owner) this.llmOwnerUsage.set(ownerId, ownerUsed! + calls)
+    return { allowed: true, used: used + calls, ownerUsed: owner ? ownerUsed! + calls : undefined }
   }
 }

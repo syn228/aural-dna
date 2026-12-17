@@ -311,9 +311,11 @@ export interface TagLookupResult {
   /** Keyed by artist name as requested. */
   tags: Record<string, string[]>
   stats: TagStats
-  /** Artists that were not looked up (rate limit) or not sent to the LLM (budget). */
+  /** Artists that were not looked up (rate limit) or not sent to the LLM (a daily budget). */
   denied: number
   denyReason: 'rate_limit' | 'budget' | null
+  /** What to tell the user about a spent budget. */
+  budgetMessage: string | null
   retryAfter: number
   /** Artists left untagged because the request ran out of time. */
   timedOut: number
@@ -328,8 +330,8 @@ export interface TagLookupOptions {
    * cache: the per-user and per-IP rate limits (cache hits are free).
    */
   chargeUncached: (count: number) => Promise<{ allowed: boolean; retryAfter: number }>
-  /** Called before each LLM call: the daily budget. */
-  takeLlmCall: () => Promise<boolean>
+  /** Called before each LLM call: the daily budgets. */
+  takeLlmCall: () => Promise<{ allowed: true } | { allowed: false; message: string }>
   /** Retry-After for a spent daily budget. */
   budgetRetryAfter: () => number
   /** Give up on every lookup still running this long after the start (TAGS_DEADLINE_MS). */
@@ -370,6 +372,7 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
   const stale = new Map<string, string[]>()
   let denied = 0
   let denyReason: TagLookupResult['denyReason'] = null
+  let budgetMessage: string | null = null
   let retryAfter = 0
   let timedOut = 0
   const writes: Promise<void>[] = []
@@ -421,9 +424,11 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
             timedOut += batch.length
             return
           }
-          if (!(await options.takeLlmCall())) {
+          const budget = await options.takeLlmCall()
+          if (!budget.allowed) {
             denied += batch.length
             denyReason ??= 'budget'
+            budgetMessage ??= budget.message
             retryAfter = Math.max(retryAfter, options.budgetRetryAfter())
             return
           }
@@ -500,5 +505,5 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
     if (!hit || hit.tags.length === 0) stats.untagged++
     else stats[hit.source]++
   }
-  return { tags, stats, denied, denyReason, retryAfter, timedOut }
+  return { tags, stats, denied, denyReason, budgetMessage, retryAfter, timedOut }
 }

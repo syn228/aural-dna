@@ -254,6 +254,22 @@ describe('POST /api/tags', () => {
     expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(1)
   })
 
+  it('stops at the user’s own daily LLM quota; other users are not affected', async () => {
+    process.env.LLM_USER_DAILY_CAP = '1'
+    serveLlm()
+    const body = await (await post(names(15))).json()
+    expect(body).toMatchObject({ partial: true, stats: { llm: 10, untagged: 5 } })
+    expect(body.detail).toMatch(/your share of today/)
+    const denied = await post(names(3, 'Other'))
+    expect(denied.status).toBe(429)
+    expect((await denied.json()).detail).toMatch(/your share of today/)
+    expect(denied.headers.get('retry-after')).toBe(String(12 * 3600))
+    // someone else still has theirs
+    const other = await post(names(3, 'Other'), sessionCookie(ctx, { uid: 'user-2' }), signed(names(3, 'Other'), 'user-2'))
+    expect(other.status).toBe(200)
+    expect(ctx.upstream.callsTo(OPENAI_CHAT)).toHaveLength(2)
+  })
+
   it('counts every uncached name against the per-user limit; cache hits are free', async () => {
     serveLlm()
     const perOwner = LIMITS.tags.perOwner

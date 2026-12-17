@@ -6,6 +6,7 @@
  * Keys never hold raw ids: the session part is the owner HMAC, the IP part
  * an HMAC of the address under its own key.
  */
+import { isIP } from 'node:net'
 import { type Config, sessionSecret } from './config.js'
 import { PURPOSE, keyedHash } from './crypto.js'
 import { deps } from './deps.js'
@@ -57,6 +58,31 @@ export const LIMITS = {
 
 export type LimitName = keyof typeof LIMITS
 
+/**
+ * The address a rate limit counts: an IPv4 address as is (IPv4-mapped IPv6
+ * too), an IPv6 address by its /64 (one subscriber usually gets a whole /64,
+ * so counting single addresses would let them rotate freely).
+ */
+export function rateLimitAddress(ip: string): string {
+  const v = ip.trim().replace(/^\[|\]$/g, '').replace(/%.*$/, '')
+  if (isIP(v) !== 6) return v
+  // Expand to eight 16-bit groups (an embedded IPv4 tail is two of them)
+  const groups = (part: string) =>
+    (part ? part.split(':') : []).flatMap(g => {
+      if (!g.includes('.')) return [parseInt(g, 16)]
+      const [a, b, c, d] = g.split('.').map(Number)
+      return [(a << 8) | b, (c << 8) | d]
+    })
+  const [head, tail] = v.includes('::') ? v.split('::') : [v, '']
+  const left = groups(head)
+  const right = groups(tail)
+  const all = [...left, ...Array<number>(8 - left.length - right.length).fill(0), ...right]
+  if (all.slice(0, 5).every(g => g === 0) && all[5] === 0xffff) {
+    return [all[6] >> 8, all[6] & 0xff, all[7] >> 8, all[7] & 0xff].join('.') // IPv4-mapped
+  }
+  return `${all.slice(0, 4).map(g => g.toString(16)).join(':')}::/64`
+}
+
 export interface LimitDecision {
   allowed: boolean
   retryAfter: number
@@ -79,7 +105,7 @@ export async function checkLimit(
   const limit: Limit = LIMITS[name]
   if (cost <= 0) return { allowed: true, retryAfter: 0 }
   const repo = deps().repo()
-  const ipKey = keyedHash(sessionSecret(config), PURPOSE.rateLimit, clientIp(request)).slice(0, 22)
+  const ipKey = keyedHash(sessionSecret(config), PURPOSE.rateLimit, rateLimitAddress(clientIp(request))).slice(0, 22)
   const checks = [repo.hitRateLimit(`${name}:ip:${ipKey}`, limit.windowSeconds, limit.perIp, cost)]
   if (ownerHmac) checks.push(repo.hitRateLimit(`${name}:o:${ownerHmac.slice(0, 22)}`, limit.windowSeconds, limit.perOwner, cost))
   try {
@@ -105,6 +131,10 @@ export function tooManyRequests(message: string, retryAfter: number): HttpError 
 
 export const LLM_CAP_MESSAGE =
   "Today's budget for AI genre tagging and archetype names is used up — please try again tomorrow."
+export const LLM_USER_CAP_MESSAGE =
+  "You've used your share of today's AI genre tagging and archetype names — please try again tomorrow."
+
+export type LlmBudgetDecision = { allowed: true } | { allowed: false; reason: 'global' | 'owner'; message: string }
 
 /** Seconds until the daily LLM budget resets (midnight UTC). */
 export function secondsUntilUtcMidnight(now: number): number {
@@ -114,16 +144,21 @@ export function secondsUntilUtcMidnight(now: number): number {
 }
 
 /**
- * Take `calls` LLM calls from today's budget. Fails closed: if the store is
- * unavailable no LLM call is made.
+ * Take `calls` LLM calls from today's global budget (LLM_DAILY_CAP) and, for
+ * a session owner, from their own daily budget (LLM_USER_DAILY_CAP), both
+ * at once or neither. Fails closed: if the store is unavailable no LLM call
+ * is made.
  */
-export async function takeLlmBudget(config: Config, calls = 1): Promise<boolean> {
+export async function takeLlmBudget(config: Config, ownerHmac: string | null, calls = 1): Promise<LlmBudgetDecision> {
   try {
-    const result = await deps().repo().consumeLlmCalls(calls, config.llmDailyCap)
-    if (!result.allowed) console.warn(`[api] LLM daily cap reached (${result.used}/${config.llmDailyCap})`)
-    return result.allowed
+    const owner = ownerHmac ? { key: ownerHmac.slice(0, 22), cap: config.llmUserDailyCap } : undefined
+    const result = await deps().repo().consumeLlmCalls(calls, config.llmDailyCap, owner)
+    if (result.allowed) return { allowed: true }
+    if (result.deniedBy === 'owner') return { allowed: false, reason: 'owner', message: LLM_USER_CAP_MESSAGE }
+    console.warn(`[api] LLM daily cap reached (${result.used}/${config.llmDailyCap})`)
+    return { allowed: false, reason: 'global', message: LLM_CAP_MESSAGE }
   } catch (err) {
     console.error(`[api] LLM budget check failed (denying the call): ${err instanceof Error ? err.message : err}`)
-    return false
+    return { allowed: false, reason: 'global', message: LLM_CAP_MESSAGE }
   }
 }

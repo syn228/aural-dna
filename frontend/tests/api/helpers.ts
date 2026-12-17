@@ -23,7 +23,7 @@ export const TEST_ENV: Record<string, string> = {
 const ENV_KEYS = [
   ...Object.keys(TEST_ENV),
   'SPOTIFY_REDIRECT_URI', 'OPENAI_MODEL', 'LASTFM_API_KEY', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY',
-  'SUPABASE_SERVICE_ROLE_KEY', 'APP_URL', 'VERCEL',
+  'SUPABASE_SERVICE_ROLE_KEY', 'APP_URL', 'VERCEL', 'LLM_USER_DAILY_CAP',
 ]
 
 export type Route = (request: Request, url: URL) => Response | Promise<Response>

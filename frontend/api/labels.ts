@@ -11,8 +11,8 @@
  * {"fallback": true}; fallbacks are not cached, so asking again retries.
  *
  * Needs a session. Rate-limited per user and IP; a request that needs the
- * model takes one call from the daily LLM budget. Either limit → 429 with
- * Retry-After before anything is streamed.
+ * model takes one call from the daily LLM budgets (global and per user).
+ * Any of these → 429 with Retry-After before anything is streamed.
  */
 import { getConfig } from './_lib/config.js'
 import { deps } from './_lib/deps.js'
@@ -25,7 +25,7 @@ import {
   fallbackLabel,
   streamModelLabels,
 } from './_lib/labels.js'
-import { LLM_CAP_MESSAGE, enforceLimit, secondsUntilUtcMidnight, takeLlmBudget, tooManyRequests } from './_lib/limits.js'
+import { enforceLimit, secondsUntilUtcMidnight, takeLlmBudget, tooManyRequests } from './_lib/limits.js'
 import { openaiClient } from './_lib/llm.js'
 import { ownerKey, requireSession } from './_lib/session.js'
 
@@ -69,7 +69,8 @@ export const POST = route(async ctx => {
   const config = getConfig()
   const session = requireSession(ctx, config)
   const clusters = parseClusters(await readJson(ctx.request, MAX_BODY_BYTES))
-  await enforceLimit('labels', ctx.request, config, ownerKey(config, session))
+  const owner = ownerKey(config, session)
+  await enforceLimit('labels', ctx.request, config, owner)
 
   const ready: [LabelCluster, Label][] = []
   const pending: LabelCluster[] = []
@@ -80,8 +81,9 @@ export const POST = route(async ctx => {
   }
 
   const client = pending.length ? openaiClient(config) : null
-  if (client && !(await takeLlmBudget(config))) {
-    throw tooManyRequests(LLM_CAP_MESSAGE, secondsUntilUtcMidnight(deps().now()))
+  if (client) {
+    const budget = await takeLlmBudget(config, owner)
+    if (!budget.allowed) throw tooManyRequests(budget.message, secondsUntilUtcMidnight(deps().now()))
   }
 
   const encoder = new TextEncoder()

@@ -13,12 +13,12 @@ import { MAX_PAYLOAD_JSON_BYTES } from '../../api/_lib/analysis.ts'
 import { type PgServer, findPostgres, startPostgres } from './pg.ts'
 
 const MIGRATIONS = join(import.meta.dirname, '../../../supabase/migrations')
-const TABLES = ['artist_tags', 'analyses', 'rate_limits', 'llm_usage']
+const TABLES = ['artist_tags', 'analyses', 'rate_limits', 'llm_usage', 'llm_owner_usage']
 const FUNCTIONS = [
   'get_artist_tags(text[])',
   'merge_analysis_labels(uuid,text,jsonb)',
   'rate_limit_hit(text,integer,integer,integer)',
-  'llm_consume(integer,integer)',
+  'llm_consume(integer,integer,text,integer)',
   'purge_expired()',
 ]
 
@@ -176,6 +176,37 @@ describe.skipIf(!bin)('supabase migration (real Postgres)', () => {
     expect(take(9, 5)).toBe('f|5')
     expect(take(1, 10)).toBe('t|6')
   })
+
+  it('takes LLM calls from an owner’s daily budget too: both caps or nothing', () => {
+    pg.sql('truncate public.llm_usage, public.llm_owner_usage')
+    const take = (n: number, owner: string | null, ownerCap: number | null, cap = 100) =>
+      pg.sql(`set role service_role; select allowed, used_calls, coalesce(owner_calls::text, '-'), coalesce(denied_by, '-')
+                from public.llm_consume(${n}, ${cap}, ${owner ? `'${owner}'` : 'null'}, ${ownerCap ?? 'null'});`)
+    expect(take(2, 'alice', 3)).toBe('t|2|2|-')
+    expect(take(2, 'alice', 3)).toBe('f|2|2|owner') // alice would go over her 3
+    expect(take(1, 'alice', 3)).toBe('t|3|3|-')
+    expect(take(1, 'bob', 3)).toBe('t|4|1|-') // bob has his own
+    expect(take(1, 'bob', 3, 4)).toBe('f|4|1|global') // the global cap, and bob's count is not taken
+    expect(take(1, null, null)).toBe('t|5|-|-') // no owner: the global cap only
+    expect(pg.sql(`select owner_key || '=' || calls from public.llm_owner_usage order by 1`)).toBe('alice=3\nbob=1')
+    expect(pg.sqlError(`select * from public.llm_consume(1, 5, 'x', null)`)).toMatch(/invalid llm_consume/)
+  })
+
+  it('never takes more than a cap, however many calls arrive at once', async () => {
+    pg.sql('truncate public.llm_usage, public.llm_owner_usage')
+    // 30 connections × 5 calls each, all at once: a global cap of 60, and
+    // owner caps of 10 for 3 owners (who would want 50 each)
+    const call = (i: number) => `select allowed from public.llm_consume(1, 60, ${i % 3 === 0 ? 'null' : `'owner-${i % 3}'`}, ${i % 3 === 0 ? 'null' : 10});`
+    const sessions = Array.from({ length: 30 }, (_, i) => pg.sqlAsync(`set role service_role;\n${call(i).repeat(5)}`))
+    const granted = (await Promise.all(sessions)).map(out => out.split('\n').filter(line => line === 't').length)
+    expect(granted.reduce((a, b) => a + b, 0)).toBe(Number(pg.sql('select calls from public.llm_usage')))
+    expect(Number(pg.sql('select calls from public.llm_usage'))).toBeLessThanOrEqual(60)
+    expect(pg.sql(`select owner_key || '=' || calls from public.llm_owner_usage order by 1`)).toBe('owner-1=10\nowner-2=10')
+    // the 50 calls without an owner fill the rest of the global cap exactly
+    expect(Number(pg.sql('select calls from public.llm_usage'))).toBe(60)
+    const byOwner = [0, 1, 2].map(o => granted.filter((_, i) => i % 3 === o).reduce((a, b) => a + b, 0))
+    expect(byOwner).toEqual([40, 10, 10])
+  }, 60_000)
 
   it('returns artist tags for a list of keys', () => {
     pg.sql(`set role service_role;

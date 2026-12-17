@@ -228,6 +228,19 @@ describe('POST /api/labels', () => {
     expect((await post([CLUSTERS[0]])).status).toBe(200)
   })
 
+  it('answers 429 once the user’s own daily LLM quota is spent; others still get names', async () => {
+    process.env.LLM_USER_DAILY_CAP = '1'
+    serveStream()
+    await readAll(await post([CLUSTERS[0]]))
+    const res = await post([CLUSTERS[1]])
+    expect(res.status).toBe(429)
+    expect((await res.json()).detail).toMatch(/your share of today/)
+    expect(res.headers.get('retry-after')).toBe(String(12 * 3600))
+    const other = await post([CLUSTERS[1]], sessionCookie(ctx, { uid: 'user-2' }))
+    expect(other.status).toBe(200)
+    await readAll(other)
+  })
+
   it('is rate-limited per user', async () => {
     serveStream()
     for (let i = 0; i < LIMITS.labels.perOwner; i++) await readAll(await post([CLUSTERS[0]]))

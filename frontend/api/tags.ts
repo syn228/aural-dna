@@ -11,7 +11,7 @@
  * → LLM in parallel chunks, within a deadline; see _lib/tags.ts. Needs a
  * session. Every name not in the cache counts against the per-user and
  * per-IP rate limits (cache hits are free); each LLM call is taken from the
- * daily LLM budget. When a limit or the deadline stops part of the work,
+ * daily LLM budgets (global, and the user's own). When a limit or the deadline stops part of the work,
  * the answer is partial (`partial: true`, with a `detail` to show) or, if a
  * limit left nothing at all tagged, 429 with Retry-After.
  */
@@ -73,12 +73,12 @@ export const POST = route(async ctx => {
     openai: openaiClient(config),
     model: config.openaiModel,
     chargeUncached: count => checkLimit('tags', ctx.request, config, owner, count),
-    takeLlmCall: () => takeLlmBudget(config),
+    takeLlmCall: () => takeLlmBudget(config, owner),
     budgetRetryAfter: () => secondsUntilUtcMidnight(deps().now()),
   })
 
   if (result.denied > 0) {
-    const detail = result.denyReason === 'budget' ? LLM_CAP_MESSAGE : LIMITS.tags.message
+    const detail = result.denyReason === 'budget' ? (result.budgetMessage ?? LLM_CAP_MESSAGE) : LIMITS.tags.message
     const tagged = result.stats.requested - result.stats.untagged
     if (tagged === 0) throw tooManyRequests(detail, result.retryAfter)
     return json({ tags: result.tags, stats: result.stats, partial: true, detail })

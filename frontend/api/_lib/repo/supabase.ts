@@ -11,6 +11,7 @@ import type {
   AnalysisRecord,
   ArtistTagRow,
   LlmBudgetResult,
+  LlmOwnerCap,
   NewAnalysis,
   RateLimitResult,
   Repository,
@@ -131,12 +132,23 @@ export class SupabaseRepository implements Repository {
     return { allowed: row.allowed, hits: row.hit_count, retryAfter: row.retry_after_s }
   }
 
-  async consumeLlmCalls(calls: number, cap: number): Promise<LlmBudgetResult> {
-    const data = check('llm_consume', await this.db.rpc('llm_consume', { p_calls: calls, p_cap: cap })) as
-      | { allowed: boolean; used_calls: number }[]
-      | null
+  async consumeLlmCalls(calls: number, cap: number, owner?: LlmOwnerCap): Promise<LlmBudgetResult> {
+    const data = check(
+      'llm_consume',
+      await this.db.rpc('llm_consume', {
+        p_calls: calls,
+        p_cap: cap,
+        p_owner: owner?.key ?? null,
+        p_owner_cap: owner?.cap ?? null,
+      }),
+    ) as { allowed: boolean; used_calls: number; owner_calls: number | null; denied_by: 'global' | 'owner' | null }[] | null
     const row = data?.[0]
     if (!row) throw new RepositoryError('llm_consume', { message: 'no row returned' })
-    return { allowed: row.allowed, used: row.used_calls }
+    return {
+      allowed: row.allowed,
+      used: row.used_calls,
+      ...(row.owner_calls !== null && row.owner_calls !== undefined ? { ownerUsed: row.owner_calls } : {}),
+      ...(row.denied_by ? { deniedBy: row.denied_by } : {}),
+    }
   }
 }

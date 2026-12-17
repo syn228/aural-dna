@@ -40,6 +40,8 @@ export interface PgServer {
   sql(query: string, options?: { tuplesOnly?: boolean }): string
   /** Run SQL and return the error message it fails with (or null if it succeeds). */
   sqlError(query: string): string | null
+  /** sql() in its own psql process without blocking: run several at once for concurrency tests. */
+  sqlAsync(query: string): Promise<string>
   stop(): Promise<void>
 }
 
@@ -64,12 +66,11 @@ export async function startPostgres(bin: PgBin): Promise<PgServer> {
   let log = ''
   server.stderr?.on('data', chunk => (log += chunk))
 
+  const psqlArgs = (tuplesOnly: boolean) => [
+    '-h', base, '-p', port, '-U', 'postgres', '-d', 'postgres', '-X', '-q', '-v', 'ON_ERROR_STOP=1', ...(tuplesOnly ? ['-At'] : []),
+  ]
   const psql = (input: string, tuplesOnly: boolean) =>
-    spawnSync(
-      join(bin.dir, 'psql'),
-      ['-h', base, '-p', port, '-U', 'postgres', '-d', 'postgres', '-X', '-q', '-v', 'ON_ERROR_STOP=1', ...(tuplesOnly ? ['-At'] : [])],
-      { input, encoding: 'utf8', ...owner },
-    )
+    spawnSync(join(bin.dir, 'psql'), psqlArgs(tuplesOnly), { input, encoding: 'utf8', ...owner })
 
   for (let i = 0; ; i++) {
     if (psql('select 1', true).status === 0) break
@@ -86,6 +87,18 @@ export async function startPostgres(bin: PgBin): Promise<PgServer> {
     sqlError(query) {
       const r = psql(query, true)
       return r.status === 0 ? null : r.stderr.trim()
+    },
+    sqlAsync(query) {
+      return new Promise((resolve, reject) => {
+        const child = spawn(join(bin.dir, 'psql'), psqlArgs(true), { stdio: ['pipe', 'pipe', 'pipe'], ...owner })
+        let out = ''
+        let err = ''
+        child.stdout.on('data', chunk => (out += chunk))
+        child.stderr.on('data', chunk => (err += chunk))
+        child.on('error', reject)
+        child.on('close', code => (code === 0 ? resolve(out.trim()) : reject(new Error(err || `psql exited with ${code}`))))
+        child.stdin.end(query)
+      })
     },
     async stop() {
       server.kill('SIGINT')

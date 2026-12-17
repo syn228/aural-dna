@@ -75,6 +75,15 @@ create table if not exists public.llm_usage (
   calls integer not null default 0 check (calls >= 0)
 );
 
+-- LLM calls per session owner (a prefix of the owner HMAC) per UTC day, for
+-- the LLM_USER_DAILY_CAP cap.
+create table if not exists public.llm_owner_usage (
+  day       date not null,
+  owner_key text not null check (char_length(owner_key) between 1 and 128),
+  calls     integer not null default 0 check (calls >= 0),
+  primary key (day, owner_key)
+);
+
 -- ---------------------------------------------------------------------------
 -- Functions (called by the API through PostgREST RPC)
 -- ---------------------------------------------------------------------------
@@ -141,41 +150,63 @@ begin
 end;
 $$;
 
--- Take p_calls LLM calls from today's (UTC) budget of p_cap, all or nothing.
-create or replace function public.llm_consume(p_calls integer, p_cap integer)
-returns table (allowed boolean, used_calls integer)
+-- Take p_calls LLM calls from today's (UTC) global budget of p_cap and, when
+-- p_owner is given, from that owner's budget of p_owner_cap: both or neither.
+-- The owner's row and then the day's row are locked (always in that order,
+-- so concurrent calls queue instead of deadlocking) before either is
+-- checked, so parallel calls can never take more than a cap. denied_by says
+-- which cap refused. (An earlier draft had only p_calls and p_cap: drop it.)
+drop function if exists public.llm_consume(integer, integer);
+create or replace function public.llm_consume(p_calls integer, p_cap integer, p_owner text default null, p_owner_cap integer default null)
+returns table (allowed boolean, used_calls integer, owner_calls integer, denied_by text)
 language plpgsql
 set search_path = ''
 as $$
 declare
-  v_day  date := (now() at time zone 'utc')::date;
-  v_used integer;
+  v_day   date := (now() at time zone 'utc')::date;
+  v_used  integer;
+  v_owner integer;
 begin
-  if p_calls is null or p_calls < 1 or p_cap is null or p_cap < 0 then
+  if p_calls is null or p_calls < 1 or p_cap is null or p_cap < 0
+     or (p_owner is not null and (p_owner_cap is null or p_owner_cap < 0)) then
     raise exception 'invalid llm_consume arguments';
   end if;
 
-  if p_calls <= p_cap then
-    insert into public.llm_usage as u (day, calls)
-    values (v_day, p_calls)
-    on conflict (day) do update set calls = u.calls + excluded.calls
-      where u.calls + excluded.calls <= p_cap
-    returning u.calls into v_used;
+  -- Lock (creating if needed) and read both counters
+  if p_owner is not null then
+    insert into public.llm_owner_usage as o (day, owner_key, calls)
+    values (v_day, p_owner, 0)
+    on conflict (day, owner_key) do update set calls = o.calls
+    returning o.calls into v_owner;
   end if;
+  insert into public.llm_usage as u (day, calls)
+  values (v_day, 0)
+  on conflict (day) do update set calls = u.calls
+  returning u.calls into v_used;
 
-  if v_used is not null then
-    allowed := true;
-    used_calls := v_used;
-  else
+  if p_owner is not null and v_owner + p_calls > p_owner_cap then
     allowed := false;
-    select coalesce((select u.calls from public.llm_usage u where u.day = v_day), 0) into used_calls;
+    denied_by := 'owner';
+  elsif v_used + p_calls > p_cap then
+    allowed := false;
+    denied_by := 'global';
+  else
+    update public.llm_usage u set calls = u.calls + p_calls where u.day = v_day returning u.calls into v_used;
+    if p_owner is not null then
+      update public.llm_owner_usage o set calls = o.calls + p_calls
+       where o.day = v_day and o.owner_key = p_owner
+      returning o.calls into v_owner;
+    end if;
+    allowed := true;
   end if;
+  used_calls := v_used;
+  owner_calls := v_owner;
   return next;
 end;
 $$;
 
--- Retention: expired analyses, rate-limit windows older than two days and
--- LLM usage older than 90 days.
+-- Retention: expired analyses, rate-limit windows older than two days,
+-- global LLM usage older than 90 days and per-owner usage older than two.
 create or replace function public.purge_expired()
 returns void
 language sql
@@ -184,6 +215,7 @@ as $$
   delete from public.analyses where expires_at <= now();
   delete from public.rate_limits where window_start < now() - interval '2 days';
   delete from public.llm_usage where day < (now() at time zone 'utc')::date - 90;
+  delete from public.llm_owner_usage where day < (now() at time zone 'utc')::date - 2;
 $$;
 
 -- ---------------------------------------------------------------------------
@@ -194,6 +226,7 @@ alter table public.artist_tags enable row level security;
 alter table public.analyses    enable row level security;
 alter table public.rate_limits enable row level security;
 alter table public.llm_usage   enable row level security;
+alter table public.llm_owner_usage enable row level security;
 
 -- Supabase's default privileges grant new tables and functions in public to
 -- anon and authenticated; take that back (RLS alone would already block rows).
@@ -203,7 +236,7 @@ declare
 begin
   foreach r in array array['anon', 'authenticated'] loop
     if exists (select 1 from pg_roles where rolname = r) then
-      execute format('revoke all on table public.artist_tags, public.analyses, public.rate_limits, public.llm_usage from %I', r);
+      execute format('revoke all on table public.artist_tags, public.analyses, public.rate_limits, public.llm_usage, public.llm_owner_usage from %I', r);
     end if;
   end loop;
 end;
@@ -212,7 +245,7 @@ $$;
 revoke all on function public.get_artist_tags(text[]) from public;
 revoke all on function public.merge_analysis_labels(uuid, text, jsonb) from public;
 revoke all on function public.rate_limit_hit(text, integer, integer, integer) from public;
-revoke all on function public.llm_consume(integer, integer) from public;
+revoke all on function public.llm_consume(integer, integer, text, integer) from public;
 revoke all on function public.purge_expired() from public;
 
 do $$
@@ -224,18 +257,18 @@ begin
       execute format('revoke all on function public.get_artist_tags(text[]) from %I', r);
       execute format('revoke all on function public.merge_analysis_labels(uuid, text, jsonb) from %I', r);
       execute format('revoke all on function public.rate_limit_hit(text, integer, integer, integer) from %I', r);
-      execute format('revoke all on function public.llm_consume(integer, integer) from %I', r);
+      execute format('revoke all on function public.llm_consume(integer, integer, text, integer) from %I', r);
       execute format('revoke all on function public.purge_expired() from %I', r);
     end if;
   end loop;
 
   -- The API's role (service_role bypasses RLS on Supabase).
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    grant select, insert, update, delete on table public.artist_tags, public.analyses, public.rate_limits, public.llm_usage to service_role;
+    grant select, insert, update, delete on table public.artist_tags, public.analyses, public.rate_limits, public.llm_usage, public.llm_owner_usage to service_role;
     grant execute on function public.get_artist_tags(text[]) to service_role;
     grant execute on function public.merge_analysis_labels(uuid, text, jsonb) to service_role;
     grant execute on function public.rate_limit_hit(text, integer, integer, integer) to service_role;
-    grant execute on function public.llm_consume(integer, integer) to service_role;
+    grant execute on function public.llm_consume(integer, integer, text, integer) to service_role;
     grant execute on function public.purge_expired() to service_role;
   end if;
 end;
