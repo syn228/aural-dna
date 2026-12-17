@@ -193,19 +193,38 @@ describe.skipIf(!bin)('supabase migration (real Postgres)', () => {
   })
 
   it('never takes more than a cap, however many calls arrive at once', async () => {
-    pg.sql('truncate public.llm_usage, public.llm_owner_usage')
-    // 30 connections × 5 calls each, all at once: a global cap of 60, and
-    // owner caps of 10 for 3 owners (who would want 50 each)
-    const call = (i: number) => `select allowed from public.llm_consume(1, 60, ${i % 3 === 0 ? 'null' : `'owner-${i % 3}'`}, ${i % 3 === 0 ? 'null' : 10});`
-    const sessions = Array.from({ length: 30 }, (_, i) => pg.sqlAsync(`set role service_role;\n${call(i).repeat(5)}`))
-    const granted = (await Promise.all(sessions)).map(out => out.split('\n').filter(line => line === 't').length)
-    expect(granted.reduce((a, b) => a + b, 0)).toBe(Number(pg.sql('select calls from public.llm_usage')))
-    expect(Number(pg.sql('select calls from public.llm_usage'))).toBeLessThanOrEqual(60)
-    expect(pg.sql(`select owner_key || '=' || calls from public.llm_owner_usage order by 1`)).toBe('owner-1=10\nowner-2=10')
-    // the 50 calls without an owner fill the rest of the global cap exactly
-    expect(Number(pg.sql('select calls from public.llm_usage'))).toBe(60)
-    const byOwner = [0, 1, 2].map(o => granted.filter((_, i) => i % 3 === o).reduce((a, b) => a + b, 0))
-    expect(byOwner).toEqual([40, 10, 10])
+    // 30 connections × 5 calls each, all at once, for 3 owners with a
+    // daily cap of 10 each (who would want 50 each)
+    const storm = async (globalCap: number, owned: (i: number) => boolean) => {
+      pg.sql('truncate public.llm_usage, public.llm_owner_usage')
+      const call = (i: number) =>
+        `select allowed from public.llm_consume(1, ${globalCap}, ${owned(i) ? `'owner-${i % 3}', 10` : 'null, null'});`
+      const sessions = Array.from({ length: 30 }, (_, i) => pg.sqlAsync(`set role service_role;\n${call(i).repeat(5)}`))
+      const granted = (await Promise.all(sessions)).map(out => out.split('\n').filter(line => line === 't').length)
+      const byGroup = [0, 1, 2].map(o => granted.filter((_, i) => i % 3 === o).reduce((a, b) => a + b, 0))
+      return { byGroup, total: granted.reduce((a, b) => a + b, 0), used: Number(pg.sql('select calls from public.llm_usage')) }
+    }
+
+    // Only the owner caps bind: each owner gets exactly 10
+    const owners = await storm(1000, () => true)
+    expect(owners.byGroup).toEqual([10, 10, 10])
+    expect(owners.used).toBe(30)
+    expect(pg.sql(`select owner_key || '=' || calls from public.llm_owner_usage order by 1`)).toBe('owner-0=10\nowner-1=10\nowner-2=10')
+
+    // Both bind (a third of the calls have no owner): never more than the
+    // global 60, never more than 10 for an owner, and the counts match what
+    // was granted (which owner gets how much depends on arrival order)
+    const mixed = await storm(60, i => i % 3 !== 0)
+    expect(mixed.total).toBe(mixed.used)
+    expect(mixed.used).toBe(60) // demand (50 + 10 + 10) exceeds 60, so the cap fills exactly
+    const [, owner1, owner2] = mixed.byGroup
+    expect(owner1).toBeLessThanOrEqual(10)
+    expect(owner2).toBeLessThanOrEqual(10)
+    const counts = Object.fromEntries(
+      pg.sql(`select owner_key || '=' || calls from public.llm_owner_usage`).split('\n').filter(Boolean).map(l => l.split('=')),
+    )
+    expect(Number(counts['owner-1'] ?? 0)).toBe(owner1)
+    expect(Number(counts['owner-2'] ?? 0)).toBe(owner2)
   }, 60_000)
 
   it('returns artist tags for a list of keys', () => {
