@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 
 // Friendly copy for the ?auth_error= codes the backend's OAuth callback sends
 const AUTH_ERRORS = {

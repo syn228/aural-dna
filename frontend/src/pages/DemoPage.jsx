@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router'
 import DashboardPage from './DashboardPage'
 import { useDemoAnalysis } from '../hooks/useDemoAnalysis'
 import { useBrowserEngineDemo } from '../hooks/useBrowserEngineDemo'

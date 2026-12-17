@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "d3": "^7.9.0",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8",
     "umap-js": "1.4.0"
   },
   "devDependencies": {
