@@ -4,9 +4,13 @@
  * so only this key can use them; see supabase/migrations/.
  *
  * Expiry is filtered on every read, so retention holds even if the daily
- * pg_cron purge is not running.
+ * pg_cron purge is not running. A write the schema's size caps refuse
+ * (check_violation on analyses_payload_size / analyses_labels_size) is a 413,
+ * like the API's own caps; any other database error is a RepositoryError (500).
  */
 import { type SupabaseClient, createClient } from '@supabase/supabase-js'
+import { ANALYSIS_TOO_LARGE, LABELS_TOO_LONG } from '../analysis.js'
+import { HttpError } from '../http.js'
 import type {
   AnalysisRecord,
   ArtistTagRow,
@@ -28,9 +32,23 @@ export class RepositoryError extends Error {
   }
 }
 
+/** Postgres check_violation */
+const CHECK_VIOLATION = '23514'
+/** The migration's size caps, and what to tell the user (413) when one refuses a write. */
+const SIZE_CONSTRAINTS: Record<string, string> = {
+  analyses_payload_size: ANALYSIS_TOO_LARGE,
+  analyses_labels_size: LABELS_TOO_LONG,
+}
+
 function check<T>(operation: string, result: { data: T; error: { message?: string; code?: string } | null }): T {
-  if (result.error) throw new RepositoryError(operation, result.error)
-  return result.data
+  const { error } = result
+  if (!error) return result.data
+  if (error.code === CHECK_VIOLATION) {
+    // "new row for relation \"analyses\" violates check constraint \"analyses_labels_size\""
+    const constraint = Object.keys(SIZE_CONSTRAINTS).find(name => error.message?.includes(`"${name}"`))
+    if (constraint) throw new HttpError(413, SIZE_CONSTRAINTS[constraint])
+  }
+  throw new RepositoryError(operation, error)
 }
 
 export class SupabaseRepository implements Repository {

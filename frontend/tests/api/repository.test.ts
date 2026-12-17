@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { getRepository } from '../../api/_lib/repo/index.ts'
 import { MemoryRepository } from '../../api/_lib/repo/memory.ts'
-import { SupabaseRepository } from '../../api/_lib/repo/supabase.ts'
+import { RepositoryError, SupabaseRepository } from '../../api/_lib/repo/supabase.ts'
 import { FakeUpstream, jsonResponse } from './helpers.ts'
 
 const DAY = 24 * 3600 * 1000
@@ -175,6 +175,28 @@ describe('SupabaseRepository (against a fake PostgREST)', () => {
       { p_calls: 1, p_cap: 500, p_owner: 'owner', p_owner_cap: 60 },
       { p_id: 'id', p_k: '5', p_labels: { 0: { label: 'L', description: 'D' } } },
     ])
+  })
+
+  it('answers 413 when the schema’s size caps refuse a write (check_violation), 500 for other checks', async () => {
+    const violation = (constraint: string) =>
+      jsonResponse(
+        { code: '23514', details: 'Failing row contains (…)', hint: null, message: `new row for relation "analyses" violates check constraint "${constraint}"` },
+        400,
+      )
+    upstream.on('POST', `${URL_}/rest/v1/analyses`, () => violation('analyses_payload_size'))
+    upstream.on('POST', `${URL_}/rest/v1/rpc/merge_analysis_labels`, () => violation('analyses_labels_size'))
+    await expect(repo.createAnalysis({ source: 'spotify', owner_hmac: null, payload: {} })).rejects.toMatchObject({
+      name: 'HttpError',
+      status: 413,
+      detail: 'This analysis is too large to save.',
+    })
+    await expect(repo.mergeAnalysisLabels('id', '5', {})).rejects.toMatchObject({
+      status: 413,
+      detail: 'These archetype names are too long to save.',
+    })
+    // another check constraint is a server error, not the user's
+    upstream.on('POST', `${URL_}/rest/v1/analyses`, () => violation('analyses_source_check'))
+    await expect(repo.createAnalysis({ source: 'spotify', owner_hmac: null, payload: {} })).rejects.toThrow(RepositoryError)
   })
 
   it('throws on database errors', async () => {

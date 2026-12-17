@@ -58,6 +58,10 @@ export type LabelsByK = AnalysisRecord['labels']
 
 const invalid = (what: string) => new HttpError(400, `Invalid analysis: ${what}.`)
 
+/** 413 details: the payload, or the merged labels, are over the size caps (ours or the database's). */
+export const ANALYSIS_TOO_LARGE = 'This analysis is too large to save.'
+export const LABELS_TOO_LONG = 'These archetype names are too long to save.'
+
 const isText = (v: unknown, max = MAX_TEXT): v is string => typeof v === 'string' && v.length <= max
 const isCount = (v: unknown, max = 100_000): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max
 const isCoord = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6
@@ -150,7 +154,7 @@ export function validatePayload(raw: unknown): AnalysisPayload {
     meta: { n_dropped: meta.n_dropped as number, projection: meta.projection },
   }
   if (Buffer.byteLength(JSON.stringify(payload), 'utf8') > MAX_PAYLOAD_JSON_BYTES) {
-    throw new HttpError(413, 'This analysis is too large to save.')
+    throw new HttpError(413, ANALYSIS_TOO_LARGE)
   }
   return payload
 }

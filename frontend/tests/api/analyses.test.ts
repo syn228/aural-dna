@@ -6,7 +6,9 @@ import { SESSION_MAX_AGE_S, ownerKey } from '../../api/_lib/session.ts'
 import { DELETE as removeOne, GET as getOne, PATCH as patchOne, PUT as putOne } from '../../api/analyses/[id].ts'
 import { DELETE as removeMine, POST as create } from '../../api/analyses/index.ts'
 import { GET as latest } from '../../api/analyses/latest.ts'
-import { makeSession, req, sessionCookie, useApiTestContext } from './helpers.ts'
+import { setDeps } from '../../api/_lib/deps.ts'
+import { SupabaseRepository } from '../../api/_lib/repo/supabase.ts'
+import { jsonResponse, makeSession, req, sessionCookie, useApiTestContext } from './helpers.ts'
 
 const ctx = useApiTestContext()
 const DAY = 24 * 3600 * 1000
@@ -142,6 +144,29 @@ describe('POST /api/analyses', () => {
     expect(res.status).toBe(413)
     expect(body.detail).toMatch(/too large/)
     expect(ctx.repo.analyses.size).toBe(0)
+  })
+
+  it('answers 413 when the database’s own size caps refuse the analysis or its labels (Supabase)', async () => {
+    const SUPABASE = 'https://project.supabase.co'
+    const violation = (constraint: string) => () =>
+      jsonResponse({ code: '23514', details: null, hint: null, message: `new row for relation "analyses" violates check constraint "${constraint}"` }, 400)
+    const supabase = new SupabaseRepository(SUPABASE, 'sb_secret_test', { fetch: ctx.upstream.fetch, now: () => ctx.clock.now })
+    setDeps({ fetch: ctx.upstream.fetch, now: () => ctx.clock.now, repo: () => supabase })
+    ctx.upstream
+      .on('POST', `${SUPABASE}/rest/v1/rpc/rate_limit_hit`, () => jsonResponse([{ allowed: true, hit_counts: [1, 1], retry_after_s: 60 }]))
+      .on('POST', `${SUPABASE}/rest/v1/analyses`, violation('analyses_payload_size'))
+    const { res, body } = await save()
+    expect(res.status).toBe(413)
+    expect(body.detail).toBe('This analysis is too large to save.')
+
+    const id = '00000000-0000-4000-8000-000000000000'
+    const record = { id, created_at: '', updated_at: '', expires_at: '', source: 'spotify', owner_hmac: ownerKey(getConfig(), makeSession(ctx, { uid: 'alice' })), payload: makePayload(), labels: {} }
+    ctx.upstream
+      .on('GET', `${SUPABASE}/rest/v1/analyses`, () => jsonResponse(record))
+      .on('POST', `${SUPABASE}/rest/v1/rpc/merge_analysis_labels`, violation('analyses_labels_size'))
+    const labelled = await patch(id, { 3: { 0: { label: 'A', description: 'B' } } })
+    expect(labelled.status).toBe(413)
+    expect((await labelled.json()).detail).toBe('These archetype names are too long to save.')
   })
 
   it('keeps one analysis per user: saving a new one deletes the older ones', async () => {

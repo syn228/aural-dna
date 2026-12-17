@@ -9,10 +9,11 @@
  * gets 404. DELETE needs only the session cookie, not Spotify's say-so (see
  * DELETE /api/analyses). Label updates are rate-limited per user and IP, and the merged
  * labels of one analysis are capped (MAX_LABELS_JSON_BYTES → 413; the
- * database enforces its own cap too).
+ * database enforces its own cap too, also answered 413).
  */
 import {
   type AnalysisPayload,
+  LABELS_TOO_LONG,
   MAX_LABELS_JSON_BYTES,
   analysisIdFrom,
   mayAccess,
@@ -61,7 +62,7 @@ const updateLabels = route(async ctx => {
   await enforceLimit('labelSaves', ctx.request, config, owner)
   const labels = validateLabels(body, record.payload as AnalysisPayload)
   if (Buffer.byteLength(JSON.stringify(mergedLabels(record.labels, labels)), 'utf8') > MAX_LABELS_JSON_BYTES) {
-    throw new HttpError(413, 'These archetype names are too long to save.')
+    throw new HttpError(413, LABELS_TOO_LONG)
   }
   const repo = deps().repo()
   for (const [k, perCluster] of Object.entries(labels)) {
