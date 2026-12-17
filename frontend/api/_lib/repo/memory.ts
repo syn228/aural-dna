@@ -11,6 +11,7 @@ import {
   type LlmBudgetResult,
   type LlmOwnerCap,
   type NewAnalysis,
+  type RateLimitCounter,
   type RateLimitResult,
   type Repository,
 } from './types.js'
@@ -110,15 +111,20 @@ export class MemoryRepository implements Repository {
     return n
   }
 
-  async hitRateLimit(key: string, windowSeconds: number, limit: number, cost = 1): Promise<RateLimitResult> {
+  async hitRateLimits(counters: RateLimitCounter[], windowSeconds: number, cost = 1): Promise<RateLimitResult> {
+    // As the SQL function's argument check
+    if (counters.length < 1 || counters.length > 8 || new Set(counters.map(c => c.key)).size !== counters.length || cost < 1) {
+      throw new Error('invalid rate limit arguments')
+    }
     const now = this.now()
     const windowMs = windowSeconds * 1000
     const start = Math.floor(now / windowMs) * windowMs
-    const id = `${key}@${start}`
-    const before = this.rateLimits.get(id) ?? 0
-    const allowed = before + cost <= limit
-    const hits = allowed ? before + cost : before
-    this.rateLimits.set(id, hits)
+    const ids = counters.map(c => `${c.key}@${start}`)
+    // No await between the reads and the writes: atomic, as the row locks make it in SQL
+    const before = ids.map(id => this.rateLimits.get(id) ?? 0)
+    const allowed = counters.every((c, i) => before[i] + cost <= c.limit)
+    const hits = allowed ? before.map(h => h + cost) : before
+    if (allowed) ids.forEach((id, i) => this.rateLimits.set(id, hits[i]))
     // Forget past windows now and then
     if (this.rateLimits.size > 10_000) {
       for (const k of this.rateLimits.keys()) if (Number(k.slice(k.lastIndexOf('@') + 1)) < start) this.rateLimits.delete(k)

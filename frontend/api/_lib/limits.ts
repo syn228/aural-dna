@@ -90,8 +90,10 @@ export interface LimitDecision {
 
 /**
  * Count this request (as `cost` hits, default one) against the named limit,
- * for the session owner (if any) and the client IP. A request that would
- * go over is refused and not counted. Fails open (allows) if the store is
+ * for the client IP and the session owner (if any), all or nothing: a
+ * request that would take either over its limit is refused and counted for
+ * neither (so a user over their own limit does not use up the budget of
+ * everyone behind the same IP). Fails open (allows) if the store is
  * unavailable: these limits pace honest users; the LLM budget below is the
  * hard stop.
  */
@@ -104,15 +106,12 @@ export async function checkLimit(
 ): Promise<LimitDecision> {
   const limit: Limit = LIMITS[name]
   if (cost <= 0) return { allowed: true, retryAfter: 0 }
-  const repo = deps().repo()
   const ipKey = keyedHash(sessionSecret(config), PURPOSE.rateLimit, rateLimitAddress(clientIp(request))).slice(0, 22)
-  const checks = [repo.hitRateLimit(`${name}:ip:${ipKey}`, limit.windowSeconds, limit.perIp, cost)]
-  if (ownerHmac) checks.push(repo.hitRateLimit(`${name}:o:${ownerHmac.slice(0, 22)}`, limit.windowSeconds, limit.perOwner, cost))
+  const counters = [{ key: `${name}:ip:${ipKey}`, limit: limit.perIp }]
+  if (ownerHmac) counters.push({ key: `${name}:o:${ownerHmac.slice(0, 22)}`, limit: limit.perOwner })
   try {
-    const results = await Promise.all(checks)
-    const denied = results.filter(r => !r.allowed)
-    if (denied.length === 0) return { allowed: true, retryAfter: 0 }
-    return { allowed: false, retryAfter: Math.max(...denied.map(r => r.retryAfter)) }
+    const result = await deps().repo().hitRateLimits(counters, limit.windowSeconds, cost)
+    return result.allowed ? { allowed: true, retryAfter: 0 } : { allowed: false, retryAfter: result.retryAfter }
   } catch (err) {
     console.error(`[api] rate limit check failed (allowing the request): ${err instanceof Error ? err.message : err}`)
     return { allowed: true, retryAfter: 0 }

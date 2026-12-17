@@ -34,10 +34,16 @@ export interface NewAnalysis {
   payload: unknown
 }
 
+export interface RateLimitCounter {
+  /** Counter key (an HMAC-derived id, never a raw id or address). */
+  key: string
+  limit: number
+}
+
 export interface RateLimitResult {
   allowed: boolean
-  /** Hits counted in this window so far (including these if allowed). */
-  hits: number
+  /** Per counter, in the order given: hits counted in this window so far (including these if allowed). */
+  hits: number[]
   /** Seconds until the window resets. */
   retryAfter: number
 }
@@ -81,11 +87,11 @@ export interface Repository {
   deleteOwnerAnalyses(ownerHmac: string, options?: { createdBefore?: string }): Promise<number>
 
   /**
-   * Count `cost` hits (default 1) for key in the current fixed window of
-   * windowSeconds, atomically and all or nothing: hits that would go over
-   * the limit are refused and not counted.
+   * Count `cost` hits (default 1) on every counter (at most 8, distinct
+   * keys) in the current fixed window of windowSeconds, atomically and all
+   * or nothing: unless every counter stays within its limit, none is counted.
    */
-  hitRateLimit(key: string, windowSeconds: number, limit: number, cost?: number): Promise<RateLimitResult>
+  hitRateLimits(counters: RateLimitCounter[], windowSeconds: number, cost?: number): Promise<RateLimitResult>
   /**
    * Atomically take `calls` LLM calls from today's (UTC) budget of `cap` and,
    * if given, from the owner's own daily budget too; all or nothing.

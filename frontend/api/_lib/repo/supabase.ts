@@ -13,6 +13,7 @@ import type {
   LlmBudgetResult,
   LlmOwnerCap,
   NewAnalysis,
+  RateLimitCounter,
   RateLimitResult,
   Repository,
 } from './types.js'
@@ -122,14 +123,19 @@ export class SupabaseRepository implements Repository {
     return data?.length ?? 0
   }
 
-  async hitRateLimit(key: string, windowSeconds: number, limit: number, cost = 1): Promise<RateLimitResult> {
+  async hitRateLimits(counters: RateLimitCounter[], windowSeconds: number, cost = 1): Promise<RateLimitResult> {
     const data = check(
       'rate_limit_hit',
-      await this.db.rpc('rate_limit_hit', { p_key: key, p_window_seconds: windowSeconds, p_limit: limit, p_cost: cost }),
-    ) as { allowed: boolean; hit_count: number; retry_after_s: number }[] | null
+      await this.db.rpc('rate_limit_hit', {
+        p_keys: counters.map(c => c.key),
+        p_limits: counters.map(c => c.limit),
+        p_window_seconds: windowSeconds,
+        p_cost: cost,
+      }),
+    ) as { allowed: boolean; hit_counts: number[]; retry_after_s: number }[] | null
     const row = data?.[0]
     if (!row) throw new RepositoryError('rate_limit_hit', { message: 'no row returned' })
-    return { allowed: row.allowed, hits: row.hit_count, retryAfter: row.retry_after_s }
+    return { allowed: row.allowed, hits: row.hit_counts, retryAfter: row.retry_after_s }
   }
 
   async consumeLlmCalls(calls: number, cap: number, owner?: LlmOwnerCap): Promise<LlmBudgetResult> {

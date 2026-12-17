@@ -47,22 +47,35 @@ describe('MemoryRepository', () => {
     expect((await repo.getAnalysis(a.id))!.payload).toEqual({ list: [1] })
   })
 
+  const hit = (key: string, windowSeconds: number, limit: number, cost?: number) => repo.hitRateLimits([{ key, limit }], windowSeconds, cost)
+
   it('counts rate-limit hits in fixed windows', async () => {
     now = Date.parse('2026-12-17T12:00:10Z')
-    expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: true, hits: 1, retryAfter: 50 })
-    expect((await repo.hitRateLimit('k', 60, 2)).allowed).toBe(true)
+    expect(await hit('k', 60, 2)).toEqual({ allowed: true, hits: [1], retryAfter: 50 })
+    expect((await hit('k', 60, 2)).allowed).toBe(true)
     // refused hits are not counted
-    expect(await repo.hitRateLimit('k', 60, 2)).toEqual({ allowed: false, hits: 2, retryAfter: 50 })
-    expect((await repo.hitRateLimit('other', 60, 2)).allowed).toBe(true)
+    expect(await hit('k', 60, 2)).toEqual({ allowed: false, hits: [2], retryAfter: 50 })
+    expect((await hit('other', 60, 2)).allowed).toBe(true)
     now += 50_000
-    expect((await repo.hitRateLimit('k', 60, 2)).hits).toBe(1)
+    expect((await hit('k', 60, 2)).hits).toEqual([1])
   })
 
   it('counts weighted rate-limit hits all or nothing', async () => {
-    expect(await repo.hitRateLimit('w', 600, 10, 6)).toMatchObject({ allowed: true, hits: 6 })
-    expect(await repo.hitRateLimit('w', 600, 10, 5)).toMatchObject({ allowed: false, hits: 6 })
-    expect(await repo.hitRateLimit('w', 600, 10, 4)).toMatchObject({ allowed: true, hits: 10 })
-    expect(await repo.hitRateLimit('w2', 600, 10, 11)).toMatchObject({ allowed: false, hits: 0 })
+    expect(await hit('w', 600, 10, 6)).toMatchObject({ allowed: true, hits: [6] })
+    expect(await hit('w', 600, 10, 5)).toMatchObject({ allowed: false, hits: [6] })
+    expect(await hit('w', 600, 10, 4)).toMatchObject({ allowed: true, hits: [10] })
+    expect(await hit('w2', 600, 10, 11)).toMatchObject({ allowed: false, hits: [0] })
+  })
+
+  it('counts several counters together: all of them, or none', async () => {
+    const both = () => repo.hitRateLimits([{ key: 'ip', limit: 5 }, { key: 'owner', limit: 2 }], 600)
+    expect(await both()).toMatchObject({ allowed: true, hits: [1, 1] })
+    expect(await both()).toMatchObject({ allowed: true, hits: [2, 2] })
+    // the owner is at their limit: the IP is not counted either
+    expect(await both()).toMatchObject({ allowed: false, hits: [2, 2] })
+    expect(await hit('ip', 600, 5)).toMatchObject({ allowed: true, hits: [3] })
+    await expect(repo.hitRateLimits([{ key: 'a', limit: 1 }, { key: 'a', limit: 1 }], 60)).rejects.toThrow(/invalid/)
+    await expect(repo.hitRateLimits([], 60)).rejects.toThrow(/invalid/)
   })
 
   it('takes LLM calls from a daily budget, all or nothing', async () => {
@@ -151,14 +164,14 @@ describe('SupabaseRepository (against a fake PostgREST)', () => {
 
   it('calls the SQL functions with the migration’s parameter names', async () => {
     upstream
-      .on('POST', `${URL_}/rest/v1/rpc/rate_limit_hit`, () => jsonResponse([{ allowed: false, hit_count: 7, retry_after_s: 12 }]))
+      .on('POST', `${URL_}/rest/v1/rpc/rate_limit_hit`, () => jsonResponse([{ allowed: false, hit_counts: [7, 2], retry_after_s: 12 }]))
       .on('POST', `${URL_}/rest/v1/rpc/llm_consume`, () => jsonResponse([{ allowed: false, used_calls: 3, owner_calls: 60, denied_by: 'owner' }]))
       .on('POST', `${URL_}/rest/v1/rpc/merge_analysis_labels`, () => jsonResponse(true))
-    expect(await repo.hitRateLimit('k', 60, 5, 3)).toEqual({ allowed: false, hits: 7, retryAfter: 12 })
+    expect(await repo.hitRateLimits([{ key: 'ip', limit: 9 }, { key: 'o', limit: 5 }], 60, 3)).toEqual({ allowed: false, hits: [7, 2], retryAfter: 12 })
     expect(await repo.consumeLlmCalls(1, 500, { key: 'owner', cap: 60 })).toEqual({ allowed: false, used: 3, ownerUsed: 60, deniedBy: 'owner' })
     expect(await repo.mergeAnalysisLabels('id', '5', { 0: { label: 'L', description: 'D' } })).toBe(true)
     expect(upstream.calls.map(c => JSON.parse(c.body!))).toEqual([
-      { p_key: 'k', p_window_seconds: 60, p_limit: 5, p_cost: 3 },
+      { p_keys: ['ip', 'o'], p_limits: [9, 5], p_window_seconds: 60, p_cost: 3 },
       { p_calls: 1, p_cap: 500, p_owner: 'owner', p_owner_cap: 60 },
       { p_id: 'id', p_k: '5', p_labels: { 0: { label: 'L', description: 'D' } } },
     ])

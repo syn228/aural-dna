@@ -116,35 +116,55 @@ as $$
   select exists (select 1 from updated);
 $$;
 
--- Count p_cost hits for p_key in the current fixed window, all or nothing:
--- hits that would go over p_limit are refused and not counted. Atomic under
--- concurrency. (An earlier draft had no p_cost: drop that signature.)
+-- Count p_cost hits for every key of p_keys (each against its own limit in
+-- p_limits) in the current fixed window of p_window_seconds, all or
+-- nothing: unless every key stays within its limit, no key is counted (so a
+-- user over their own limit does not use up the budget of everyone sharing
+-- their IP). The counters are locked in key order (concurrent calls with
+-- overlapping keys queue instead of deadlocking) before any is checked.
+-- hit_counts follows the order of p_keys. (Earlier drafts counted one key
+-- per call: drop those signatures.)
 drop function if exists public.rate_limit_hit(text, integer, integer);
-create or replace function public.rate_limit_hit(p_key text, p_window_seconds integer, p_limit integer, p_cost integer default 1)
-returns table (allowed boolean, hit_count integer, retry_after_s integer)
+drop function if exists public.rate_limit_hit(text, integer, integer, integer);
+create or replace function public.rate_limit_hit(p_keys text[], p_limits integer[], p_window_seconds integer, p_cost integer default 1)
+returns table (allowed boolean, hit_counts integer[], retry_after_s integer)
 language plpgsql
 set search_path = ''
 as $$
 declare
   v_now    timestamptz := now();
+  v_n      integer := coalesce(cardinality(p_keys), 0);
   v_window timestamptz;
-  v_hits   integer;
+  v_hits   integer[];
+  v_key    text;
+  v_count  integer;
 begin
-  if p_window_seconds is null or p_window_seconds < 1 or p_limit is null or p_limit < 0 or p_cost is null or p_cost < 1 then
+  if v_n < 1 or v_n > 8 or v_n <> coalesce(cardinality(p_limits), 0)
+     or array_position(p_keys, null) is not null or array_position(p_limits, null) is not null
+     or exists (select 1 from unnest(p_limits) l where l < 0)
+     or (select count(distinct k) from unnest(p_keys) k) <> v_n
+     or p_window_seconds is null or p_window_seconds < 1 or p_cost is null or p_cost < 1 then
     raise exception 'invalid rate limit arguments';
   end if;
   v_window := to_timestamp(floor(extract(epoch from v_now) / p_window_seconds) * p_window_seconds);
 
-  if p_cost <= p_limit then
+  -- Lock (creating if needed) and read every counter, in key order
+  v_hits := array_fill(0, array[v_n]);
+  for v_key in select k from unnest(p_keys) k order by k collate "C" loop
     insert into public.rate_limits as r (key, window_start, hits)
-    values (p_key, v_window, p_cost)
-    on conflict (key, window_start) do update set hits = r.hits + excluded.hits
-      where r.hits + excluded.hits <= p_limit
-    returning r.hits into v_hits;
-  end if;
+    values (v_key, v_window, 0)
+    on conflict (key, window_start) do update set hits = r.hits
+    returning r.hits into v_count;
+    v_hits[array_position(p_keys, v_key)] := v_count;
+  end loop;
 
-  allowed := v_hits is not null;
-  hit_count := coalesce(v_hits, (select r.hits from public.rate_limits r where r.key = p_key and r.window_start = v_window), 0);
+  allowed := not exists (select 1 from unnest(v_hits, p_limits) c(hits, lim) where c.hits + p_cost > c.lim);
+  if allowed then
+    update public.rate_limits r set hits = r.hits + p_cost
+     where r.key = any (p_keys) and r.window_start = v_window;
+    v_hits := array(select h + p_cost from unnest(v_hits) with ordinality u(h, i) order by i);
+  end if;
+  hit_counts := v_hits;
   retry_after_s := greatest(1, ceil(extract(epoch from (v_window + make_interval(secs => p_window_seconds) - v_now)))::integer);
   return next;
 end;
@@ -244,7 +264,7 @@ $$;
 
 revoke all on function public.get_artist_tags(text[]) from public;
 revoke all on function public.merge_analysis_labels(uuid, text, jsonb) from public;
-revoke all on function public.rate_limit_hit(text, integer, integer, integer) from public;
+revoke all on function public.rate_limit_hit(text[], integer[], integer, integer) from public;
 revoke all on function public.llm_consume(integer, integer, text, integer) from public;
 revoke all on function public.purge_expired() from public;
 
@@ -256,7 +276,7 @@ begin
     if exists (select 1 from pg_roles where rolname = r) then
       execute format('revoke all on function public.get_artist_tags(text[]) from %I', r);
       execute format('revoke all on function public.merge_analysis_labels(uuid, text, jsonb) from %I', r);
-      execute format('revoke all on function public.rate_limit_hit(text, integer, integer, integer) from %I', r);
+      execute format('revoke all on function public.rate_limit_hit(text[], integer[], integer, integer) from %I', r);
       execute format('revoke all on function public.llm_consume(integer, integer, text, integer) from %I', r);
       execute format('revoke all on function public.purge_expired() from %I', r);
     end if;
@@ -267,7 +287,7 @@ begin
     grant select, insert, update, delete on table public.artist_tags, public.analyses, public.rate_limits, public.llm_usage, public.llm_owner_usage to service_role;
     grant execute on function public.get_artist_tags(text[]) to service_role;
     grant execute on function public.merge_analysis_labels(uuid, text, jsonb) to service_role;
-    grant execute on function public.rate_limit_hit(text, integer, integer, integer) to service_role;
+    grant execute on function public.rate_limit_hit(text[], integer[], integer, integer) to service_role;
     grant execute on function public.llm_consume(integer, integer, text, integer) to service_role;
     grant execute on function public.purge_expired() to service_role;
   end if;

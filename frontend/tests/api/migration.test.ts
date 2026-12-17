@@ -17,7 +17,7 @@ const TABLES = ['artist_tags', 'analyses', 'rate_limits', 'llm_usage', 'llm_owne
 const FUNCTIONS = [
   'get_artist_tags(text[])',
   'merge_analysis_labels(uuid,text,jsonb)',
-  'rate_limit_hit(text,integer,integer,integer)',
+  'rate_limit_hit(text[],integer[],integer,integer)',
   'llm_consume(integer,integer,text,integer)',
   'purge_expired()',
 ]
@@ -83,7 +83,7 @@ describe.skipIf(!bin)('supabase migration (real Postgres)', () => {
 
   it('denies the anon role at the database, not just by policy', () => {
     expect(pg.sqlError('set role anon; select * from public.analyses;')).toMatch(/permission denied/)
-    expect(pg.sqlError("set role anon; select * from public.rate_limit_hit('k', 60, 5);")).toMatch(/permission denied/)
+    expect(pg.sqlError("set role anon; select * from public.rate_limit_hit(array['k'], array[5], 60);")).toMatch(/permission denied/)
     expect(pg.sqlError("set role authenticated; insert into public.artist_tags (artist_key, source) values ('x', 'llm');")).toMatch(
       /permission denied/,
     )
@@ -148,25 +148,92 @@ describe.skipIf(!bin)('supabase migration (real Postgres)', () => {
   })
 
   it('counts rate-limit hits per key and window', () => {
-    const hit = (key: string) => pg.sql(`set role service_role; select allowed, hit_count, retry_after_s > 0 and retry_after_s <= 60 from public.rate_limit_hit('${key}', 60, 2);`)
+    const hit = (key: string) =>
+      pg.sql(`set role service_role; select allowed, hit_counts[1], retry_after_s > 0 and retry_after_s <= 60 from public.rate_limit_hit(array['${key}'], array[2], 60);`)
     expect(hit('labels:s:one')).toBe('t|1|t')
     expect(hit('labels:s:one')).toBe('t|2|t')
     // refused hits are not counted
     expect(hit('labels:s:one')).toBe('f|2|t')
     expect(hit('labels:s:one')).toBe('f|2|t')
     expect(hit('labels:s:two')).toBe('t|1|t')
-    expect(pg.sqlError(`select * from public.rate_limit_hit('k', 0, 1)`)).toMatch(/invalid rate limit/)
-    expect(pg.sqlError(`select * from public.rate_limit_hit('k', 60, 1, 0)`)).toMatch(/invalid rate limit/)
+    for (const bad of [
+      "array['k'], array[1], 0", // window
+      "array['k'], array[1], 60, 0", // cost
+      "array['k'], array[1, 2], 60", // one limit per key
+      "array['k', 'k'], array[1, 1], 60", // distinct keys
+      "array[]::text[], array[]::integer[], 60",
+      "array['k', null], array[1, 1], 60",
+      "array['k'], array[-1], 60",
+    ]) {
+      expect(pg.sqlError(`select * from public.rate_limit_hit(${bad})`), bad).toMatch(/invalid rate limit/)
+    }
   })
 
   it('counts weighted hits all or nothing', () => {
-    const hit = (cost: number) => pg.sql(`set role service_role; select allowed, hit_count from public.rate_limit_hit('tags:o:x', 600, 10, ${cost});`)
+    const hit = (cost: number) =>
+      pg.sql(`set role service_role; select allowed, hit_counts[1] from public.rate_limit_hit(array['tags:o:x'], array[10], 600, ${cost});`)
     expect(hit(6)).toBe('t|6')
     expect(hit(5)).toBe('f|6') // would go over: nothing taken
     expect(hit(4)).toBe('t|10')
     expect(hit(1)).toBe('f|10')
-    expect(pg.sql(`set role service_role; select allowed, hit_count from public.rate_limit_hit('tags:o:y', 600, 10, 11);`)).toBe('f|0')
+    expect(pg.sql(`set role service_role; select allowed, hit_counts[1] from public.rate_limit_hit(array['tags:o:y'], array[10], 600, 11);`)).toBe('f|0')
   })
+
+  it('counts the owner and the IP together: both or neither', () => {
+    // keys deliberately out of order: hit_counts follows p_keys, not the lock order
+    const hit = (owner: string, ownerLimit = 2) =>
+      pg.sql(`set role service_role; select allowed, array_to_string(hit_counts, ',')
+                from public.rate_limit_hit(array['lib:o:${owner}', 'lib:ip:shared'], array[${ownerLimit}, 5], 600);`)
+    expect(hit('alice')).toBe('t|1,1')
+    expect(hit('alice')).toBe('t|2,2')
+    expect(hit('alice')).toBe('f|2,2') // alice is at her limit: the IP is not counted either
+    expect(hit('alice')).toBe('f|2,2')
+    expect(hit('bob')).toBe('t|1,3')
+    expect(hit('carol', 10)).toBe('t|1,4')
+    expect(hit('carol', 10)).toBe('t|2,5')
+    expect(hit('carol', 10)).toBe('f|2,5') // now the IP refuses, and carol is not counted
+    expect(pg.sql(`select key || '=' || hits from public.rate_limits where key like 'lib:%' order by key`)).toBe(
+      'lib:ip:shared=5\nlib:o:alice=2\nlib:o:bob=1\nlib:o:carol=2',
+    )
+  })
+
+  it('never goes over a rate limit, nor deadlocks, however many requests arrive at once', async () => {
+    // 30 connections × 10 requests: 3 owners (limit 10 each) behind one IP
+    // (limit 1000, or 24), some passing the keys IP-first, others owner-first
+    const storm = async (ipLimit: number) => {
+      pg.sql("delete from public.rate_limits where key like 'storm:%'")
+      const call = (i: number) => {
+        const owner = `'storm:o:${i % 3}', 10`
+        const ip = `'storm:ip', ${ipLimit}`
+        const [k1, k2] = i % 2 ? [owner, ip] : [ip, owner]
+        const [key1, limit1] = k1.split(', ')
+        const [key2, limit2] = k2.split(', ')
+        return `select allowed from public.rate_limit_hit(array[${key1}, ${key2}], array[${limit1}, ${limit2}], 600);`
+      }
+      const sessions = Array.from({ length: 30 }, (_, i) => pg.sqlAsync(`set role service_role;\n${call(i).repeat(10)}`))
+      const granted = (await Promise.all(sessions)).map(out => out.split('\n').filter(line => line === 't').length)
+      const byOwner = [0, 1, 2].map(o => granted.filter((_, i) => i % 3 === o).reduce((a, b) => a + b, 0))
+      const counts = Object.fromEntries(
+        pg.sql(`select key || '=' || hits from public.rate_limits where key like 'storm:%'`).split('\n').map(l => l.split('=')),
+      )
+      return { byOwner, total: granted.reduce((a, b) => a + b, 0), counts }
+    }
+
+    // Only the owner limits bind: each owner gets exactly 10, and the IP
+    // counts only what was granted (30), not the 300 requests
+    const owners = await storm(1000)
+    expect(owners.byOwner).toEqual([10, 10, 10])
+    expect(owners.counts).toEqual({ 'storm:ip': '30', 'storm:o:0': '10', 'storm:o:1': '10', 'storm:o:2': '10' })
+
+    // The IP binds too: exactly 24 granted in all, and every counter matches
+    const shared = await storm(24)
+    expect(shared.total).toBe(24)
+    expect(shared.counts['storm:ip']).toBe('24')
+    shared.byOwner.forEach((n, o) => {
+      expect(n).toBeLessThanOrEqual(10)
+      expect(Number(shared.counts[`storm:o:${o}`])).toBe(n)
+    })
+  }, 60_000)
 
   it('takes LLM calls from a daily budget, all or nothing', () => {
     const take = (n: number, cap: number) => pg.sql(`set role service_role; select allowed, used_calls from public.llm_consume(${n}, ${cap});`)
