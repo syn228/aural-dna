@@ -125,9 +125,12 @@ describe('vercel.json', () => {
     expect(headers['X-Content-Type-Options']).toBe('nosniff')
   })
 
-  it('gives the LLM routes 60 s and runs in iad1 (near Supabase us-east-1)', () => {
+  it('gives the LLM routes 120 s on Fluid compute, above their own deadlines, and runs in iad1 (near Supabase us-east-1)', async () => {
+    const { TAGS_DEADLINE_MS, CACHE_WRITE_GRACE_MS } = await import('../../api/_lib/tags.ts')
     expect(config.regions).toEqual(['iad1'])
-    expect(config.functions['api/tags.ts'].maxDuration).toBe(60)
-    expect(config.functions['api/labels.ts'].maxDuration).toBe(60)
+    expect(config.fluid).toBe(true) // 120 s is within Hobby's limit only with Fluid compute
+    expect(config.functions['api/tags.ts'].maxDuration).toBe(120)
+    expect(config.functions['api/labels.ts'].maxDuration).toBe(120)
+    expect(TAGS_DEADLINE_MS + CACHE_WRITE_GRACE_MS).toBeLessThanOrEqual(50_000)
   })
 })
