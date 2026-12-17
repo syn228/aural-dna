@@ -93,10 +93,11 @@ export class MemoryRepository implements Repository {
     return this.analyses.delete(id)
   }
 
-  async deleteOwnerAnalyses(ownerHmac: string, exceptId?: string): Promise<number> {
+  async deleteOwnerAnalyses(ownerHmac: string, options: { createdBefore?: string } = {}): Promise<number> {
+    const before = options.createdBefore ? Date.parse(options.createdBefore) : Infinity
     let n = 0
     for (const [id, record] of this.analyses) {
-      if (record.owner_hmac === ownerHmac && id !== exceptId) {
+      if (record.owner_hmac === ownerHmac && Date.parse(record.created_at) < before) {
         this.analyses.delete(id)
         n++
       }

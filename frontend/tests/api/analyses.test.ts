@@ -74,14 +74,13 @@ describe('POST /api/analyses', () => {
     ['too many tracks', (p: any) => (p.tracks = Array.from({ length: 301 }, (_, i) => ({ ...p.tracks[0], track_id: `t${i}` })))],
     ['a duplicate track id', (p: any) => (p.tracks[1].track_id = p.tracks[0].track_id)],
     ['an odd track id', (p: any) => (p.tracks[0].track_id = '../x')],
-    ['a non-Spotify image', (p: any) => (p.tracks[0].album_art_url = 'https://evil.example/x.png')],
-    ['a javascript: link', (p: any) => (p.tracks[0].spotify_url = 'javascript:alert(1)')],
     ['a track without genres', (p: any) => (p.tracks[0].genres = [])],
-    ['too many genres', (p: any) => (p.tracks[0].genres = Array.from({ length: 13 }, (_, i) => `g${i}`))],
+    ['only blank genres', (p: any) => (p.tracks[0].genres = ['', ' '])],
+    ['a genre that is not a string', (p: any) => (p.tracks[0].genres = ['jazz', 7])],
+    ['a name that is not a string', (p: any) => (p.tracks[0].artist_name = 42)],
     ['an unknown time range', (p: any) => (p.tracks[0].time_ranges = ['forever'])],
     ['a non-numeric coordinate', (p: any) => (p.tracks[0].x = '1')],
     ['a huge coordinate', (p: any) => (p.tracks[0].y = 1e9)],
-    ['a long name', (p: any) => (p.tracks[0].track_name = 'x'.repeat(301))],
     ['k outside 3..8', (p: any) => (p.clusters_by_k['9'] = p.clusters_by_k['8'])],
     ['k written oddly', (p: any) => (p.clusters_by_k['05'] = p.clusters_by_k['5'])],
     ['more clusters than k', (p: any) => (p.clusters_by_k['3'].n_clusters = 4)],
@@ -98,6 +97,27 @@ describe('POST /api/analyses', () => {
     expect(res.status).toBe(400)
     expect(body.detail).toMatch(/^Invalid analysis/)
     expect(ctx.repo.analyses.size).toBe(0)
+  })
+
+  it('trims cosmetic fields instead of rejecting the save', async () => {
+    const payload = makePayload() as any
+    Object.assign(payload.tracks[0], {
+      track_name: 'x'.repeat(299) + '😀', // a cut must not split the surrogate pair
+      artist_name: 'y'.repeat(400),
+      album_art_url: 'https://evil.example/x.png',
+      spotify_url: 'javascript:alert(1)',
+      genres: ['jazz', 'jazz', '', 'g'.repeat(90), ...Array.from({ length: 13 }, (_, i) => `g${i}`)],
+    })
+    payload.tracks[1].album_art_url = 42
+    const { res, body } = await save(alice(), payload)
+    expect(res.status).toBe(201)
+    const [first, second] = (ctx.repo.analyses.get(body.id)!.payload as any).tracks
+    expect(first.track_name).toBe('x'.repeat(299))
+    expect(first.artist_name).toBe('y'.repeat(300))
+    expect(first).toMatchObject({ album_art_url: null, spotify_url: null })
+    expect(first.genres).toEqual(['jazz', 'g'.repeat(80), ...Array.from({ length: 10 }, (_, i) => `g${i}`)])
+    expect(second.album_art_url).toBeNull()
+    expect(second.spotify_url).toBe('https://open.spotify.com/track/track1')
   })
 
   it('rejects oversized bodies, non-JSON, cross-site requests and requests without a session', async () => {
@@ -131,6 +151,50 @@ describe('POST /api/analyses', () => {
     const second = (await save()).body.id
     expect([...ctx.repo.analyses.keys()].sort()).toEqual([bobs, second].sort())
     expect((await get(first, alice())).status).toBe(404)
+  })
+
+  it('never lets two saves at once delete each other: the later one wins', async () => {
+    // Both are created before either cleans up
+    const createAnalysis = ctx.repo.createAnalysis.bind(ctx.repo)
+    const created: string[] = []
+    let release!: () => void
+    const bothCreated = new Promise<void>(r => (release = r))
+    ctx.repo.createAnalysis = async input => {
+      ctx.clock.now += 1 // the second one is a little later
+      const record = await createAnalysis(input)
+      created.push(record.id)
+      if (created.length === 2) release()
+      await bothCreated
+      return record
+    }
+    const [a, b] = await Promise.all([save(), save()])
+    expect([a.res.status, b.res.status]).toEqual([201, 201])
+    expect([...ctx.repo.analyses.keys()]).toEqual([created[1]])
+    // Bob's are never touched
+    ctx.repo.createAnalysis = createAnalysis
+    const bobs = (await save(bob())).body.id
+    ctx.clock.now += 1000
+    await save()
+    expect(ctx.repo.analyses.has(bobs)).toBe(true)
+  })
+
+  it('still answers 201 when deleting the older analyses fails', async () => {
+    await save()
+    ctx.clock.now += 1000
+    ctx.repo.deleteOwnerAnalyses = async () => {
+      throw new Error('database unavailable')
+    }
+    const errors: unknown[] = []
+    const original = console.error
+    console.error = (...args: unknown[]) => void errors.push(args)
+    try {
+      const { res, body } = await save()
+      expect(res.status).toBe(201)
+      expect(ctx.repo.analyses.has(body.id)).toBe(true)
+    } finally {
+      console.error = original
+    }
+    expect(String(errors[0])).toMatch(/deleting older analyses failed/)
   })
 
   it('is rate-limited per user', async () => {

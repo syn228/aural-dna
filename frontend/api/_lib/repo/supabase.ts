@@ -114,9 +114,9 @@ export class SupabaseRepository implements Repository {
     return (data?.length ?? 0) > 0
   }
 
-  async deleteOwnerAnalyses(ownerHmac: string, exceptId?: string): Promise<number> {
+  async deleteOwnerAnalyses(ownerHmac: string, options: { createdBefore?: string } = {}): Promise<number> {
     let query = this.db.from('analyses').delete().eq('owner_hmac', ownerHmac)
-    if (exceptId) query = query.neq('id', exceptId)
+    if (options.createdBefore) query = query.lt('created_at', options.createdBefore)
     const data = check('delete owner analyses', await query.select('id'))
     return data?.length ?? 0
   }

@@ -23,6 +23,7 @@ export const MAX_GENRES = 12
  */
 export const MAX_PAYLOAD_JSON_BYTES = 448 * 1024
 const MAX_TEXT = 300
+const MAX_GENRE = 80
 const MAX_LABEL = 80
 const MAX_DESCRIPTION = 600
 const TIME_RANGES = new Set(['short_term', 'medium_term', 'long_term'])
@@ -61,30 +62,41 @@ const isText = (v: unknown, max = MAX_TEXT): v is string => typeof v === 'string
 const isCount = (v: unknown, max = 100_000): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= max
 const isCoord = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6
 
+/** s cut to at most max UTF-16 units, without splitting a surrogate pair. */
+export function clip(s: string, max: number): string {
+  if (s.length <= max) return s
+  const cut = s.slice(0, max)
+  return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut
+}
+
+/**
+ * One track, rebuilt from known fields. Structural problems (ids, types,
+ * coordinates) reject the save; cosmetic ones don't: over-long names and
+ * genres are cut, surplus genres dropped, and album art or links that are not
+ * on Spotify's hosts become null.
+ */
 function track(raw: unknown, i: number): StoredTrack {
   const t = raw as Record<string, unknown> | null
   const where = `tracks[${i}]`
   if (!t || typeof t !== 'object') throw invalid(where)
   if (typeof t.track_id !== 'string' || !TRACK_ID.test(t.track_id)) throw invalid(`${where}.track_id`)
-  if (!isText(t.track_name) || !isText(t.artist_name)) throw invalid(`${where} names`)
-  const art = t.album_art_url ?? null
-  if (art !== null && !(typeof art === 'string' && ART_URL.test(art))) throw invalid(`${where}.album_art_url`)
-  const link = t.spotify_url ?? null
-  if (link !== null && !(typeof link === 'string' && SPOTIFY_URL.test(link))) throw invalid(`${where}.spotify_url`)
-  if (!Array.isArray(t.genres) || t.genres.length === 0 || t.genres.length > MAX_GENRES || !t.genres.every(g => isText(g, 80) && g)) {
-    throw invalid(`${where}.genres`)
-  }
+  if (typeof t.track_name !== 'string' || typeof t.artist_name !== 'string') throw invalid(`${where} names`)
+  const art = typeof t.album_art_url === 'string' && ART_URL.test(t.album_art_url) ? t.album_art_url : null
+  const link = typeof t.spotify_url === 'string' && SPOTIFY_URL.test(t.spotify_url) ? t.spotify_url : null
+  if (!Array.isArray(t.genres) || !t.genres.every(g => typeof g === 'string')) throw invalid(`${where}.genres`)
+  const genres = [...new Set((t.genres as string[]).map(g => clip(g, MAX_GENRE)).filter(g => g.trim()))].slice(0, MAX_GENRES)
+  if (genres.length === 0) throw invalid(`${where}.genres`)
   if (!Array.isArray(t.time_ranges) || t.time_ranges.length > 3 || !t.time_ranges.every(r => TIME_RANGES.has(r as string))) {
     throw invalid(`${where}.time_ranges`)
   }
   if (!isCoord(t.x) || !isCoord(t.y)) throw invalid(`${where} coordinates`)
   return {
     track_id: t.track_id,
-    track_name: t.track_name,
-    artist_name: t.artist_name,
-    album_art_url: art as string | null,
-    spotify_url: link as string | null,
-    genres: [...(t.genres as string[])],
+    track_name: clip(t.track_name, MAX_TEXT),
+    artist_name: clip(t.artist_name, MAX_TEXT),
+    album_art_url: art,
+    spotify_url: link,
+    genres,
     time_ranges: [...new Set(t.time_ranges as string[])],
     x: t.x,
     y: t.y,

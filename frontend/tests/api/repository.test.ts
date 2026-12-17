@@ -35,7 +35,7 @@ describe('MemoryRepository', () => {
     await repo.mergeAnalysisLabels(b.id, '5', { 0: { label: 'A', description: '' } })
     await repo.mergeAnalysisLabels(b.id, '5', { 1: { label: 'B', description: '' } })
     expect((await repo.getAnalysis(b.id))?.labels).toEqual({ 5: { 0: { label: 'A', description: '' }, 1: { label: 'B', description: '' } } })
-    expect(await repo.deleteOwnerAnalyses('alice', b.id)).toBe(1)
+    expect(await repo.deleteOwnerAnalyses('alice', { createdBefore: b.created_at })).toBe(1)
     expect(await repo.getAnalysis(a.id)).toBeNull()
     expect(await repo.deleteOwnerAnalyses('alice')).toBe(1)
     expect(repo.analyses.size).toBe(1)
@@ -118,6 +118,17 @@ describe('SupabaseRepository (against a fake PostgREST)', () => {
     expect(url.searchParams.get('expires_at')).toBe('gt.2026-12-17T12:00:00.000Z')
     expect(url.searchParams.get('order')).toBe('created_at.desc')
     expect(url.searchParams.get('limit')).toBe('1')
+  })
+
+  it('deletes an owner’s analyses created before a time', async () => {
+    upstream.on('DELETE', `${URL_}/rest/v1/analyses`, () => jsonResponse([{ id: 'a' }, { id: 'b' }]))
+    expect(await repo.deleteOwnerAnalyses('owner', { createdBefore: '2026-12-17T12:00:00.123456+00:00' })).toBe(2)
+    expect(await repo.deleteOwnerAnalyses('owner')).toBe(2)
+    const [before, all] = upstream.calls.map(c => new URL(c.url).searchParams)
+    expect(before.get('owner_hmac')).toBe('eq.owner')
+    expect(before.get('created_at')).toBe('lt.2026-12-17T12:00:00.123456+00:00')
+    expect(all.get('owner_hmac')).toBe('eq.owner')
+    expect(all.has('created_at')).toBe(false)
   })
 
   it('calls the SQL functions with the migration’s parameter names', async () => {

@@ -63,8 +63,11 @@ export interface Repository {
   /** Merge labels for one k into an unexpired analysis (per cluster); false if there is none. */
   mergeAnalysisLabels(id: string, k: string, labels: Record<string, { label: string; description: string }>): Promise<boolean>
   deleteAnalysis(id: string): Promise<boolean>
-  /** Delete the owner's analyses (except one id, if given); returns how many. */
-  deleteOwnerAnalyses(ownerHmac: string, exceptId?: string): Promise<number>
+  /**
+   * Delete the owner's analyses — only those created before `createdBefore`
+   * (an ISO timestamp), if given; returns how many.
+   */
+  deleteOwnerAnalyses(ownerHmac: string, options?: { createdBefore?: string }): Promise<number>
 
   /** Count one hit for key in the current fixed window of windowSeconds. */
   hitRateLimit(key: string, windowSeconds: number, limit: number): Promise<RateLimitResult>

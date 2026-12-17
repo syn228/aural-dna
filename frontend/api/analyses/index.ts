@@ -2,8 +2,10 @@
  * POST   /api/analyses  <AnalysisPayload>  → 201 { id, created_at, expires_at }
  *   Saves an analysis computed in the browser (see _lib/analysis.ts), for 30
  *   days, linked to the session's Spotify user by an HMAC of their id. Each
- *   user keeps one: their older analyses are deleted. Needs a session;
- *   rate-limited per user and IP.
+ *   user keeps one: their analyses created before this one are deleted (so
+ *   two saves at once never delete each other; the later one wins). A failed
+ *   clean-up doesn't fail the save. Needs a session; rate-limited per user
+ *   and IP.
  *
  * DELETE /api/analyses  → { deleted: n }
  *   "Delete my data": removes every analysis of the session's user.
@@ -26,7 +28,12 @@ export const POST = route(async ctx => {
 
   const repo = deps().repo()
   const record = await repo.createAnalysis({ source: 'spotify', owner_hmac: owner, payload })
-  await repo.deleteOwnerAnalyses(owner, record.id)
+  try {
+    await repo.deleteOwnerAnalyses(owner, { createdBefore: record.created_at })
+  } catch (err) {
+    // The new analysis is saved; older ones expire on their own
+    console.error(`[api] deleting older analyses failed: ${err instanceof Error ? err.message : err}`)
+  }
   return json({ id: record.id, created_at: record.created_at, expires_at: record.expires_at }, { status: 201 })
 })
 
