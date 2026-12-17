@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { LIMITS } from '../../api/_lib/limits.ts'
 import { GET as library } from '../../api/library/spotify.ts'
-import { jsonResponse, req, sessionCookie, setCookies, useApiTestContext } from './helpers.ts'
+import { POST as tagsRoute } from '../../api/tags.ts'
+import { OPENAI_CHAT, chatCompletion, jsonResponse, req, sessionCookie, setCookies, useApiTestContext } from './helpers.ts'
 
 const ctx = useApiTestContext()
 const TOP = 'https://api.spotify.com/v1/me/top/tracks'
@@ -63,6 +64,28 @@ describe('GET /api/library/spotify', () => {
     ])
     // No genres here: the browser asks /api/tags
     expect(body.tracks[0]).not.toHaveProperty('genres')
+  })
+
+  it('lists the distinct artists and signs that set for /api/tags, for this user only', async () => {
+    serveTopTracks({
+      short_term: [track('t1', 'One', 'Ann'), track('t2', 'Two', 'Bob'), track('t3', 'Three', 'Ann')],
+      medium_term: [track('t4', 'Four', 'x'.repeat(201)), track('t5', 'Five', 'Cid')],
+    })
+    const body = await (await get()).json()
+    // a name /api/tags would refuse (over 200 characters) is left out
+    expect(body.artists).toEqual(['Ann', 'Bob', 'Cid'])
+    expect(body.artists_token).toMatch(/^a1\.[\w-]+\.[\w-]+$/)
+    // nothing readable about the user or the names in it
+    expect(body.artists_token).not.toMatch(/Ann|user-1/)
+
+    ctx.upstream.on('POST', OPENAI_CHAT, () => chatCompletion(JSON.stringify({ Ann: ['folk'], Bob: ['jazz'], Cid: ['house'] })))
+    const tag = (artists: string[], cookie = sessionCookie(ctx)) =>
+      tagsRoute(req('POST', '/api/tags', { cookie, json: { artists, artists_token: body.artists_token } }))
+    const ok = await tag(body.artists)
+    expect(ok.status).toBe(200)
+    expect((await ok.json()).tags).toEqual({ Ann: ['folk'], Bob: ['jazz'], Cid: ['house'] })
+    expect((await tag(['Ann', 'Dee'])).status).toBe(400)
+    expect((await tag(['Ann'], sessionCookie(ctx, { uid: 'user-2' }))).status).toBe(400)
   })
 
   it('runs the three requests concurrently', async () => {

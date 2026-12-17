@@ -57,6 +57,11 @@ export function artistKey(name: string): string {
   return name.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase()
 }
 
+/** A name /api/tags accepts: a non-blank string of at most MAX_ARTIST_NAME_LENGTH characters. */
+export function isTaggableName(name: unknown): name is string {
+  return typeof name === 'string' && name.trim().length > 0 && name.length <= MAX_ARTIST_NAME_LENGTH
+}
+
 // ---------------------------------------------------------------------------
 // Tag normalisation and Last.fm filtering
 // ---------------------------------------------------------------------------
@@ -77,11 +82,23 @@ const ALIASES: Record<string, string> = {
   kpop: 'k-pop',
 }
 
-/** Lowercase, trimmed, single-spaced, common spellings unified; null if empty or too long. */
+export const MAX_TAG_LENGTH = 40
+/**
+ * What a stored tag may contain: lowercase letters (accented ones too),
+ * digits, spaces and & ' . / + -. Tags are shared by every user for 90 days
+ * and partly written by an LLM, so anything else (markup, URLs, quotes,
+ * emoji, other scripts) is dropped rather than stored.
+ */
+const TAG_CHARS = /^[\p{Ll}0-9 &'./+-]+$/u
+
+/**
+ * Lowercase, trimmed, single-spaced, common spellings unified; null if
+ * empty, longer than MAX_TAG_LENGTH or outside the TAG_CHARS allowlist.
+ */
 export function normaliseTag(tag: unknown): string | null {
   if (typeof tag !== 'string') return null
-  const t = tag.normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase()
-  if (!t || t.length > 40) return null
+  const t = tag.normalize('NFKC').replace(/[\u2018\u2019\u02bc]/g, "'").trim().replace(/\s+/g, ' ').toLowerCase()
+  if (!t || t.length > MAX_TAG_LENGTH || !TAG_CHARS.test(t)) return null
   return ALIASES[t] ?? t
 }
 

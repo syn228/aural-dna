@@ -1,23 +1,30 @@
 /**
  * GET /api/library/spotify → the user's top tracks (short, medium and long
  * term, 50 each, fetched in parallel), deduplicated and tagged with their
- * time ranges: { tracks: LibraryTrack[], stats }. No genres: the browser
- * asks /api/tags for those.
+ * time ranges: { tracks: LibraryTrack[], stats, artists, artists_token }.
+ * No genres: the browser asks /api/tags for those, sending `artists` (the
+ * distinct artist names) and `artists_token`, which signs exactly that set
+ * for this user for an hour (_lib/artistSet.ts), so /api/tags only tags
+ * artists Spotify returned.
  *
  * Spotify failures become friendly errors: 401 ends the session, 403 means
  * the account is not on the app's allowlist, 429 and 5xx ask to retry.
  */
-import { getConfig } from '../_lib/config.js'
+import { signArtistSet } from '../_lib/artistSet.js'
+import { getConfig, sessionSecret } from '../_lib/config.js'
+import { deps } from '../_lib/deps.js'
 import { HttpError, json, route } from '../_lib/http.js'
 import { ALLOWLIST_MESSAGE, normaliseTracks } from '../_lib/library.js'
 import { enforceLimit } from '../_lib/limits.js'
 import { SESSION_EXPIRED, clearSession, freshAccessToken, ownerKey, requireSession } from '../_lib/session.js'
 import { TIME_RANGES, UpstreamError, getTopTracks } from '../_lib/spotify.js'
+import { artistKey, isTaggableName } from '../_lib/tags.js'
 
 export const GET = route(async ctx => {
   const config = getConfig()
   const session = requireSession(ctx, config)
-  await enforceLimit('library', ctx.request, config, ownerKey(config, session))
+  const owner = ownerKey(config, session)
+  await enforceLimit('library', ctx.request, config, owner)
   const accessToken = await freshAccessToken(ctx, config, session)
 
   let results
@@ -44,5 +51,7 @@ export const GET = route(async ctx => {
   if (tracks.length === 0) {
     throw new HttpError(422, "Spotify has no top tracks for this account yet — listen to some music and try again later.")
   }
-  return json({ tracks, stats })
+  const artists = [...new Set(tracks.map(t => t.artist_name))].filter(isTaggableName)
+  const artists_token = signArtistSet(sessionSecret(config), owner, artists.map(artistKey), deps().now())
+  return json({ tracks, stats, artists, artists_token })
 })

@@ -3,8 +3,8 @@
  * values and keyed hashes.
  *
  * Every use gets its own 256-bit key, HKDF-SHA256(SESSION_SECRET, purpose),
- * so the cookie key, the owner-id HMAC key and the rate-limit key never
- * coincide. Sealing is AES-256-GCM with a random 96-bit IV and the purpose as
+ * so the cookie key, the owner-id HMAC key, the rate-limit key and the
+ * artist-set signing key never coincide. Sealing is AES-256-GCM with a random 96-bit IV and the purpose as
  * additional authenticated data: a token sealed for one purpose does not open
  * for another, and any change to it is rejected.
  */
@@ -14,6 +14,7 @@ export const PURPOSE = {
   session: 'aural-dna session cookie v1',
   owner: 'aural-dna analysis owner v1',
   rateLimit: 'aural-dna rate limit v1',
+  artistSet: 'aural-dna artist set v1',
 } as const
 
 const SALT = 'aural-dna'

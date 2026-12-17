@@ -213,7 +213,14 @@ describe('computeAnalysis', () => {
       vi.fn(async (url: string, init?: RequestInit) => {
         calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined })
         if (url === '/api/library/spotify') {
-          return json(overrides.library ?? { tracks: libraryTracks, stats: { total_fetched: 40, total_after_dedup: 24 } })
+          return json(
+            overrides.library ?? {
+              tracks: libraryTracks,
+              stats: { total_fetched: 40, total_after_dedup: 24 },
+              artists: Array.from({ length: 8 }, (_, a) => `Artist ${a}`),
+              artists_token: 'a1.signed.set',
+            },
+          )
         }
         if (url === '/api/tags') return json(overrides.tags ?? { tags, stats: { requested: 8, untagged: 0 } })
         return json({ detail: 'nope' }, 404)
@@ -228,7 +235,8 @@ describe('computeAnalysis', () => {
     const { payload, notice } = await computeAnalysis(steps => seen.push(steps))
 
     expect(calls.map(c => c.url)).toEqual(['/api/library/spotify', '/api/tags'])
-    expect(calls[1].body).toEqual({ artists: Array.from({ length: 8 }, (_, a) => `Artist ${a}`) })
+    // the artists and the signature over them, exactly as the library route sent them
+    expect(calls[1].body).toEqual({ artists: Array.from({ length: 8 }, (_, a) => `Artist ${a}`), artists_token: 'a1.signed.set' })
     expect(seen.map(s => s.map(x => `${x.key}:${x.done ? 'done' : 'busy'}`).join(' '))).toEqual([
       'fetch:busy',
       'fetch:done',

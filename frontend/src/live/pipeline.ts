@@ -29,6 +29,9 @@ interface LibraryTrack {
 interface LibraryResponse {
   tracks: LibraryTrack[]
   stats: { total_fetched: number; total_after_dedup: number }
+  /** The distinct artist names to tag, and the server's signature over them (for /api/tags). */
+  artists: string[]
+  artists_token: string
 }
 
 interface TagsResponse {
@@ -64,9 +67,14 @@ export async function computeAnalysis(onSteps: (steps: Step[]) => void, signal?:
   const library = await apiJson<LibraryResponse>('/api/library/spotify', { signal })
   end('fetch', `Fetched your top ${plural(library.tracks.length, 'track')}`)
 
-  const artists = [...new Set(library.tracks.map(t => t.artist_name))]
+  const artists = library.artists
   begin('tag', `Tagging ${plural(artists.length, 'artist')} with genres…`)
-  const tagged = await apiJson<TagsResponse>('/api/tags', { method: 'POST', json: { artists }, signal, timeoutMs: 90_000 })
+  const tagged = await apiJson<TagsResponse>('/api/tags', {
+    method: 'POST',
+    json: { artists, artists_token: library.artists_token },
+    signal,
+    timeoutMs: 90_000,
+  })
   const untagged = tagged.stats?.untagged ?? 0
   end('tag', untagged ? `Tagged ${artists.length - untagged} of ${plural(artists.length, 'artist')}` : `Tagged ${plural(artists.length, 'artist')}`)
 
