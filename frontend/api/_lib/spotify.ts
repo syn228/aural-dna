@@ -3,6 +3,7 @@
  * top tracks. Every call throws UpstreamError on a non-2xx answer or a
  * network failure; callers map that to user-facing errors.
  */
+import { deadline } from './deadline.js'
 import { deps } from './deps.js'
 
 export const SPOTIFY_AUTHORIZE_URL = 'https://accounts.spotify.com/authorize'
@@ -16,7 +17,13 @@ export const SCOPES = 'user-top-read'
 export const TIME_RANGES = ['short_term', 'medium_term', 'long_term'] as const
 export type TimeRange = (typeof TIME_RANGES)[number]
 
-const TIMEOUT_MS = 10_000
+/** Default time a Spotify call may take (the whole answer, body included). */
+export const SPOTIFY_TIMEOUT_MS = 10_000
+
+/** Per-call options: a shorter timeout (e.g. for the session check). */
+export interface CallOptions {
+  timeoutMs?: number
+}
 
 export class UpstreamError extends Error {
   /** HTTP status from Spotify, or 0 when it could not be reached. */
@@ -37,21 +44,28 @@ export interface TokenResponse {
   expires_in?: number
 }
 
-async function call(url: string, init: RequestInit, what: string): Promise<unknown> {
-  let response: Response
+async function call(url: string, init: RequestInit, what: string, options: CallOptions = {}): Promise<unknown> {
+  // setTimeout-based (deadline.ts), so fake timers drive it in tests
+  const limit = deadline(options.timeoutMs ?? SPOTIFY_TIMEOUT_MS)
   try {
-    response = await deps().fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) })
-  } catch (err) {
-    throw new UpstreamError(0, `${what}: ${err instanceof Error ? err.message : String(err)}`)
-  }
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => {})
-    throw new UpstreamError(response.status, `${what}: HTTP ${response.status}`, response.headers.get('retry-after'))
-  }
-  try {
-    return await response.json()
-  } catch {
-    throw new UpstreamError(502, `${what}: invalid JSON`)
+    let response: Response
+    try {
+      response = await deps().fetch(url, { ...init, signal: limit.signal })
+    } catch (err) {
+      throw new UpstreamError(0, `${what}: ${err instanceof Error ? err.message : String(err)}`)
+    }
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {})
+      throw new UpstreamError(response.status, `${what}: HTTP ${response.status}`, response.headers.get('retry-after'))
+    }
+    try {
+      return await response.json()
+    } catch {
+      // Unreadable, or the time ran out while reading it
+      throw new UpstreamError(limit.signal.aborted ? 0 : 502, `${what}: invalid JSON`)
+    }
+  } finally {
+    limit.clear()
   }
 }
 
@@ -70,7 +84,7 @@ function basicAuth(clientId: string, clientSecret: string): string {
   return `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`
 }
 
-async function tokenCall(body: Record<string, string>, clientId: string, clientSecret: string, what: string) {
+async function tokenCall(body: Record<string, string>, clientId: string, clientSecret: string, what: string, options: CallOptions = {}) {
   const data = (await call(
     SPOTIFY_TOKEN_URL,
     {
@@ -82,6 +96,7 @@ async function tokenCall(body: Record<string, string>, clientId: string, clientS
       body: new URLSearchParams(body).toString(),
     },
     what,
+    options,
   )) as Partial<TokenResponse> | null
   if (!data || typeof data.access_token !== 'string' || !data.access_token) {
     throw new UpstreamError(502, `${what}: no access token in the answer`)
@@ -93,8 +108,8 @@ export function exchangeCode(code: string, redirectUri: string, clientId: string
   return tokenCall({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }, clientId, clientSecret, 'token exchange')
 }
 
-export function refreshAccessToken(refreshToken: string, clientId: string, clientSecret: string) {
-  return tokenCall({ grant_type: 'refresh_token', refresh_token: refreshToken }, clientId, clientSecret, 'token refresh')
+export function refreshAccessToken(refreshToken: string, clientId: string, clientSecret: string, options: CallOptions = {}) {
+  return tokenCall({ grant_type: 'refresh_token', refresh_token: refreshToken }, clientId, clientSecret, 'token refresh', options)
 }
 
 const bearer = (accessToken: string) => ({ authorization: `Bearer ${accessToken}` })
@@ -104,8 +119,8 @@ export interface SpotifyProfile {
   display_name: string | null
 }
 
-export async function getProfile(accessToken: string): Promise<SpotifyProfile> {
-  const data = (await call(`${SPOTIFY_API_BASE}/me`, { headers: bearer(accessToken) }, 'profile')) as {
+export async function getProfile(accessToken: string, options: CallOptions = {}): Promise<SpotifyProfile> {
+  const data = (await call(`${SPOTIFY_API_BASE}/me`, { headers: bearer(accessToken) }, 'profile', options)) as {
     id?: unknown
     display_name?: unknown
   } | null

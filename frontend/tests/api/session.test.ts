@@ -1,7 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PURPOSE, deriveKey, keyedHash, seal, unseal } from '../../api/_lib/crypto.ts'
 import { getConfig } from '../../api/_lib/config.ts'
-import { SESSION_MAX_AGE_S, ownerKey, type Session } from '../../api/_lib/session.ts'
+import {
+  SESSION_MAX_AGE_S,
+  SESSION_VERIFY_RETRY_MS,
+  SESSION_VERIFY_TIMEOUT_MS,
+  ownerKey,
+  type Session,
+} from '../../api/_lib/session.ts'
 import { GET as library } from '../../api/library/spotify.ts'
 import { GET as me } from '../../api/auth/me.ts'
 import { SECRET, jsonResponse, makeSession, req, sessionCookie, setCookies, useApiTestContext } from './helpers.ts'
@@ -179,26 +185,76 @@ describe('session lifetime and the daily Spotify check', () => {
     expect(setCookies(res).session.attrs).toContain('Max-Age=0')
   })
 
-  it('keeps the session when Spotify cannot be reached, and asks again next time', async () => {
-    ctx.upstream.on('GET', ME_URL, () => new Response('', { status: 503 }))
-    const cookie = sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 })
-    const res = await meReq(cookie)
+  it.each([
+    ['a 5xx', () => new Response('', { status: 503 })],
+    ['a 429', () => jsonResponse({ error: { status: 429 } }, 429, { 'retry-after': '30' })],
+    ['a network error', () => Promise.reject(new TypeError('fetch failed'))],
+  ])('keeps the session on %s, and asks again in 15 minutes, not on every request', async (_what, answer) => {
+    ctx.upstream.on('GET', ME_URL, answer)
+    const res = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 }))
     expect(res.status).toBe(200)
-    expect(setCookies(res).session).toBeUndefined()
-    await meReq(cookie)
+    const postponed = sessionOf(res)
+    expect(postponed).toMatchObject({ vt: ctx.clock.now - DAY - 1, nv: ctx.clock.now + SESSION_VERIFY_RETRY_MS, uid: 'user-1' })
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(1)
+
+    // With the re-set cookie: no check until the 15 minutes are up
+    const next = `session=${setCookies(res).session.value}`
+    ctx.clock.now += SESSION_VERIFY_RETRY_MS - 1000
+    const quiet = await meReq(next)
+    expect(quiet.status).toBe(200)
+    expect(setCookies(quiet).session).toBeUndefined()
+    expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(1)
+
+    // Then it is asked again; success clears the back-off and stores the check
+    ctx.clock.now += 1000
+    ctx.upstream.on('GET', ME_URL, () => jsonResponse({ id: 'user-1', display_name: 'Test User' }))
+    const checked = await meReq(next)
     expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(2)
+    expect(sessionOf(checked).vt).toBe(ctx.clock.now)
+    expect(sessionOf(checked)).not.toHaveProperty('nv')
   })
 
-  it('keeps the session when the token refresh for the check fails for a reason other than a refused token', async () => {
+  it(`gives each call of the check ${SESSION_VERIFY_TIMEOUT_MS / 1000} s, then uses the session as is and backs off`, async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      let meSignal: AbortSignal | undefined
+      // A Spotify that never answers, until the call is aborted
+      ctx.upstream.on('GET', ME_URL, request => {
+        meSignal = request.signal
+        return new Promise<Response>((_, reject) => request.signal.addEventListener('abort', () => reject(request.signal.reason)))
+      })
+      const pending = meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1 }))
+      await vi.advanceTimersByTimeAsync(SESSION_VERIFY_TIMEOUT_MS - 1)
+      expect(meSignal?.aborted).toBe(false)
+      await vi.advanceTimersByTimeAsync(1)
+      const res = await pending
+      expect(meSignal?.aborted).toBe(true)
+      expect(res.status).toBe(200)
+      expect(sessionOf(res).nv).toBe(ctx.clock.now + SESSION_VERIFY_RETRY_MS)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('backs off too when the token refresh for the check fails for a reason other than a refused token', async () => {
     ctx.upstream.on('POST', TOKEN_URL, () => new Response('', { status: 503 }))
     const res = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1, exp: ctx.clock.now - 1 }))
     expect(res.status).toBe(200)
     expect(ctx.upstream.callsTo(ME_URL)).toHaveLength(0)
+    expect(sessionOf(res)).toMatchObject({ at: 'access-1', nv: ctx.clock.now + SESSION_VERIFY_RETRY_MS })
     // a refused refresh token still ends it
     ctx.upstream.on('POST', TOKEN_URL, () => jsonResponse({ error: 'invalid_grant' }, 400))
     const ended = await meReq(sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1, exp: ctx.clock.now - 1 }))
     expect(ended.status).toBe(401)
     expect(setCookies(ended).session.attrs).toContain('Max-Age=0')
+  })
+
+  it('still ends a postponed session when Spotify answers 403 at the next check', async () => {
+    ctx.upstream.on('GET', ME_URL, () => jsonResponse({ error: { status: 403 } }, 403))
+    const cookie = sessionCookie(ctx, { vt: ctx.clock.now - DAY - 1, nv: ctx.clock.now })
+    const res = await meReq(cookie)
+    expect(res.status).toBe(401)
+    expect(setCookies(res).session.attrs).toContain('Max-Age=0')
   })
 
   it('refreshes an expired access token for the check and writes the cookie once', async () => {
