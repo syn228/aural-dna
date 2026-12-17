@@ -12,13 +12,16 @@
  *      Last.fm, the rest straight to the LLM;
  *   3. the LLM (today's enrichment prompt), ten artists per call, several
  *      calls in parallel, each taken from the daily LLM budget.
- * Everything happens within TAGS_DEADLINE_MS; results are written back to
- * the cache as each part completes.
+ * Everything happens within TAGS_DEADLINE_MS (no LLM call is started, or
+ * taken from the budgets, with less than LLM_MIN_TIME_MS of it left);
+ * results are written back to the cache as each part completes, and those
+ * writes are kept alive past the response (waitUntil).
  *
  * Every tag, whatever its source, goes through normaliseTag so Last.fm's
  * "Hip-Hop" and the LLM's "hip hop" end up as one genre column.
  */
 import type OpenAI from 'openai'
+import { finishInBackground } from './background.js'
 import { deadline, settleWithin, untilAborted } from './deadline.js'
 import { deps } from './deps.js'
 import { Pacer } from './pace.js'
@@ -60,7 +63,13 @@ export const lastfmPacer = new Pacer(LASTFM_RATE_PER_S, LASTFM_RATE_PER_S, LASTF
  * that stays under ~50 s (the function's maxDuration is 120 s).
  */
 export const TAGS_DEADLINE_MS = 45_000
+/**
+ * How long the response waits for cache writes still under way; they carry
+ * on after it (finishInBackground), so the next request usually finds them.
+ */
 export const CACHE_WRITE_GRACE_MS = 3_000
+/** An LLM chunk is not started (nor its call taken from the budgets) with less time than this left. */
+export const LLM_MIN_TIME_MS = 5_000
 export const LLM_CHUNK_SIZE = 10
 /**
  * LLM calls in flight per request. 8 rather than 6 so a typical library
@@ -385,11 +394,11 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
   const write = (rows: Omit<ArtistTagRow, 'updated_at'>[]) => {
     const storable = storableRows(rows)
     if (storable.length === 0) return
-    writes.push(
-      repo.upsertArtistTags(storable).catch(err => {
-        console.error(`[api] artist_tags write failed: ${err instanceof Error ? err.message : err}`)
-      }),
-    )
+    const written = repo.upsertArtistTags(storable).catch(err => {
+      console.error(`[api] artist_tags write failed: ${err instanceof Error ? err.message : err}`)
+    })
+    writes.push(written)
+    finishInBackground(written) // even if the response goes first, or the client leaves
   }
 
   try {
@@ -427,7 +436,9 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
         while (inFlight >= LLM_CONCURRENCY) await new Promise<void>(r => waiting.push(r))
         inFlight++
         try {
-          if (overall.signal.aborted) {
+          // Out of time, or too little left for an answer: don't pay for one
+          const left = (options.deadlineMs ?? TAGS_DEADLINE_MS) - (Date.now() - started)
+          if (overall.signal.aborted || left < LLM_MIN_TIME_MS) {
             timedOut += batch.length
             return
           }
@@ -497,7 +508,8 @@ export async function lookupTags(artists: string[], options: TagLookupOptions): 
   } finally {
     overall.clear()
   }
-  // What was found is cached by now, unless the database is slow
+  // What was found is cached by now, unless the database is slow (then the
+  // writes finish after the response)
   await settleWithin(writes, CACHE_WRITE_GRACE_MS)
 
   // Last resort for anything still missing: tags that are past their refresh date

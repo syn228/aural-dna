@@ -15,6 +15,8 @@ import {
   LASTFM_CONCURRENCY,
   LASTFM_RATE_PER_S,
   LASTFM_USER_AGENT,
+  LLM_CONCURRENCY,
+  LLM_MIN_TIME_MS,
   TAGS_DEADLINE_MS,
   artistKey,
   lastfmPacer,
@@ -198,6 +200,48 @@ describe('the request deadline', () => {
     expect((await res.json()).stats).toMatchObject({ requested: 30, untagged: 30 })
     expect(elapsed()).toBeLessThanOrEqual(TAGS_DEADLINE_MS + CACHE_WRITE_GRACE_MS + 100)
     expect(elapsed()).toBeLessThan(50_000)
+  })
+
+  it(`starts no LLM chunk, and takes no LLM call from the budgets, with less than ${LLM_MIN_TIME_MS / 1000} s left`, async () => {
+    delete process.env.LASTFM_API_KEY
+    // 18 chunks, 8 at a time, 20.5 s each: the last two would get a slot at
+    // 41 s, 4 s before the deadline
+    const llm = serveLlm(20_500)
+    const res = await settle(post(names(180)))
+    const body = await res.json()
+    expect(llm).toHaveLength(2 * LLM_CONCURRENCY)
+    expect(Math.max(...llm.map(c => c.at))).toBeLessThan(TAGS_DEADLINE_MS - LLM_MIN_TIME_MS)
+    expect([...ctx.repo.llmUsage.values()]).toEqual([2 * LLM_CONCURRENCY])
+    expect(body).toMatchObject({ partial: true, stats: { requested: 180, llm: 160, untagged: 20 } })
+    expect(body.detail).toMatch(/took too long/)
+  })
+
+  it('keeps cache writes still running when the response goes alive past it (waitUntil)', async () => {
+    // As on Vercel: the request context that @vercel/functions' waitUntil uses
+    const kept: Promise<unknown>[] = []
+    const CONTEXT = Symbol.for('@vercel/request-context')
+    const g = globalThis as Record<symbol, unknown>
+    g[CONTEXT] = { get: () => ({ waitUntil: (p: Promise<unknown>) => kept.push(p) }) }
+    try {
+      delete process.env.LASTFM_API_KEY
+      serveLlm(100)
+      let finish!: () => void
+      const upsert = ctx.repo.upsertArtistTags.bind(ctx.repo)
+      ctx.repo.upsertArtistTags = rows => new Promise<void>(resolve => (finish = () => resolve(upsert(rows))))
+      const res = await settle(post(names(5)))
+      expect(res.status).toBe(200)
+      expect(elapsed()).toBeGreaterThanOrEqual(CACHE_WRITE_GRACE_MS) // waited the grace period, then answered
+      expect(kept).toHaveLength(1)
+      expect(ctx.repo.artistTags.size).toBe(0)
+      let settled = false
+      void kept[0].then(() => (settled = true))
+      finish()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(settled).toBe(true)
+      expect(ctx.repo.artistTags.size).toBe(5)
+    } finally {
+      delete g[CONTEXT]
+    }
   })
 
   it('writes each finished LLM chunk to the cache at once, not at the end', async () => {
